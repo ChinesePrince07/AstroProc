@@ -1,0 +1,78 @@
+{
+  "session": "Moon/2026-05-26/moon_0200",
+  "target": "Moon",
+  "tool": "lunarproc",
+  "version": "0.1.0",
+  "status": "ok",
+  "gear": {
+    "choice": "auto",
+    "file": "astro_gear.json",
+    "setup": "Moon",
+    "how": "camera locked",
+    "capture_camera": "MoonCam 1",
+    "lens_focal_mm": null,
+    "camera": "Mono Cam",
+    "pixel_um": 3.0,
+    "focal_mm": 51.8,
+    "accessories": [],
+    "mirrored": false,
+    "expected_scale_arcsec_px": 11.9482,
+    "mismatches": [
+      "the Moon's disc measures 220 px across, but 'Moon' gives 154 px (1840\" at 11.948\"/px): the image scale is 8.363\"/px, 30% finer; the effective focal length is about 74 mm, not 52 mm (a Barlow or reducer missing from the setup, or the wrong setup?)"
+    ],
+    "confirmed": true,
+    "alternatives": [
+      {
+        "setup": "Moon",
+        "camera": "Mono Cam",
+        "pixel_um": 3.0,
+        "focal_mm": 51.8,
+        "accessories": [],
+        "mirrored": false,
+        "expected_scale_arcsec_px": 11.9482,
+        "aperture_mm": 60.0,
+        "filters": [],
+        "wheel": [],
+        "light": null,
+        "solar_filter": false,
+        "tracking": false
+      },
+      {
+        "setup": "Moon close-up",
+        "camera": "Mono Cam",
+        "pixel_um": 3.0,
+        "focal_mm": 113.0,
+        "accessories": [
+          "Barlow"
+        ],
+        "mirrored": false,
+        "expected_scale_arcsec_px": 5.4763,
+        "aperture_mm": 60.0,
+        "filters": [],
+        "wheel": [],
+        "light": null,
+        "solar_filter": false,
+        "tracking": false
+      }
+    ],
+    "aperture_mm": 60.0,
+    "filters": [],
+    "wheel": [],
+    "light": null,
+    "solar_filter": false,
+    "tracking": false,
+    "disc": {
+      "body": "moon",
+      "radius_px": 110.0,
+      "span_deg": 75.0,
+      "whole": true,
+      "radius_arcsec": 919.99,
+      "ephemeris": "from the site"
+    },
+    "measured_scale_arcsec_px": 8.3633,
+    "implied_focal_mm": 74,
+    "expected_radius_px": 77.0,
+    "scale_off": -0.3,
+    "disc_check": "mismatch"
+  }
+}

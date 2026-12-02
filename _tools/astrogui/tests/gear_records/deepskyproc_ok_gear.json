@@ -1,0 +1,30 @@
+{
+ "choice": "auto",
+ "groups": {
+  "300mm_ISO800_60s": {
+   "setup": "Test 300 mm lens",
+   "how": "lens focal length",
+   "camera": "Test Cam",
+   "pixel_um": 3.0,
+   "focal_mm": 300.0,
+   "mirrored": false,
+   "expected_scale_arcsec_px": 2.0626,
+   "field_deg": [
+    0.688,
+    0.458
+   ],
+   "frames": [
+    {
+     "camera": "Test Cam",
+     "lens_focal_mm": 300.0,
+     "count": 8
+    }
+   ],
+   "mismatches": [],
+   "accessories": []
+  }
+ },
+ "mismatches": [],
+ "confirmed": false,
+ "paused_after": null
+}

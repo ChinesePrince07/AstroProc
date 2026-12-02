@@ -1,0 +1,84 @@
+{
+  "session": "Sun/2026-05-01/sun_1400",
+  "target": "Sun",
+  "tool": "solarproc",
+  "version": "0.1.0",
+  "status": "ok",
+  "gear": {
+    "choice": "auto",
+    "file": "astro_gear.json",
+    "setup": "Sun",
+    "how": "camera locked",
+    "capture_camera": "SunCam 1",
+    "lens_focal_mm": null,
+    "camera": "Test Cam",
+    "pixel_um": 3.0,
+    "focal_mm": 50.0,
+    "accessories": [],
+    "mirrored": false,
+    "expected_scale_arcsec_px": 12.371,
+    "mismatches": [
+      "the Sun's disc measures 219 px across, but 'Sun' gives 154 px (1905\" at 12.371\"/px): the image scale is 8.703\"/px, 30% finer; the effective focal length is about 71 mm, not 50 mm (a Barlow or reducer missing from the setup, or the wrong setup?)"
+    ],
+    "confirmed": true,
+    "alternatives": [
+      {
+        "setup": "Sun",
+        "camera": "Test Cam",
+        "pixel_um": 3.0,
+        "focal_mm": 50.0,
+        "accessories": [],
+        "mirrored": false,
+        "expected_scale_arcsec_px": 12.371,
+        "aperture_mm": 60.0,
+        "filters": [
+          "Film"
+        ],
+        "wheel": [],
+        "light": "white-light",
+        "solar_filter": true,
+        "tracking": false
+      },
+      {
+        "setup": "Sun close-up",
+        "camera": "Test Cam",
+        "pixel_um": 3.0,
+        "focal_mm": 109.1,
+        "accessories": [
+          "Barlow"
+        ],
+        "mirrored": false,
+        "expected_scale_arcsec_px": 5.6701,
+        "aperture_mm": 60.0,
+        "filters": [
+          "Film"
+        ],
+        "wheel": [],
+        "light": "white-light",
+        "solar_filter": true,
+        "tracking": false
+      }
+    ],
+    "aperture_mm": 60.0,
+    "filters": [
+      "Film"
+    ],
+    "wheel": [],
+    "light": "white-light",
+    "solar_filter": true,
+    "tracking": false,
+    "disc": {
+      "body": "sun",
+      "radius_px": 109.45,
+      "span_deg": 180.0,
+      "whole": true,
+      "radius_arcsec": 952.5,
+      "ephemeris": "geocentric (no site set)"
+    },
+    "measured_scale_arcsec_px": 8.7025,
+    "implied_focal_mm": 71,
+    "expected_radius_px": 77.0,
+    "scale_off": -0.2965,
+    "disc_check": "mismatch"
+  }
+}

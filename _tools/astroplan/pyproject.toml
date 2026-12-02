@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astroplan"
+dynamic = ["version"]
+description = "Plan when and how to photograph comets, asteroids, planets, the Moon and deep-sky objects with your gear"
+readme = "README.md"
+authors = [{ name = "Joshua Mayersky" }]
+license = {text = "MIT"}                # the suite's LICENSE, at the root of the repository
+requires-python = ">=3.10"
+dependencies = [
+    "astrocore>=1.0",
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "tzdata",
+    "truststore>=0.9",
+    "certifi",
+]
+# astrocore (the shared code) is found next to astroplan (..\astrocore), via ASTROCORE_PATH, or
+# installed with: pip install ..\astrocore
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+astroplan = "astroplan.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "astroplan.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["astroplan*"]
+
+[tool.setuptools.package-data]
+astroplan = ["data/maps/*.jpg", "data/maps/*.png", "data/maps/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

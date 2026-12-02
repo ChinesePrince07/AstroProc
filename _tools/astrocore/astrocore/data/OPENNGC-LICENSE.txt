@@ -1,0 +1,15 @@
+openngc.csv.gz is a compacted copy of OpenNGC (NGC.csv and addendum.csv).
+
+OpenNGC - a license friendly NGC/IC objects database
+Credits: Mattia Verga, https://github.com/mattiaverga/OpenNGC
+DOI: 10.21938/y.1ejWUD_MQ6b_eDFoVbbw
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+
+OpenNGC was built from the NASA/IPAC Extragalactic Database (NED), HyperLEDA and SIMBAD.
+
+Changes made here: only the columns name, type, RA, Dec (converted to degrees), major and
+minor axis, position angle, magnitude (V, else B), Messier number and common names are kept;
+duplicate entries, single and double stars, novae and non-existent objects are left out; names
+are written with a space ("NGC 1976"). This file, like the original, is under CC BY-SA 4.0;
+the astrocore code that reads it is under the MIT licence (LICENSE).

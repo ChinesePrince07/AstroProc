@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eclipseproc"
+dynamic = ["version"]
+description = "Automated solar and lunar eclipse processing: HDR corona, ring of fire, diamond ring, phase composite, timelapse"
+readme = "README.md"
+authors = [{ name = "Joshua Mayersky" }]
+license = {text = "MIT"}                # the suite's LICENSE, at the root of the repository
+requires-python = ">=3.10"
+dependencies = [
+    "astrocore>=1.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "rawpy>=0.19",
+    "exifread>=3.0",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+    "imageio-ffmpeg>=0.4",
+    "tzdata>=2023.3",
+]
+# astrocore (the shared code) is found next to eclipseproc (..\astrocore), via ASTROCORE_PATH, or
+# installed with: pip install ..\astrocore
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+eclipseproc = "eclipseproc.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "eclipseproc.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["eclipseproc*"]

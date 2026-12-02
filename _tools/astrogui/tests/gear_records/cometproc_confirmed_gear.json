@@ -1,0 +1,27 @@
+{
+ "choice": "Mak",
+ "setup": "Mak",
+ "how": "chosen for this run",
+ "pixel_um": 4.3,
+ "focal_mm": 1250.0,
+ "mirrored": false,
+ "expected_scale_arcsec_px": 0.7096,
+ "field_deg": [
+  1.022,
+  0.683
+ ],
+ "frames": [
+  {
+   "camera": "Canon EOS 20D",
+   "lens_focal_mm": 200.0,
+   "count": 5
+  }
+ ],
+ "mismatches": [
+  "5 frames are from a Canon EOS 20D, but 'Mak' uses the Canon EOS 4000D",
+  "5 frames have a lens focal length of 200 mm in EXIF, but 'Mak' is a telescope setup"
+ ],
+ "confirmed": true,
+ "camera": "Canon EOS 4000D",
+ "accessories": []
+}

@@ -1,0 +1,198 @@
+{
+  "general": {
+    "root": null,
+    "output_dir": "_processed",
+    "targets": [
+      "Mercury",
+      "Venus",
+      "Mars",
+      "Jupiter",
+      "Saturn",
+      "Uranus",
+      "Neptune"
+    ],
+    "skip_dirs": [
+      "_processed",
+      "_tools",
+      "pipp_*",
+      "AS_P*",
+      "logs",
+      "Temp",
+      "RS_*",
+      "WJ_*"
+    ],
+    "calibration_dirs": [
+      "Cameras"
+    ],
+    "work_dir": null,
+    "workers": 1,
+    "review": false,
+    "review_points": [
+      "scan"
+    ],
+    "use_horizons": true
+  },
+  "burst": {
+    "max_gap_s": 8.0,
+    "min_frames": 8
+  },
+  "detect": {
+    "min_diameter_px": 12,
+    "dark_capture_snr": 8.0
+  },
+  "calibration": {
+    "use_darks": true,
+    "max_exposure_mismatch": 0.15,
+    "hot_pixel_sigma": 6.0,
+    "max_dark_frames": 200
+  },
+  "stack": {
+    "backend": "builtin",
+    "preselect_fraction": 0.6,
+    "keep_fraction": "auto",
+    "min_frames": 20,
+    "max_frames": 1500,
+    "local_align": true,
+    "ap_size": "auto",
+    "drizzle": "auto",
+    "max_rotation_smear_px": 0.8,
+    "reference_frames": 25,
+    "sigma_clip": 2.8
+  },
+  "post": {
+    "rgb_align": true,
+    "white_balance": "planet",
+    "reference": "auto",
+    "adapt": 0.5,
+    "sharpen": "auto",
+    "sharpen_strength": 1.0,
+    "denoise": 1.0,
+    "saturation": 1.0,
+    "gamma": 1.0,
+    "final_scale": 1.0,
+    "pad_factor": 1.6
+  },
+  "autostakkert": {
+    "exe": null,
+    "wait_for_output_s": 0
+  },
+  "cameras": {
+    "ZWO ASI224MC": {
+      "match": [
+        "ASI224"
+      ],
+      "bayer": "RGGB"
+    },
+    "ZWO ASI462MC": {
+      "match": [
+        "ASI462"
+      ],
+      "bayer": "RGGB"
+    },
+    "ZWO ASI385MC": {
+      "match": [
+        "ASI385"
+      ],
+      "bayer": "RGGB"
+    },
+    "ZWO ASI120MC": {
+      "match": [
+        "ASI120"
+      ],
+      "bayer": "GRBG"
+    },
+    "ZWO ASI290MC": {
+      "match": [
+        "ASI290"
+      ],
+      "bayer": "RGGB"
+    },
+    "ZWO ASI678MC": {
+      "match": [
+        "ASI678"
+      ],
+      "bayer": "RGGB"
+    },
+    "ZWO ASI585MC": {
+      "match": [
+        "ASI585"
+      ],
+      "bayer": "RGGB"
+    },
+    "ZWO ASI715MC": {
+      "match": [
+        "ASI715"
+      ],
+      "bayer": "RGGB"
+    },
+    "Player One Neptune-C II": {
+      "match": [
+        "Neptune-C"
+      ],
+      "bayer": "RGGB"
+    }
+  },
+  "planets": {
+    "Mercury": {
+      "rotation_period_h": 1407.5,
+      "wb_target": [
+        1.05,
+        1.0,
+        0.9
+      ]
+    },
+    "Venus": {
+      "rotation_period_h": 96.0,
+      "wb_target": [
+        1.02,
+        1.0,
+        0.92
+      ]
+    },
+    "Mars": {
+      "rotation_period_h": 24.623,
+      "wb_target": [
+        1.4,
+        1.0,
+        0.72
+      ]
+    },
+    "Jupiter": {
+      "rotation_period_h": 9.925,
+      "wb_target": [
+        1.02,
+        1.0,
+        0.95
+      ]
+    },
+    "Saturn": {
+      "rotation_period_h": 10.56,
+      "wb_target": [
+        1.12,
+        1.0,
+        0.86
+      ],
+      "max_black": 0.2
+    },
+    "Uranus": {
+      "rotation_period_h": 17.24,
+      "wb_target": [
+        0.85,
+        1.0,
+        1.05
+      ]
+    },
+    "Neptune": {
+      "rotation_period_h": 16.11,
+      "wb_target": [
+        0.75,
+        0.95,
+        1.15
+      ]
+    },
+    "Unknown": {
+      "rotation_period_h": 10.0,
+      "wb_target": null
+    }
+  }
+}

@@ -1,0 +1,19 @@
+Maps of the Moon and the planets used by astroplan's framing preview (astroplan.discs).
+Simple-cylindrical (equirectangular), north up, east longitude from -180 at the left edge to +180 at
+the right (0 in the middle). Remade by tools/build_maps.py.
+
+moon.jpg          NASA's Scientific Visualization Studio, CGI Moon Kit (https://svs.gsfc.nasa.gov/4720),
+                  from the LRO LROC WAC colour mosaic: NASA/GSFC/Arizona State University. Public domain
+                  (NASA).
+jupiter.jpg       PIA07782, "Cassini's Best Maps of Jupiter (Cylindrical Map)", NASA/JPL/Space Science
+                  Institute, from images of December 2000. Public domain (NASA/JPL). Jupiter's clouds
+                  change: the belts are typical, the Great Red Spot and other features are not where
+                  they are tonight.
+mars.jpg, saturn.jpg, mercury.jpg, venus.jpg (cloud tops), uranus.jpg, neptune.jpg, saturn_ring.png
+                  Solar System Scope (https://www.solarsystemscope.com/textures/), based on NASA imagery
+                  and elevation data; Creative Commons Attribution 4.0 International
+                  (https://creativecommons.org/licenses/by/4.0/). Resized here. Solar System Scope fills
+                  areas never imaged (parts of Mercury) with invented terrain.
+
+The Sun is not a map: it is the day's SDO/HMI continuum image (NASA/SDO and the AIA, EVE and HMI
+science teams), fetched through Helioviewer (https://helioviewer.org) and cached.

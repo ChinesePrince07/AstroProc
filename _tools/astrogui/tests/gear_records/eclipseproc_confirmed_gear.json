@@ -1,0 +1,60 @@
+{
+ "choice": "Scope + reducer",
+ "setup": "Scope + reducer",
+ "how": "chosen for this run",
+ "camera": "Canon EOS 4000D",
+ "pixel_um": 4.3,
+ "focal_mm": 119.5,
+ "mirrored": false,
+ "expected_scale_arcsec_px": 7.4228,
+ "field_deg": [
+  10.662,
+  7.135
+ ],
+ "frames": [
+  {
+   "camera": "Canon EOS 4000D",
+   "lens_focal_mm": null,
+   "count": 42
+  }
+ ],
+ "measured": [
+  {
+   "from": "the Moon's radius",
+   "radius_px": 209.4,
+   "apparent_radius_arcsec": 997.44,
+   "measured_scale_arcsec_px": 4.7636,
+   "implied_focal_mm": 186,
+   "expected_radius_px": 134.4,
+   "scale_off": -0.3583,
+   "apparent_radius_from": "ephemeris, from the site"
+  }
+ ],
+ "mismatches": [
+  "the Moon's radius: 209 px, but 'Scope + reducer' gives 134 px (120 mm, 7.423\"/px; measured 4.764\"/px, 36% finer): the effective focal length is about 186 mm (a reducer or Barlow missing from the setup, a different reducer factor, or the wrong setup?)"
+ ],
+ "confirmed": true,
+ "accessories": [
+  "Reducer"
+ ],
+ "mirroring": {
+  "used": false,
+  "from": "measured",
+  "clear": true,
+  "measured": false,
+  "setup_mirrored": false,
+  "rms_not_mirrored_deg": 1.784,
+  "rms_mirrored_deg": 14.971
+ },
+ "frame_focal": {
+  "all": {
+   "frames": 10,
+   "body": "moon",
+   "drift_pct": 0.15,
+   "arcsec_per_px_median": 4.749,
+   "focal_median_mm": 186.8,
+   "focal_p5_mm": 186.6,
+   "focal_p95_mm": 186.8
+  }
+ }
+}

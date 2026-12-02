@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solarproc"
+dynamic = ["version"]
+description = "Automated solar (white light) lucky imaging: catalogue, calibrate, stack, sharpen, orient and mosaic Sun captures"
+readme = "README.md"
+license = {text = "MIT"}                # the suite's LICENSE, at the root of the repository
+authors = [{ name = "Joshua Mayersky" }]
+requires-python = ">=3.10"
+dependencies = [
+    "astrocore>=1.0",
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "scipy>=1.10",
+    "rawpy>=0.19",
+    "exifread>=3.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+solarproc = "solarproc.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "solarproc.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["solarproc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,42 @@
+name: Feature request or idea
+description: Something a tool should do, or do better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check ROADMAP.md first: your idea may already be planned. If you are not sure it is a good fit, start a discussion instead.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool?
+      options:
+        - AstroProc (the window)
+        - astrocore (shared code)
+        - astroplan
+        - cometproc
+        - deepskyproc
+        - eclipseproc
+        - lunarproc
+        - planetproc
+        - solarproc
+        - The whole suite
+        - A new tool
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: The picture you want, or the step that is hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+  - type: textarea
+    id: data
+    attributes:
+      label: Data and gear
+      description: If it depends on a camera, telescope or kind of data, say which, and whether you could share a few frames.

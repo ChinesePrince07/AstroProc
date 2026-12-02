@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astroproc"
+dynamic = ["version"]
+description = "AstroProc: one window to run, review, queue and browse the astrophotography processing tools, with the Planner, Gear and Site tabs"
+readme = "README.md"
+authors = [{ name = "Joshua Mayersky" }]
+license = {text = "MIT"}                # the suite's LICENSE, at the root of the repository
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6-Essentials>=6.6,!=6.12.0; python_version < '3.12'",
+    "PySide6-Essentials>=6.6; python_version >= '3.12'",
+]
+# The window runs each tool from its own folder in _tools (with its own .venv), so it needs no tool,
+# and not astrocore, installed beside it. The one-click setup builds it into a program for your system.
+
+[project.gui-scripts]
+astroproc = "astrogui.ui.app:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "astrogui.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["astrogui*"]

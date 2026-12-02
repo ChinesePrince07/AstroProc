@@ -1,0 +1,6170 @@
+{
+ "version": 1,
+ "updated": "2026-11-19",
+ "note": "Built-in gear list for astrocore.gear. Each entry names the page its numbers came from (a manufacturer page where one could be reached; otherwise a retailer or Wikipedia page). verified true means the cited page states the numbers (or, for generic entries, that they are nominal); verified false means they were not checked against a page that states them. Camera pixel_um is the pitch the maker gives; for QHY the pixel count includes the optically black area. Filters: wavelengths are nm (1 nm = 10 A), od is optical density (transmission = 10^-od), range_nm is [shortest, longest] passed with null meaning everything above; position says whether the filter sits in front of the aperture (front) or in the converging beam / at the camera (rear).",
+ "cameras": [
+  {
+   "brand": "Canon",
+   "model": "EOS 4000D",
+   "name": "Canon EOS 4000D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 4000D",
+    "Canon EOS Rebel T100"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://www.canon-europe.com/cameras/eos-4000d/specifications ; https://en.wikipedia.org/wiki/Canon_EOS_4000D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 20D",
+   "name": "Canon EOS 20D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 20D"
+   ],
+   "sensor_mm": [
+    22.5,
+    15.0
+   ],
+   "pixels": [
+    3504,
+    2336
+   ],
+   "pixel_um": 6.42,
+   "colour": true,
+   "source": "https://www.dpreview.com/reviews/canoneos20d/2 ; https://en.wikipedia.org/wiki/Canon_EOS_20D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 2000D",
+   "name": "Canon EOS 2000D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 2000D",
+    "Canon EOS Rebel T7"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "note": "pixel count not found on a source page",
+   "source": "https://www.photoworkout.com/camera/canon-eos-2000d/",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 250D",
+   "name": "Canon EOS 250D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 250D",
+    "Canon EOS Rebel SL3"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_250D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 80D",
+   "name": "Canon EOS 80D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 80D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_80D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS RP",
+   "name": "Canon EOS RP",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS RP"
+   ],
+   "sensor_mm": [
+    35.9,
+    24.0
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 5.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_RP",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R6 Mark II",
+   "name": "Canon EOS R6 Mark II",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R6m2",
+    "Canon EOS R6 Mark II"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 5.98,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_R6_Mark_II",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D5300",
+   "name": "Nikon D5300",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D5300"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.92,
+   "colour": true,
+   "source": "https://apotelyt.com/camera-specs/nikon-d5300-sensor-pixels ; https://en.wikipedia.org/wiki/Nikon_D5300",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D5600",
+   "name": "Nikon D5600",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D5600"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.92,
+   "colour": true,
+   "source": "https://apotelyt.com/camera-specs/nikon-d5600-sensor-size ; https://en.wikipedia.org/wiki/Nikon_D5600",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D5500",
+   "name": "Nikon D5500",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D5500"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.92,
+   "colour": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count (the maker does not list it)",
+   "source": "https://www.nikonusa.com/p/d5500/1544/overview",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D5200",
+   "name": "Nikon D5200",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D5200"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.92,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D5200",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D5100",
+   "name": "Nikon D5100",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D5100"
+   ],
+   "sensor_mm": [
+    23.6,
+    15.6
+   ],
+   "pixels": [
+    4928,
+    3264
+   ],
+   "pixel_um": 4.79,
+   "colour": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count (the maker does not list it)",
+   "source": "https://org.imaging.nikon.com/lineup/dslr/d5100/spec.htm",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D7500",
+   "name": "Nikon D7500",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D7500"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    5568,
+    3712
+   ],
+   "pixel_um": 4.22,
+   "colour": true,
+   "source": "https://apotelyt.com/camera-specs/nikon-d7500-sensor-size ; https://en.wikipedia.org/wiki/Nikon_D7500",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 6II",
+   "name": "Nikon Z 6II",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 6_2"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    6048,
+    4024
+   ],
+   "pixel_um": 5.94,
+   "colour": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count (the maker does not list it)",
+   "source": "https://www.nikonusa.com/p/z-6ii/1659/overview ; https://onlinemanual.nikonimglib.com/z7II_z6II/en/15_technical_notes_08.html",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "Alpha 7 III",
+   "name": "Sony Alpha 7 III",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7M3"
+   ],
+   "sensor_mm": [
+    35.6,
+    23.8
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 5.93,
+   "colour": true,
+   "note": "Sony data sheet (via a retailer PDF copy) gives 35.6x23.8 mm and L 6000x4000; pixel pitch computed",
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7m3 ; https://www.bristolcameras.co.uk/content/uploads/2021/05/sony-a7-iii-body1.pdf",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "Alpha 7S III",
+   "name": "Sony Alpha 7S III",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7SM3"
+   ],
+   "sensor_mm": [
+    35.6,
+    23.8
+   ],
+   "pixels": [
+    4240,
+    2832
+   ],
+   "pixel_um": 8.4,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Sony_%CE%B17S_III",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "Alpha 6000",
+   "name": "Sony Alpha 6000",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-6000"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.92,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Sony_%CE%B16000",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 30D",
+   "name": "Canon EOS 30D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 30D"
+   ],
+   "sensor_mm": [
+    22.5,
+    15.0
+   ],
+   "pixels": [
+    3504,
+    2336
+   ],
+   "pixel_um": 6.4,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_30D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 40D",
+   "name": "Canon EOS 40D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 40D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    3888,
+    2592
+   ],
+   "pixel_um": 5.7,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_40D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 50D",
+   "name": "Canon EOS 50D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 50D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    4752,
+    3168
+   ],
+   "pixel_um": 4.7,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_50D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 60D",
+   "name": "Canon EOS 60D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 60D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_60D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 60Da",
+   "name": "Canon EOS 60Da",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 60Da"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_60Da",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 70D",
+   "name": "Canon EOS 70D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 70D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5472,
+    3648
+   ],
+   "pixel_um": 4.1,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_70D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 90D",
+   "name": "Canon EOS 90D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 90D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6960,
+    4640
+   ],
+   "pixel_um": 3.2,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_90D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 5D Mark II",
+   "name": "Canon EOS 5D Mark II",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 5D Mark II"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    5616,
+    3744
+   ],
+   "pixel_um": 6.41,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_5D_Mark_II",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 5D Mark III",
+   "name": "Canon EOS 5D Mark III",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 5D Mark III"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    5760,
+    3840
+   ],
+   "pixel_um": 6.25,
+   "colour": true,
+   "source": "https://usa.canon.com/internet/portal/us/home/products/details/cameras/eos-dslr-and-mirrorless-cameras/dslr/eos-5d-mark-iii?docId=0901e02480538fc7",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 5D Mark IV",
+   "name": "Canon EOS 5D Mark IV",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 5D Mark IV"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    6720,
+    4480
+   ],
+   "pixel_um": 5.36,
+   "colour": true,
+   "source": "https://www.usa.canon.com/shop/p/eos-5d-mark-iv",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 6D",
+   "name": "Canon EOS 6D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 6D"
+   ],
+   "sensor_mm": [
+    35.8,
+    23.9
+   ],
+   "pixels": [
+    5472,
+    3648
+   ],
+   "pixel_um": 6.54,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_6D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 6D Mark II",
+   "name": "Canon EOS 6D Mark II",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 6D Mark II"
+   ],
+   "sensor_mm": [
+    35.9,
+    24.0
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 5.7,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_6D_Mark_II",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 7D",
+   "name": "Canon EOS 7D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 7D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_7D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 7D Mark II",
+   "name": "Canon EOS 7D Mark II",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 7D Mark II"
+   ],
+   "sensor_mm": [
+    22.4,
+    15.0
+   ],
+   "pixels": [
+    5472,
+    3648
+   ],
+   "pixel_um": 4.1,
+   "colour": true,
+   "source": "https://usa.canon.com/internet/portal/us/home/support/details/cameras/eos-dslr-and-mirrorless-cameras/dslr/eos-7d-mark-ii?subtab=downloads-utilities",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 450D",
+   "name": "Canon EOS 450D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 450D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    4272,
+    2848
+   ],
+   "pixel_um": 5.2,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_450D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 500D",
+   "name": "Canon EOS 500D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 500D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    4752,
+    3168
+   ],
+   "pixel_um": 4.7,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_500D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 550D",
+   "name": "Canon EOS 550D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 550D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_550D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 600D",
+   "name": "Canon EOS 600D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 600D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_600D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 650D",
+   "name": "Canon EOS 650D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 650D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_650D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 700D",
+   "name": "Canon EOS 700D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 700D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_700D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 750D",
+   "name": "Canon EOS 750D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 750D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.7,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_750D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 760D",
+   "name": "Canon EOS 760D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 760D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.7,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_760D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 800D",
+   "name": "Canon EOS 800D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 800D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "note": "pixel size and recorded pixels are from Canon USA's page for the same camera sold as the EOS Rebel T7i",
+   "source": "https://www.canon-europe.com/cameras/eos-800d/specifications/ ; https://www.usa.canon.com/support/p/eos-rebel-t7i-ef-s-18-55mm-is-stm-lens-kit",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 850D",
+   "name": "Canon EOS 850D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 850D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "note": "pixel size and recorded pixels are from Canon USA's page for the same camera sold as the EOS Rebel T8i",
+   "source": "https://www.usa.canon.com/support/p/eos-rebel-t8i ; https://www.canon-europe.com/cameras/eos-850d/specifications/",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 1100D",
+   "name": "Canon EOS 1100D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 1100D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    4272,
+    2848
+   ],
+   "pixel_um": 5.2,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_1100D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 1200D",
+   "name": "Canon EOS 1200D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 1200D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_1200D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 1300D",
+   "name": "Canon EOS 1300D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 1300D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_1300D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS Ra",
+   "name": "Canon EOS Ra",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS Ra"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    6720,
+    4480
+   ],
+   "pixel_um": 5.36,
+   "colour": true,
+   "note": "Canon lists 5.36 um for the EOS R, which has the same sensor; the Ra page gives the sensor size and 6720x4480",
+   "source": "https://www.canon-europe.com/cameras/eos-ra/specifications/",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R",
+   "name": "Canon EOS R",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    6720,
+    4480
+   ],
+   "pixel_um": 5.36,
+   "colour": true,
+   "source": "https://www.usa.canon.com/support/p/eos-r",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R5",
+   "name": "Canon EOS R5",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R5"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    8192,
+    5464
+   ],
+   "pixel_um": 4.4,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_R5",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R6",
+   "name": "Canon EOS R6",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R6"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    5472,
+    3648
+   ],
+   "pixel_um": 6.6,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_R6",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R7",
+   "name": "Canon EOS R7",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R7"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6960,
+    4640
+   ],
+   "pixel_um": 3.2,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_R7",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R8",
+   "name": "Canon EOS R8",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R8"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 6.0,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_R8",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R10",
+   "name": "Canon EOS R10",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R10"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "source": "https://www.usa.canon.com/shop/p/eos-r10",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS R50",
+   "name": "Canon EOS R50",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS R50"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.7,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_R50",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D3200",
+   "name": "Nikon D3200",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D3200"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6016,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D3200",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D3300",
+   "name": "Nikon D3300",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D3300"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6016,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D3300",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D3400",
+   "name": "Nikon D3400",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D3400"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D3400",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D3500",
+   "name": "Nikon D3500",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D3500"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D3500",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D7000",
+   "name": "Nikon D7000",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D7000"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    4928,
+    3264
+   ],
+   "pixel_um": 4.8,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D7000",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D7100",
+   "name": "Nikon D7100",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D7100"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D7100",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D7200",
+   "name": "Nikon D7200",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D7200"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D7200",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D750",
+   "name": "Nikon D750",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D750"
+   ],
+   "sensor_mm": [
+    35.9,
+    24.0
+   ],
+   "pixels": [
+    6016,
+    4016
+   ],
+   "pixel_um": 6.0,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D750",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D780",
+   "name": "Nikon D780",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D780"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    6048,
+    4024
+   ],
+   "pixel_um": 5.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D780",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D810",
+   "name": "Nikon D810",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D810"
+   ],
+   "sensor_mm": [
+    35.9,
+    24.0
+   ],
+   "pixels": [
+    7360,
+    4912
+   ],
+   "pixel_um": 4.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D810",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D810A",
+   "name": "Nikon D810A",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D810A"
+   ],
+   "sensor_mm": [
+    35.9,
+    24.0
+   ],
+   "pixels": [
+    7360,
+    4912
+   ],
+   "pixel_um": 4.88,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D810A",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D850",
+   "name": "Nikon D850",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D850"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    8256,
+    5504
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_D850",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 5",
+   "name": "Nikon Z 5",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 5"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    6016,
+    4016
+   ],
+   "pixel_um": 5.97,
+   "colour": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count (the maker does not list it)",
+   "source": "https://onlinemanual.nikonimglib.com/z5/en/15_technical_notes_08.html",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 6",
+   "name": "Nikon Z 6",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 6"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    6048,
+    4024
+   ],
+   "pixel_um": 5.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_Z6",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 7",
+   "name": "Nikon Z 7",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 7"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    8256,
+    5504
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_Z7",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 7II",
+   "name": "Nikon Z 7II",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 7_2"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    8256,
+    5504
+   ],
+   "pixel_um": 4.35,
+   "colour": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count (the maker does not list it)",
+   "source": "https://onlinemanual.nikonimglib.com/z7II_z6II/en/15_technical_notes_08.html",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 50",
+   "name": "Nikon Z 50",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 50"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    5568,
+    3712
+   ],
+   "pixel_um": 4.22,
+   "colour": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count (the maker does not list it)",
+   "source": "https://onlinemanual.nikonimglib.com/z50/en/90_technical_notes_08.html",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z fc",
+   "name": "Nikon Z fc",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z fc"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    5568,
+    3712
+   ],
+   "pixel_um": 4.2,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_Z_fc",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 8",
+   "name": "Nikon Z 8",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 8"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    8256,
+    5504
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_Z8",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 9",
+   "name": "Nikon Z 9",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 9"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    8256,
+    5504
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Nikon_Z9",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-7M4",
+   "name": "Sony ILCE-7M4",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7M4"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    7008,
+    4672
+   ],
+   "pixel_um": 5.12,
+   "colour": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them",
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7m4",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-7RM3",
+   "name": "Sony ILCE-7RM3",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7RM3"
+   ],
+   "sensor_mm": [
+    35.9,
+    24.0
+   ],
+   "pixels": [
+    7952,
+    5304
+   ],
+   "pixel_um": 4.51,
+   "colour": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them",
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7rm3",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-7RM4",
+   "name": "Sony ILCE-7RM4",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7RM4"
+   ],
+   "sensor_mm": [
+    35.7,
+    23.8
+   ],
+   "pixels": [
+    9504,
+    6336
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them",
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7rm4",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-7RM5",
+   "name": "Sony ILCE-7RM5",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7RM5"
+   ],
+   "sensor_mm": [
+    35.7,
+    23.8
+   ],
+   "pixels": [
+    9504,
+    6336
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them",
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7rm5",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-7S",
+   "name": "Sony ILCE-7S",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7S"
+   ],
+   "sensor_mm": [
+    35.6,
+    23.8
+   ],
+   "pixels": [
+    4240,
+    2832
+   ],
+   "pixel_um": 8.4,
+   "colour": true,
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7s",
+   "verified": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them"
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-7SM2",
+   "name": "Sony ILCE-7SM2",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7SM2"
+   ],
+   "sensor_mm": [
+    35.6,
+    23.8
+   ],
+   "pixels": [
+    4240,
+    2832
+   ],
+   "pixel_um": 8.4,
+   "colour": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them",
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7sm2",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-6400",
+   "name": "Sony ILCE-6400",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-6400"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.92,
+   "colour": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them",
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-6400",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "ILCE-6600",
+   "name": "Sony ILCE-6600",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-6600"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Sony_%CE%B16600",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T3",
+   "name": "Fujifilm X-T3",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T3"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-T3",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T4",
+   "name": "Fujifilm X-T4",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T4"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-T4",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T5",
+   "name": "Fujifilm X-T5",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T5"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    7728,
+    5152
+   ],
+   "pixel_um": 3.04,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-T5",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T30",
+   "name": "Fujifilm X-T30",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T30"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-T30",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T30 II",
+   "name": "Fujifilm X-T30 II",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T30 II"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-T30_II",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-S10",
+   "name": "Fujifilm X-S10",
+   "kind": "mirrorless",
+   "exif": [
+    "X-S10"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-S10",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-S20",
+   "name": "Fujifilm X-S20",
+   "kind": "mirrorless",
+   "exif": [
+    "X-S20"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-S20",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-H2",
+   "name": "Fujifilm X-H2",
+   "kind": "mirrorless",
+   "exif": [
+    "X-H2"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    7728,
+    5152
+   ],
+   "pixel_um": 3.04,
+   "colour": true,
+   "source": "https://www.fujifilm-x.com/global/products/cameras/x-h2/specifications/",
+   "verified": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count (the maker does not list it)"
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-H2S",
+   "name": "Fujifilm X-H2S",
+   "kind": "mirrorless",
+   "exif": [
+    "X-H2S"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-H2S",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T2",
+   "name": "Fujifilm X-T2",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T2"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-T2",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T20",
+   "name": "Fujifilm X-T20",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T20"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6016,
+    4016
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-T20",
+   "verified": true
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-E4",
+   "name": "Fujifilm X-E4",
+   "kind": "mirrorless",
+   "exif": [
+    "X-E4"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6240,
+    4160
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Fujifilm_X-E4",
+   "verified": true
+  },
+  {
+   "brand": "OM System / Olympus",
+   "model": "OM-1",
+   "name": "OM System / Olympus OM-1",
+   "kind": "mirrorless",
+   "exif": [
+    "OM-1"
+   ],
+   "sensor_mm": [
+    17.3,
+    13.0
+   ],
+   "pixels": [
+    5184,
+    3888
+   ],
+   "pixel_um": 3.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/OM_System_OM-1",
+   "verified": true
+  },
+  {
+   "brand": "OM System / Olympus",
+   "model": "E-M1MarkII",
+   "name": "OM System / Olympus E-M1MarkII",
+   "kind": "mirrorless",
+   "exif": [
+    "E-M1MarkII"
+   ],
+   "sensor_mm": [
+    17.3,
+    13.0
+   ],
+   "pixels": [
+    5184,
+    3888
+   ],
+   "pixel_um": 3.34,
+   "colour": true,
+   "note": "recorded pixels from the OM System manual; the sensor width is the nominal Four Thirds 17.3 mm and the pixel pitch is computed",
+   "source": "https://download.omsystem.com/pages/inst/em1m2/manual_em1m2_ENU.pdf",
+   "verified": true
+  },
+  {
+   "brand": "OM System / Olympus",
+   "model": "E-M5MarkIII",
+   "name": "OM System / Olympus E-M5MarkIII",
+   "kind": "mirrorless",
+   "exif": [
+    "E-M5MarkIII"
+   ],
+   "sensor_mm": [
+    17.3,
+    13.0
+   ],
+   "pixels": [
+    5184,
+    3888
+   ],
+   "pixel_um": 3.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Olympus_OM-D_E-M5_Mark_III",
+   "verified": true
+  },
+  {
+   "brand": "OM System / Olympus",
+   "model": "E-M10MarkIV",
+   "name": "OM System / Olympus E-M10MarkIV",
+   "kind": "mirrorless",
+   "exif": [
+    "E-M10MarkIV"
+   ],
+   "sensor_mm": [
+    17.3,
+    13.0
+   ],
+   "pixels": [
+    5184,
+    3888
+   ],
+   "pixel_um": 3.34,
+   "colour": true,
+   "note": "20.3 MP effective from OM System; 5184x3888 as listed by B&H; pixel pitch computed from the Four Thirds 17.3 mm width",
+   "source": "https://explore.omsystem.com/c/en/om-d-e-m10-mark-iv ; https://www.bhphotovideo.com/c/product/1576155-REG/olympus_v207130su000_om_d_e_m10_mark_iv.html",
+   "verified": true
+  },
+  {
+   "brand": "Panasonic",
+   "model": "DC-G9",
+   "name": "Panasonic DC-G9",
+   "kind": "mirrorless",
+   "exif": [
+    "DC-G9"
+   ],
+   "sensor_mm": [
+    17.3,
+    13.0
+   ],
+   "pixels": [
+    5184,
+    3888
+   ],
+   "pixel_um": 3.3,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Panasonic_Lumix_DC-G9",
+   "verified": true
+  },
+  {
+   "brand": "Panasonic",
+   "model": "DC-GH5",
+   "name": "Panasonic DC-GH5",
+   "kind": "mirrorless",
+   "exif": [
+    "DC-GH5"
+   ],
+   "sensor_mm": [
+    17.3,
+    13.0
+   ],
+   "pixels": [
+    5184,
+    3888
+   ],
+   "pixel_um": 3.34,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Panasonic_Lumix_DC-GH5",
+   "verified": true
+  },
+  {
+   "brand": "Panasonic",
+   "model": "DC-S5",
+   "name": "Panasonic DC-S5",
+   "kind": "mirrorless",
+   "exif": [
+    "DC-S5"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 6.0,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Panasonic_Lumix_DC-S5",
+   "verified": true
+  },
+  {
+   "brand": "Pentax",
+   "model": "K-1",
+   "name": "Pentax K-1",
+   "kind": "dslr",
+   "exif": [
+    "PENTAX K-1"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    7360,
+    4912
+   ],
+   "pixel_um": 4.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Pentax_K-1",
+   "verified": true
+  },
+  {
+   "brand": "Pentax",
+   "model": "K-3 II",
+   "name": "Pentax K-3 II",
+   "kind": "dslr",
+   "exif": [
+    "PENTAX K-3 II"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6016,
+    4000
+   ],
+   "pixel_um": 3.9,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Pentax_K-3_II",
+   "verified": true
+  },
+  {
+   "brand": "Pentax",
+   "model": "K-5",
+   "name": "Pentax K-5",
+   "kind": "dslr",
+   "exif": [
+    "PENTAX K-5"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    4928,
+    3264
+   ],
+   "pixel_um": 4.8,
+   "colour": true,
+   "source": "https://en.wikipedia.org/wiki/Pentax_K-5",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI120MC-S",
+   "name": "ZWO ASI120MC-S",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI120MC-S"
+   ],
+   "sensor_mm": [
+    4.8,
+    3.6
+   ],
+   "pixels": [
+    1280,
+    960
+   ],
+   "pixel_um": 3.75,
+   "colour": true,
+   "note": "colour version of the ASI120MM-S (same AR0130CS sensor); numbers from the MM-S page",
+   "source": "https://astronomy-imaging-camera.com/product/asi120mm-s/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI120MM Mini",
+   "name": "ZWO ASI120MM Mini",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI120MM Mini"
+   ],
+   "sensor_mm": [
+    4.8,
+    3.6
+   ],
+   "pixels": [
+    1280,
+    960
+   ],
+   "pixel_um": 3.75,
+   "colour": false,
+   "source": "https://astronomy-imaging-camera.com/product/asi120mm-mini/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI224MC",
+   "name": "ZWO ASI224MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI224MC"
+   ],
+   "sensor_mm": [
+    4.9,
+    3.7
+   ],
+   "pixels": [
+    1304,
+    976
+   ],
+   "pixel_um": 3.75,
+   "colour": true,
+   "chip": "IMX224",
+   "source": "https://www.zwoastro.com/product/asi224mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI290MM",
+   "name": "ZWO ASI290MM",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI290MM"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.2
+   ],
+   "pixels": [
+    1936,
+    1096
+   ],
+   "pixel_um": 2.9,
+   "colour": false,
+   "chip": "IMX290",
+   "source": "https://astronomy-imaging-camera.com/product/asi290mm/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI290MM Mini",
+   "name": "ZWO ASI290MM Mini",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI290MM Mini"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.2
+   ],
+   "pixels": [
+    1936,
+    1096
+   ],
+   "pixel_um": 2.9,
+   "colour": false,
+   "chip": "IMX290",
+   "source": "https://astronomy-imaging-camera.com/product/asi290mm-mini/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI462MC",
+   "name": "ZWO ASI462MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI462MC"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.2
+   ],
+   "pixels": [
+    1936,
+    1096
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX462",
+   "source": "https://astronomy-imaging-camera.com/product/asi462mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI662MC",
+   "name": "ZWO ASI662MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI662MC"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.1
+   ],
+   "pixels": [
+    1920,
+    1080
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX662",
+   "source": "https://www.zwoastro.com/product/asi662mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI385MC",
+   "name": "ZWO ASI385MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI385MC"
+   ],
+   "sensor_mm": [
+    7.3,
+    4.1
+   ],
+   "pixels": [
+    1936,
+    1096
+   ],
+   "pixel_um": 3.75,
+   "colour": true,
+   "chip": "IMX385",
+   "source": "https://astronomy-imaging-camera.com/product/asi385mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI678MC",
+   "name": "ZWO ASI678MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI678MC"
+   ],
+   "sensor_mm": [
+    7.7,
+    4.3
+   ],
+   "pixels": [
+    3840,
+    2160
+   ],
+   "pixel_um": 2.0,
+   "colour": true,
+   "chip": "IMX678",
+   "source": "https://www.zwoastro.com/product/zwo-asi678mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI178MM",
+   "name": "ZWO ASI178MM",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI178MM"
+   ],
+   "sensor_mm": [
+    7.4,
+    5.0
+   ],
+   "pixels": [
+    3096,
+    2080
+   ],
+   "pixel_um": 2.4,
+   "colour": false,
+   "chip": "IMX178",
+   "source": "https://astronomy-imaging-camera.com/product/asi178mm/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI178MC",
+   "name": "ZWO ASI178MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI178MC"
+   ],
+   "sensor_mm": [
+    7.4,
+    5.0
+   ],
+   "pixels": [
+    3096,
+    2080
+   ],
+   "pixel_um": 2.4,
+   "colour": true,
+   "chip": "IMX178",
+   "note": "colour version of the ASI178MM (same IMX178 sensor); numbers from the MM page",
+   "source": "https://astronomy-imaging-camera.com/product/asi178mm/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI482MC",
+   "name": "ZWO ASI482MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI482MC"
+   ],
+   "sensor_mm": [
+    11.13,
+    6.26
+   ],
+   "pixels": [
+    1920,
+    1080
+   ],
+   "pixel_um": 5.8,
+   "colour": true,
+   "chip": "IMX482",
+   "source": "https://cdn.shopify.com/s/files/1/0652/6245/2965/files/ASI482_Manual_EN_V1.0.pdf ; https://www.zwoastro.com/product/zwo-asi482mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI585MC",
+   "name": "ZWO ASI585MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI585MC"
+   ],
+   "sensor_mm": [
+    11.2,
+    6.3
+   ],
+   "pixels": [
+    3840,
+    2160
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX585",
+   "source": "https://www.zwoastro.com/product/asi585mc-mm/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI174MM",
+   "name": "ZWO ASI174MM",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI174MM"
+   ],
+   "sensor_mm": [
+    11.3,
+    7.1
+   ],
+   "pixels": [
+    1936,
+    1216
+   ],
+   "pixel_um": 5.86,
+   "colour": false,
+   "chip": "IMX174",
+   "source": "https://www.zwoastro.com/product/asi174mm-mono/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI174MM Mini",
+   "name": "ZWO ASI174MM Mini",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI174MM Mini"
+   ],
+   "sensor_mm": [
+    11.3,
+    7.1
+   ],
+   "pixels": [
+    1936,
+    1216
+   ],
+   "pixel_um": 5.86,
+   "colour": false,
+   "chip": "IMX174",
+   "source": "https://astronomy-imaging-camera.com/product/asi174mm-mini/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI183MM Pro",
+   "name": "ZWO ASI183MM Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI183MM Pro"
+   ],
+   "sensor_mm": [
+    13.2,
+    8.8
+   ],
+   "pixels": [
+    5496,
+    3672
+   ],
+   "pixel_um": 2.4,
+   "colour": false,
+   "chip": "IMX183",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/asi183/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI183MC Pro",
+   "name": "ZWO ASI183MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI183MC Pro"
+   ],
+   "sensor_mm": [
+    13.2,
+    8.8
+   ],
+   "pixels": [
+    5496,
+    3672
+   ],
+   "pixel_um": 2.4,
+   "colour": true,
+   "chip": "IMX183",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/asi183/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI183MC",
+   "name": "ZWO ASI183MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI183MC"
+   ],
+   "sensor_mm": [
+    13.2,
+    8.8
+   ],
+   "pixels": [
+    5496,
+    3672
+   ],
+   "pixel_um": 2.4,
+   "colour": true,
+   "chip": "IMX183",
+   "note": "uncooled version of the ASI183MC Pro (same IMX183 sensor); numbers from the Pro page",
+   "source": "https://www.zwoastro.com/product/asi183/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI432MM",
+   "name": "ZWO ASI432MM",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI432MM"
+   ],
+   "sensor_mm": [
+    14.5,
+    9.9
+   ],
+   "pixels": [
+    1608,
+    1104
+   ],
+   "pixel_um": 9.0,
+   "colour": false,
+   "chip": "IMX432",
+   "note": "ZWO's page names the IMX432; resolution and pixel size are from Player One's page for the same sensor",
+   "source": "https://www.zwoastro.com/product/zwo-asi432mm/ ; https://player-one-astronomy.com/product/apollo-m-max-imx432/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI1600MM Pro",
+   "name": "ZWO ASI1600MM Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI1600MM Pro"
+   ],
+   "sensor_mm": [
+    17.7,
+    13.4
+   ],
+   "pixels": [
+    4656,
+    3520
+   ],
+   "pixel_um": 3.8,
+   "colour": false,
+   "cooled": true,
+   "note": "discontinued, so ZWO's own page is gone; Agena's listing states 4656x3520, 3.8 um, 21.9 mm diagonal",
+   "source": "https://agenaastro.com/zwo-asi1600mm-p-cmos-monochrome-astronomy-imaging-camera-pro.html",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI294MM Pro",
+   "name": "ZWO ASI294MM Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI294MM Pro"
+   ],
+   "sensor_mm": [
+    19.1,
+    13.0
+   ],
+   "pixels": [
+    8288,
+    5644
+   ],
+   "pixel_um": 2.3,
+   "colour": false,
+   "chip": "IMX492",
+   "cooled": true,
+   "note": "bin 1 (ZWO's unlocked mode): 8288x5644 at 2.3 um; bin 2: 4144x2822 at 4.63 um",
+   "source": "https://www.zwoastro.com/product/asi294/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI294MC Pro",
+   "name": "ZWO ASI294MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI294MC Pro"
+   ],
+   "sensor_mm": [
+    19.1,
+    13.0
+   ],
+   "pixels": [
+    4144,
+    2822
+   ],
+   "pixel_um": 4.63,
+   "colour": true,
+   "chip": "IMX294",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/asi294/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI533MM Pro",
+   "name": "ZWO ASI533MM Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI533MM Pro"
+   ],
+   "sensor_mm": [
+    11.3,
+    11.3
+   ],
+   "pixels": [
+    3008,
+    3008
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX533",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/asi533-pro-series/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI533MC Pro",
+   "name": "ZWO ASI533MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI533MC Pro"
+   ],
+   "sensor_mm": [
+    11.3,
+    11.3
+   ],
+   "pixels": [
+    3008,
+    3008
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX533",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/asi533-pro-series/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI071MC Pro",
+   "name": "ZWO ASI071MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI071MC Pro"
+   ],
+   "sensor_mm": [
+    23.6,
+    15.6
+   ],
+   "pixels": [
+    4944,
+    3284
+   ],
+   "pixel_um": 4.78,
+   "colour": true,
+   "cooled": true,
+   "note": "retailer pages copy ZWO's spec (4944x3284, 4.78 um, 28.4 mm diagonal); ZWO's own page was not found",
+   "source": "https://cloudbreakoptics.com/products/asi071mc-pro ; https://astronomics.com/collections/zwo/products/zwo-asi071mc-pro-color-astronomy-imaging-camera",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI2600MM Pro",
+   "name": "ZWO ASI2600MM Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI2600MM Pro"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    6248,
+    4176
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX571",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/new-asi2600mm-mc-pro/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI2600MC Pro",
+   "name": "ZWO ASI2600MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI2600MC Pro"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    6248,
+    4176
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX571",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/new-asi2600mm-mc-pro/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI2400MC Pro",
+   "name": "ZWO ASI2400MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI2400MC Pro"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    6072,
+    4042
+   ],
+   "pixel_um": 5.94,
+   "colour": true,
+   "cooled": true,
+   "source": "https://i.zwoastro.com/zwo-website/manuals/ASI2400_Manual_EN_V1.2.pdf ; https://www.zwoastro.com/product/asi2400mc-pro/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI6200MM Pro",
+   "name": "ZWO ASI6200MM Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI6200MM Pro"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    9576,
+    6388
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX455",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/asi6200/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI6200MC Pro",
+   "name": "ZWO ASI6200MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI6200MC Pro"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    9576,
+    6388
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX455",
+   "cooled": true,
+   "source": "https://www.zwoastro.com/product/asi6200/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Neptune-C II",
+   "name": "Player One Neptune-C II",
+   "kind": "astro",
+   "exif": [
+    "Neptune-C II",
+    "Player One Neptune-C II"
+   ],
+   "sensor_mm": [
+    7.9,
+    4.5
+   ],
+   "pixels": [
+    2712,
+    1538
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX464",
+   "source": "https://player-one-astronomy.com/product/neptune-c-ii-usb3-0-color-camera-imx464/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Neptune-C",
+   "name": "Player One Neptune-C",
+   "kind": "astro",
+   "exif": [
+    "Neptune-C",
+    "Player One Neptune-C"
+   ],
+   "sensor_mm": [
+    7.4,
+    5.0
+   ],
+   "pixels": [
+    3096,
+    2078
+   ],
+   "pixel_um": 2.4,
+   "colour": true,
+   "chip": "IMX178",
+   "source": "https://player-one-astronomy.com/product/neptune-cusb3-0-color-camera-imx178/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Uranus-C",
+   "name": "Player One Uranus-C",
+   "kind": "astro",
+   "exif": [
+    "Uranus-C",
+    "Player One Uranus-C"
+   ],
+   "sensor_mm": [
+    11.2,
+    6.3
+   ],
+   "pixels": [
+    3856,
+    2180
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX585",
+   "source": "https://player-one-astronomy.com/product/uranus-c-usb3-0-color-camera-imx585/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Ceres-C",
+   "name": "Player One Ceres-C",
+   "kind": "astro",
+   "exif": [
+    "Ceres-C",
+    "Player One Ceres-C"
+   ],
+   "sensor_mm": [
+    4.9,
+    3.7
+   ],
+   "pixels": [
+    1304,
+    976
+   ],
+   "pixel_um": 3.75,
+   "colour": true,
+   "chip": "IMX224",
+   "source": "https://player-one-astronomy.com/product/ceres-c-usb3-0-color-camera-imx224/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Ares-C Pro",
+   "name": "Player One Ares-C Pro",
+   "kind": "astro",
+   "exif": [
+    "Ares-C Pro",
+    "Player One Ares-C Pro"
+   ],
+   "sensor_mm": [
+    11.3,
+    11.3
+   ],
+   "pixels": [
+    3008,
+    3008
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX533",
+   "cooled": true,
+   "source": "https://player-one-astronomy.com/product/ares-c-pro-usb3-0-color-camera-imx533/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Poseidon-C Pro",
+   "name": "Player One Poseidon-C Pro",
+   "kind": "astro",
+   "exif": [
+    "Poseidon-C Pro",
+    "Player One Poseidon-C Pro"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    6252,
+    4176
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX571",
+   "cooled": true,
+   "source": "https://player-one-astronomy.com/product/poseidon-c-pro-imx571-usb3-0-color-cooled-camera/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Apollo-M MAX",
+   "name": "Player One Apollo-M MAX",
+   "kind": "astro",
+   "exif": [
+    "Apollo-M MAX",
+    "Player One Apollo-M MAX"
+   ],
+   "sensor_mm": [
+    14.5,
+    9.9
+   ],
+   "pixels": [
+    1608,
+    1104
+   ],
+   "pixel_um": 9.0,
+   "colour": false,
+   "chip": "IMX432",
+   "source": "https://player-one-astronomy.com/product/apollo-m-max-imx432/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Apollo-M MINI",
+   "name": "Player One Apollo-M MINI",
+   "kind": "astro",
+   "exif": [
+    "Apollo-M MINI",
+    "Player One Apollo-M MINI"
+   ],
+   "sensor_mm": [
+    8.75,
+    6.6
+   ],
+   "pixels": [
+    1944,
+    1472
+   ],
+   "pixel_um": 4.5,
+   "colour": false,
+   "chip": "IMX429",
+   "source": "https://player-one-astronomy.com/product/apollo-m-mini-imx429/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY268C",
+   "name": "QHY268C",
+   "kind": "astro",
+   "exif": [
+    "QHY268C",
+    "QHYCCD-QHY268C"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    6280,
+    4210
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX571",
+   "cooled": true,
+   "note": "QHY's 6280x4210 includes the optically black and overscan area",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY600M",
+   "name": "QHY600M",
+   "kind": "astro",
+   "exif": [
+    "QHY600M",
+    "QHYCCD-QHY600M"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    9576,
+    6388
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX455",
+   "cooled": true,
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY533M",
+   "name": "QHY533M",
+   "kind": "astro",
+   "exif": [
+    "QHY533M",
+    "QHYCCD-QHY533M"
+   ],
+   "sensor_mm": [
+    11.3,
+    11.3
+   ],
+   "pixels": [
+    3008,
+    3008
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX533",
+   "cooled": true,
+   "note": "QHY lists 3008*3028 including the optically black area; 3008x3008 is the IMX533 effective array",
+   "source": "https://www.qhyccd.com/qhy533m-review-best-beginner-monochrome-camera-for-astrophotography/ ; https://www.telescopescanada.ca/products/qhyccd-qhy533m-cooled-monochrome-cmos-telescope-astrophotography-camera",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY533C",
+   "name": "QHY533C",
+   "kind": "astro",
+   "exif": [
+    "QHY533C",
+    "QHYCCD-QHY533C"
+   ],
+   "sensor_mm": [
+    11.3,
+    11.3
+   ],
+   "pixels": [
+    3008,
+    3008
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX533",
+   "cooled": true,
+   "note": "QHY lists 3008*3028 including the optically black area; 3008x3008 is the IMX533 effective array; QHY's table covers the M and C models together",
+   "source": "https://www.telescopescanada.ca/products/qhyccd-qhy533m-cooled-monochrome-cmos-telescope-astrophotography-camera ; https://all-startelescope.com/products/qhyccd-qhy533c-color-astronomy-cooled-camera-qhy553c",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY294M Pro",
+   "name": "QHY294M Pro",
+   "kind": "astro",
+   "exif": [
+    "QHY294M Pro",
+    "QHYCCD-QHY294M Pro"
+   ],
+   "sensor_mm": [
+    19.3,
+    12.9
+   ],
+   "pixels": [
+    4164,
+    2796
+   ],
+   "pixel_um": 4.63,
+   "colour": false,
+   "chip": "IMX492",
+   "cooled": true,
+   "note": "QHY lists 4164x2796 (11.7 MP) and 4.63 um; the IMX492 mono can also run unbinned at 46.8 MP",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III462C",
+   "name": "QHY5III462C",
+   "kind": "astro",
+   "exif": [
+    "QHY5III462C",
+    "QHYCCD-QHY5III462C"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.1
+   ],
+   "pixels": [
+    1920,
+    1080
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX462",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III715C",
+   "name": "QHY5III715C",
+   "kind": "astro",
+   "exif": [
+    "QHY5III715C",
+    "QHYCCD-QHY5III715C"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.2
+   ],
+   "pixels": [
+    3840,
+    2192
+   ],
+   "pixel_um": 1.45,
+   "colour": true,
+   "chip": "IMX715",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III174M",
+   "name": "QHY5III174M",
+   "kind": "astro",
+   "exif": [
+    "QHY5III174M",
+    "QHYCCD-QHY5III174M"
+   ],
+   "sensor_mm": [
+    11.3,
+    7.0
+   ],
+   "pixels": [
+    1920,
+    1200
+   ],
+   "pixel_um": 5.86,
+   "colour": false,
+   "chip": "IMX174",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III200M",
+   "name": "QHY5III200M",
+   "kind": "astro",
+   "exif": [
+    "QHY5III200M",
+    "QHYCCD-QHY5III200M"
+   ],
+   "sensor_mm": [
+    7.68,
+    4.32
+   ],
+   "pixels": [
+    1920,
+    1080
+   ],
+   "pixel_um": 4.0,
+   "colour": false,
+   "chip": "SC2210",
+   "source": "https://agenaastro.com/qhy-5-iii-200m-ver-2-2-1-mp-monochrome-astronomy-camera-with-usb-3-2-qhy5-iii-200-m.html ; https://optcorp.com/collections/100-500/products/qhy5iii200m",
+   "verified": true,
+   "note": "SC2210 sensor, 1920x1080, 4 um as listed by retailers carrying QHY's spec; sensor size computed"
+  },
+  {
+   "brand": "Player One",
+   "model": "Apollo-428M MAX Pro",
+   "name": "Apollo-428M MAX Pro",
+   "kind": "astro",
+   "exif": [
+    "Apollo-428M MAX Pro",
+    "Player One Apollo-428M MAX Pro"
+   ],
+   "sensor_mm": [
+    14.5,
+    9.9
+   ],
+   "pixels": [
+    3216,
+    2208
+   ],
+   "pixel_um": 4.5,
+   "colour": false,
+   "chip": "IMX428",
+   "cooled": true,
+   "source": "https://player-one-astronomy.com/product/apollo-428m-max-pro-usb3-0-mono-cooled-camera-imx428/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Uranus-M",
+   "name": "Uranus-M",
+   "kind": "astro",
+   "exif": [
+    "Uranus-M",
+    "Player One Uranus-M"
+   ],
+   "sensor_mm": [
+    11.2,
+    6.3
+   ],
+   "pixels": [
+    3856,
+    2180
+   ],
+   "pixel_um": 2.9,
+   "colour": false,
+   "chip": "IMX585",
+   "source": "https://player-one-astronomy.com/product/uranus-m-usb3-0-mono-camera-imx585/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Mars-C II",
+   "name": "Mars-C II",
+   "kind": "astro",
+   "exif": [
+    "Mars-C II",
+    "Player One Mars-C II"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.2
+   ],
+   "pixels": [
+    1936,
+    1100
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX662",
+   "source": "https://player-one-astronomy.com/product/mars-c-ii-usb3-0-color-camera-imx662/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Mars-M II",
+   "name": "Mars-M II",
+   "kind": "astro",
+   "exif": [
+    "Mars-M II",
+    "Player One Mars-M II"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.2
+   ],
+   "pixels": [
+    1944,
+    1096
+   ],
+   "pixel_um": 2.9,
+   "colour": false,
+   "chip": "IMX462",
+   "source": "https://player-one-astronomy.com/product/mars-m-ii-usb3-0-mono-camera-imx462/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Neptune-M",
+   "name": "Neptune-M",
+   "kind": "astro",
+   "exif": [
+    "Neptune-M",
+    "Player One Neptune-M"
+   ],
+   "sensor_mm": [
+    7.4,
+    5.0
+   ],
+   "pixels": [
+    3096,
+    2078
+   ],
+   "pixel_um": 2.4,
+   "colour": false,
+   "chip": "IMX178",
+   "source": "https://player-one-astronomy.com/product/neptune-m-usb3-0-mono-camera-imx178/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Neptune-664C",
+   "name": "Neptune-664C",
+   "kind": "astro",
+   "exif": [
+    "Neptune-664C",
+    "Player One Neptune-664C"
+   ],
+   "sensor_mm": [
+    7.8,
+    4.5
+   ],
+   "pixels": [
+    2704,
+    1540
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX664",
+   "source": "https://player-one-astronomy.com/product/neptune-664c-usb3-0-color-camera/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Ares-M Pro",
+   "name": "Ares-M Pro",
+   "kind": "astro",
+   "exif": [
+    "Ares-M Pro",
+    "Player One Ares-M Pro"
+   ],
+   "sensor_mm": [
+    11.3,
+    11.3
+   ],
+   "pixels": [
+    3008,
+    3008
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX533",
+   "source": "https://player-one-astronomy.com/product/ares-m-pro-usb3-0-mono-camera-imx533/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Saturn-C SQR",
+   "name": "Saturn-C SQR",
+   "kind": "astro",
+   "exif": [
+    "Saturn-C SQR",
+    "Player One Saturn-C SQR"
+   ],
+   "sensor_mm": [
+    11.3,
+    11.3
+   ],
+   "pixels": [
+    3008,
+    3008
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX533",
+   "source": "https://player-one-astronomy.com/product/saturn-c-sqr-usb3-0-color-camera-imx533/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Poseidon-M Pro",
+   "name": "Poseidon-M Pro",
+   "kind": "astro",
+   "exif": [
+    "Poseidon-M Pro",
+    "Player One Poseidon-M Pro"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    6252,
+    4176
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX571",
+   "cooled": true,
+   "source": "https://player-one-astronomy.com/product/poseidon-m-pro-imx571-usb3-0-mono-cooled-camera/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Zeus 455C Pro",
+   "name": "Zeus 455C Pro",
+   "kind": "astro",
+   "exif": [
+    "Zeus 455C Pro",
+    "Player One Zeus 455C Pro"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    9576,
+    6388
+   ],
+   "pixel_um": 3.76,
+   "colour": true,
+   "chip": "IMX455",
+   "cooled": true,
+   "source": "https://player-one-astronomy.com/product/zeus-455c-pro-imx455-usb3-0-color-cooled-camera/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Zeus 455M Pro",
+   "name": "Zeus 455M Pro",
+   "kind": "astro",
+   "exif": [
+    "Zeus 455M Pro",
+    "Player One Zeus 455M Pro"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    9576,
+    6388
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX455",
+   "cooled": true,
+   "source": "https://player-one-astronomy.com/product/zeus-455m-pro-imx455-usb3-0-mono-cooled-camera/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Artemis-M Pro",
+   "name": "Artemis-M Pro",
+   "kind": "astro",
+   "exif": [
+    "Artemis-M Pro",
+    "Player One Artemis-M Pro"
+   ],
+   "sensor_mm": [
+    19.2,
+    13.1
+   ],
+   "pixels": [
+    8288,
+    5648
+   ],
+   "pixel_um": 2.315,
+   "colour": false,
+   "chip": "IMX492",
+   "cooled": true,
+   "source": "https://player-one-astronomy.com/product/artemis-m-pro-imx492-usb3-0-mono-cooled-camera/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Sedna-M",
+   "name": "Sedna-M",
+   "kind": "astro",
+   "exif": [
+    "Sedna-M",
+    "Player One Sedna-M"
+   ],
+   "sensor_mm": [
+    7.4,
+    5.0
+   ],
+   "pixels": [
+    3096,
+    2078
+   ],
+   "pixel_um": 2.4,
+   "colour": false,
+   "chip": "IMX178",
+   "source": "https://player-one-astronomy.com/product/sedna-m-usb3-0-mono-camera-imx178/",
+   "verified": true
+  },
+  {
+   "brand": "Player One",
+   "model": "Ceres-M",
+   "name": "Ceres-M",
+   "kind": "astro",
+   "exif": [
+    "Ceres-M",
+    "Player One Ceres-M"
+   ],
+   "sensor_mm": [
+    4.8,
+    3.6
+   ],
+   "pixels": [
+    1284,
+    964
+   ],
+   "pixel_um": 3.75,
+   "colour": false,
+   "chip": "AR0130",
+   "source": "https://player-one-astronomy.com/product/ceres-m-usb3-0-mono-camera-ar0130/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI676MC",
+   "name": "ZWO ASI676MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI676MC"
+   ],
+   "sensor_mm": [
+    7.1,
+    7.1
+   ],
+   "pixels": [
+    3552,
+    3552
+   ],
+   "pixel_um": 2.0,
+   "colour": true,
+   "chip": "IMX676",
+   "source": "https://www.zwoastro.com/product/asi676/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI715MC",
+   "name": "ZWO ASI715MC",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI715MC"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.2
+   ],
+   "pixels": [
+    3864,
+    2192
+   ],
+   "pixel_um": 1.45,
+   "colour": true,
+   "chip": "IMX715",
+   "source": "https://www.zwoastro.com/product/asi715mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI585MM",
+   "name": "ZWO ASI585MM",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI585MM"
+   ],
+   "sensor_mm": [
+    11.2,
+    6.3
+   ],
+   "pixels": [
+    3840,
+    2160
+   ],
+   "pixel_um": 2.9,
+   "colour": false,
+   "chip": "IMX585",
+   "source": "https://www.zwoastro.com/product/asi585mc-mm/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI678MM",
+   "name": "ZWO ASI678MM",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI678MM"
+   ],
+   "sensor_mm": [
+    7.7,
+    4.3
+   ],
+   "pixels": [
+    3840,
+    2160
+   ],
+   "pixel_um": 2.0,
+   "colour": false,
+   "chip": "IMX678",
+   "source": "https://www.zwoastro.com/product/zwo-asi678mc/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ASI662MM",
+   "name": "ZWO ASI662MM",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI662MM"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.1
+   ],
+   "pixels": [
+    1920,
+    1080
+   ],
+   "pixel_um": 2.9,
+   "colour": false,
+   "chip": "IMX662",
+   "source": "https://www.zwoastro.com/product/asi662mc/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III678C",
+   "name": "QHY5III678C",
+   "kind": "astro",
+   "exif": [
+    "QHY5III678C",
+    "QHYCCD-QHY5III678C"
+   ],
+   "sensor_mm": [
+    7.7,
+    4.4
+   ],
+   "pixels": [
+    3856,
+    2180
+   ],
+   "pixel_um": 2.0,
+   "colour": true,
+   "chip": "IMX678",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III585C",
+   "name": "QHY5III585C",
+   "kind": "astro",
+   "exif": [
+    "QHY5III585C",
+    "QHYCCD-QHY5III585C"
+   ],
+   "sensor_mm": [
+    11.2,
+    6.3
+   ],
+   "pixels": [
+    3856,
+    2180
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX585",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III485C",
+   "name": "QHY5III485C",
+   "kind": "astro",
+   "exif": [
+    "QHY5III485C",
+    "QHYCCD-QHY5III485C"
+   ],
+   "sensor_mm": [
+    11.2,
+    6.3
+   ],
+   "pixels": [
+    3864,
+    2180
+   ],
+   "pixel_um": 2.9,
+   "colour": true,
+   "chip": "IMX485",
+   "note": "pixel count as listed by QHY",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III462M",
+   "name": "QHY5III462M",
+   "kind": "astro",
+   "exif": [
+    "QHY5III462M",
+    "QHYCCD-QHY5III462M"
+   ],
+   "sensor_mm": [
+    5.6,
+    3.1
+   ],
+   "pixels": [
+    1920,
+    1080
+   ],
+   "pixel_um": 2.9,
+   "colour": false,
+   "chip": "IMX462",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY5III568C",
+   "name": "QHY5III568C",
+   "kind": "astro",
+   "exif": [
+    "QHY5III568C",
+    "QHYCCD-QHY5III568C"
+   ],
+   "sensor_mm": [
+    6.8,
+    5.7
+   ],
+   "pixels": [
+    2472,
+    2064
+   ],
+   "pixel_um": 2.74,
+   "colour": true,
+   "chip": "IMX568",
+   "note": "pixel count as listed by QHY",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY268M",
+   "name": "QHY268M",
+   "kind": "astro",
+   "exif": [
+    "QHY268M",
+    "QHYCCD-QHY268M"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    6280,
+    4210
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX571",
+   "cooled": true,
+   "note": "QHY's pixel count includes the optically black / overscan area",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY461PH",
+   "name": "QHY461PH",
+   "kind": "astro",
+   "exif": [
+    "QHY461PH",
+    "QHYCCD-QHY461PH"
+   ],
+   "sensor_mm": [
+    44.0,
+    33.0
+   ],
+   "pixels": [
+    11760,
+    8896
+   ],
+   "pixel_um": 3.76,
+   "colour": false,
+   "chip": "IMX461",
+   "cooled": true,
+   "note": "pixel count as listed by QHY",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY183C",
+   "name": "QHY183C",
+   "kind": "astro",
+   "exif": [
+    "QHY183C",
+    "QHYCCD-QHY183C"
+   ],
+   "sensor_mm": [
+    13.3,
+    8.87
+   ],
+   "pixels": [
+    5544,
+    3684
+   ],
+   "pixel_um": 2.4,
+   "colour": true,
+   "chip": "IMX183",
+   "cooled": true,
+   "note": "pixel count as listed by QHY",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "QHY",
+   "model": "QHY367C Pro",
+   "name": "QHY367C Pro",
+   "kind": "astro",
+   "exif": [
+    "QHY367C Pro",
+    "QHYCCD-QHY367C Pro"
+   ],
+   "sensor_mm": [
+    36.0,
+    24.0
+   ],
+   "pixels": [
+    7376,
+    4938
+   ],
+   "pixel_um": 4.88,
+   "colour": true,
+   "chip": "IMX094",
+   "cooled": true,
+   "note": "pixel count as listed by QHY",
+   "source": "https://www.qhyccd.com/specifications-comparison/",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 100D",
+   "name": "Canon EOS 100D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 100D",
+    "Canon EOS Rebel SL1"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    5184,
+    3456
+   ],
+   "pixel_um": 4.3,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_100D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 77D",
+   "name": "Canon EOS 77D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 77D"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_77D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 1000D",
+   "name": "Canon EOS 1000D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 1000D",
+    "Canon EOS Rebel XS"
+   ],
+   "sensor_mm": [
+    22.2,
+    14.8
+   ],
+   "pixels": [
+    3888,
+    2592
+   ],
+   "pixel_um": 5.71,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_1000D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 400D",
+   "name": "Canon EOS 400D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 400D DIGITAL",
+    "Canon EOS Rebel XTi"
+   ],
+   "sensor_mm": [
+    22.2,
+    14.8
+   ],
+   "pixels": [
+    3888,
+    2592
+   ],
+   "pixel_um": 5.71,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_400D",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 350D",
+   "name": "Canon EOS 350D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 350D DIGITAL",
+    "Canon EOS Rebel XT"
+   ],
+   "sensor_mm": [
+    22.2,
+    14.8
+   ],
+   "pixels": [
+    3456,
+    2304
+   ],
+   "pixel_um": 6.42,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Canon_EOS_350D",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D90",
+   "name": "Nikon D90",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D90"
+   ],
+   "sensor_mm": [
+    23.6,
+    15.8
+   ],
+   "pixels": [
+    4288,
+    2848
+   ],
+   "pixel_um": 5.5,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Nikon_D90",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D5000",
+   "name": "Nikon D5000",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D5000"
+   ],
+   "sensor_mm": [
+    23.6,
+    15.8
+   ],
+   "pixels": [
+    4288,
+    2848
+   ],
+   "pixel_um": 5.5,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Nikon_D5000",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "D610",
+   "name": "Nikon D610",
+   "kind": "dslr",
+   "exif": [
+    "NIKON D610"
+   ],
+   "sensor_mm": [
+    35.9,
+    24.0
+   ],
+   "pixels": [
+    6016,
+    4016
+   ],
+   "pixel_um": 5.97,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Nikon_D610",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "Z 6III",
+   "name": "Nikon Z 6III",
+   "kind": "mirrorless",
+   "exif": [
+    "NIKON Z 6_3"
+   ],
+   "sensor_mm": [
+    35.9,
+    23.9
+   ],
+   "pixels": [
+    6048,
+    4032
+   ],
+   "pixel_um": 5.94,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Nikon_Z6III",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "Alpha 6700",
+   "name": "Sony Alpha 6700",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-6700"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6192,
+    4128
+   ],
+   "pixel_um": 3.8,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Sony_%CE%B16700",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "Alpha 7 II",
+   "name": "Sony Alpha 7 II",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7M2"
+   ],
+   "sensor_mm": [
+    35.8,
+    23.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 5.97,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Sony_%CE%B17_II",
+   "verified": true
+  },
+  {
+   "brand": "Pentax",
+   "model": "K-70",
+   "name": "Pentax K-70",
+   "kind": "dslr",
+   "exif": [
+    "PENTAX K-70"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.6
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.92,
+   "colour": true,
+   "note": "sensor width from Wikipedia; pixel pitch computed from it and the pixel count",
+   "source": "https://en.wikipedia.org/wiki/Pentax_K-70",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS 200D",
+   "name": "Canon EOS 200D",
+   "kind": "dslr",
+   "exif": [
+    "Canon EOS 200D",
+    "Canon EOS Rebel SL2"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "source": "https://www.canon-europe.com/cameras/eos-200d/specifications/ ; https://usa.canon.com/internet/portal/us/home/explore/eos-rebel-sl2/specifications",
+   "verified": true,
+   "note": "pixel size and recorded pixels are from Canon USA's page for the same camera sold as the EOS Rebel SL2"
+  },
+  {
+   "brand": "Canon",
+   "model": "EOS M50",
+   "name": "Canon EOS M50",
+   "kind": "mirrorless",
+   "exif": [
+    "Canon EOS M50"
+   ],
+   "sensor_mm": [
+    22.3,
+    14.9
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 3.72,
+   "colour": true,
+   "source": "https://www.usa.canon.com/shop/p/eos-m50",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "Alpha 7C",
+   "name": "Sony Alpha 7C",
+   "kind": "mirrorless",
+   "exif": [
+    "ILCE-7C"
+   ],
+   "sensor_mm": [
+    35.6,
+    23.8
+   ],
+   "pixels": [
+    6000,
+    4000
+   ],
+   "pixel_um": 5.93,
+   "colour": true,
+   "source": "https://mhohner.de/sony-minolta/onebody/ilce-7c",
+   "verified": true,
+   "note": "sensor size and pixel dimensions from the mhohner.de camera data sheet (Sony's own page was not reachable); pixel pitch computed from them"
+  },
+  {
+   "brand": "Fujifilm",
+   "model": "X-T50",
+   "name": "Fujifilm X-T50",
+   "kind": "mirrorless",
+   "exif": [
+    "X-T50"
+   ],
+   "sensor_mm": [
+    23.5,
+    15.7
+   ],
+   "pixels": [
+    7728,
+    5152
+   ],
+   "pixel_um": 3.04,
+   "colour": true,
+   "source": "https://app.fujifilm-dsc.com/en/manual/x-t50/technical_notes/spec",
+   "verified": true,
+   "note": "pixel pitch computed from the stated sensor width and pixel count"
+  }
+ ],
+ "optics": [
+  {
+   "brand": "Orion",
+   "model": "StarMax 90mm Maksutov-Cassegrain",
+   "name": "Orion StarMax 90mm Maksutov-Cassegrain",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 90,
+   "focal_mm": 1250,
+   "f_ratio": 13.9,
+   "source": "https://optcorp.com/products/orion-starmax-90mm-tabletop-maksutov-cassegrain-telescope",
+   "verified": true
+  },
+  {
+   "brand": "Orion",
+   "model": "Apex 90mm Maksutov-Cassegrain",
+   "name": "Orion Apex 90mm Maksutov-Cassegrain",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 90,
+   "focal_mm": 1250,
+   "f_ratio": 13.9,
+   "source": "https://www.manualslib.com/manual/116312/Orion-9820.html?page=7",
+   "verified": true
+  },
+  {
+   "brand": "Orion",
+   "model": "Apex 102mm Maksutov-Cassegrain",
+   "name": "Orion Apex 102mm Maksutov-Cassegrain",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 102,
+   "focal_mm": 1300,
+   "f_ratio": 12.7,
+   "source": "https://www.manualslib.com/manual/116312/Orion-9820.html?page=7",
+   "verified": true
+  },
+  {
+   "brand": "Orion",
+   "model": "Apex 127mm Maksutov-Cassegrain",
+   "name": "Orion Apex 127mm Maksutov-Cassegrain",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 127,
+   "focal_mm": 1540,
+   "f_ratio": 12.1,
+   "source": "https://www.manualslib.com/manual/116312/Orion-9820.html?page=7",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 50ED",
+   "name": "Sky-Watcher Evostar 50ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 50,
+   "focal_mm": 242,
+   "f_ratio": 4.8,
+   "source": "https://agenaastro.com/mwdownloads/download/link/id/777",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 72ED",
+   "name": "Sky-Watcher Evostar 72ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 72,
+   "focal_mm": 420,
+   "f_ratio": 5.8,
+   "source": "https://www.skywatcher.com/product/evostar-72ed/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 80ED",
+   "name": "Sky-Watcher Evostar 80ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 80,
+   "focal_mm": 600,
+   "f_ratio": 7.5,
+   "source": "https://www.skywatcher.com/product/bk-80ed-otaw/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 100ED",
+   "name": "Sky-Watcher Evostar 100ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 100,
+   "focal_mm": 900,
+   "f_ratio": 9.0,
+   "source": "https://www.skywatcher.com/product/bk-100ed-otaw/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 120ED",
+   "name": "Sky-Watcher Evostar 120ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 120,
+   "focal_mm": 900,
+   "f_ratio": 7.5,
+   "source": "https://www.skywatcher.com/product/bk-120ed-otaw/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 150ED",
+   "name": "Sky-Watcher Evostar 150ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 150,
+   "focal_mm": 1200,
+   "f_ratio": 8.0,
+   "source": "https://agenaastro.com/mwdownloads/download/link/id/777",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 80EDX",
+   "name": "Sky-Watcher Evostar 80EDX",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 80,
+   "focal_mm": 600,
+   "f_ratio": 7.5,
+   "source": "https://www.robtics.nl/de/blog/new-products/new-sky-watcher-products-esprit-and-evostar-edx-apo-refractors",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 100EDX",
+   "name": "Sky-Watcher Evostar 100EDX",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 100,
+   "focal_mm": 700,
+   "f_ratio": 7.0,
+   "source": "https://www.robtics.nl/de/blog/new-products/new-sky-watcher-products-esprit-and-evostar-edx-apo-refractors",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 120EDX",
+   "name": "Sky-Watcher Evostar 120EDX",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 120,
+   "focal_mm": 900,
+   "f_ratio": 7.5,
+   "source": "https://www.robtics.nl/de/blog/new-products/new-sky-watcher-products-esprit-and-evostar-edx-apo-refractors",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 150EDX",
+   "name": "Sky-Watcher Evostar 150EDX",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 150,
+   "focal_mm": 1200,
+   "f_ratio": 8.0,
+   "source": "https://www.robtics.nl/de/blog/new-products/new-sky-watcher-products-esprit-and-evostar-edx-apo-refractors",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Esprit 80ED",
+   "name": "Sky-Watcher Esprit 80ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 80,
+   "focal_mm": 400,
+   "f_ratio": 5.0,
+   "source": "https://www.skywatcher.com/product/esprit-80ed-apo-triplet/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Esprit 100ED",
+   "name": "Sky-Watcher Esprit 100ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 100,
+   "focal_mm": 550,
+   "f_ratio": 5.5,
+   "source": "https://www.skywatcher.com/product/esprit-100-ed-apo-triplet/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Esprit 120ED",
+   "name": "Sky-Watcher Esprit 120ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 120,
+   "focal_mm": 840,
+   "f_ratio": 7.0,
+   "source": "https://www.skywatcher.com/product/esprit-120ed-apo-triplet/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evolux 82ED",
+   "name": "Sky-Watcher Evolux 82ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 82,
+   "focal_mm": 530,
+   "f_ratio": 6.5,
+   "source": "https://www.astroshop.eu/microscopy/microscopy-supplies/spectrometer/telescopes/10/m,Skywatcher",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Startravel 80",
+   "name": "Sky-Watcher Startravel 80",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 80,
+   "focal_mm": 400,
+   "f_ratio": 5.0,
+   "source": "https://www.astroshop.eu/microscopy/microscopy-supplies/spectrometer/telescopes/10/m,Skywatcher",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Startravel 102",
+   "name": "Sky-Watcher Startravel 102",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 102,
+   "focal_mm": 500,
+   "f_ratio": 4.9,
+   "source": "https://www.astroshop.eu/microscopy/microscopy-supplies/spectrometer/telescopes/10/m,Skywatcher",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Evostar 120 (achromat)",
+   "name": "Sky-Watcher Evostar 120 (achromat)",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 120,
+   "focal_mm": 1000,
+   "f_ratio": 8.3,
+   "source": "https://www.astroshop.eu/microscopy/microscopy-supplies/spectrometer/telescopes/10/m,Skywatcher",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer 130PDS",
+   "name": "Sky-Watcher Explorer 130PDS",
+   "kind": "telescope",
+   "design": "newtonian",
+   "aperture_mm": 130,
+   "focal_mm": 650,
+   "f_ratio": 5.0,
+   "source": "https://www.astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Kopu%C5%82y",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer 150PDS",
+   "name": "Sky-Watcher Explorer 150PDS",
+   "kind": "telescope",
+   "design": "newtonian",
+   "aperture_mm": 150,
+   "focal_mm": 750,
+   "f_ratio": 5.0,
+   "source": "https://www.astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Kopu%C5%82y",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer 200PDS",
+   "name": "Sky-Watcher Explorer 200PDS",
+   "kind": "telescope",
+   "design": "newtonian",
+   "aperture_mm": 200,
+   "focal_mm": 1000,
+   "f_ratio": 5.0,
+   "source": "https://www.astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Kopu%C5%82y",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer 250PDS",
+   "name": "Sky-Watcher Explorer 250PDS",
+   "kind": "telescope",
+   "design": "newtonian",
+   "aperture_mm": 250,
+   "focal_mm": 1200,
+   "f_ratio": 4.8,
+   "source": "https://astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Advanced/a,Teleskope.Empfohlen-Fuer=D%C3%A9butant",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer 300PDS",
+   "name": "Sky-Watcher Explorer 300PDS",
+   "kind": "telescope",
+   "design": "newtonian",
+   "aperture_mm": 305,
+   "focal_mm": 1500,
+   "f_ratio": 4.9,
+   "source": "https://www.astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Kopu%C5%82y",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer 200P",
+   "name": "Sky-Watcher Explorer 200P",
+   "kind": "telescope",
+   "design": "newtonian",
+   "aperture_mm": 200,
+   "focal_mm": 1000,
+   "f_ratio": 5.0,
+   "source": "https://www.astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Kopu%C5%82y",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer 150P",
+   "name": "Sky-Watcher Explorer 150P",
+   "kind": "telescope",
+   "design": "newtonian",
+   "aperture_mm": 150,
+   "focal_mm": 750,
+   "f_ratio": 5.0,
+   "source": "https://www.astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Kopu%C5%82y",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Explorer DS Pro 190 Maksutov-Newtonian",
+   "name": "Sky-Watcher Explorer DS Pro 190 Maksutov-Newtonian",
+   "kind": "telescope",
+   "design": "maksutov-newtonian",
+   "aperture_mm": 190,
+   "focal_mm": 1000,
+   "f_ratio": 5.3,
+   "source": "https://astroshop.eu/telescopes/10/m,Skywatcher/a,Teleskope.Allgemein.Serie=Explorer/a,Teleskope.Empfohlen-Fuer=Advanced/a,Teleskope.Empfohlen-Fuer=D%C3%A9butant",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Skymax 90",
+   "name": "Sky-Watcher Skymax 90",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 90,
+   "focal_mm": 1250,
+   "f_ratio": 13.9,
+   "source": "https://www.skywatcher.com/product/bk-mak90-eq1/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Skymax 102",
+   "name": "Sky-Watcher Skymax 102",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 102,
+   "focal_mm": 1300,
+   "f_ratio": 12.7,
+   "source": "https://www.astroshop.eu/microscopy/microscopy-supplies/spectrometer/telescopes/10/m,Skywatcher",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Skymax 127",
+   "name": "Sky-Watcher Skymax 127",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 127,
+   "focal_mm": 1500,
+   "f_ratio": 11.8,
+   "source": "https://www.skywatcher.com/product/bk-mak127-otaw/",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "RedCat 51",
+   "name": "William Optics RedCat 51",
+   "kind": "telescope",
+   "design": "petzval",
+   "aperture_mm": 51,
+   "focal_mm": 250,
+   "f_ratio": 4.9,
+   "source": "https://agenaastro.com/william-optics-redcat-rc51ii-gen-2-51mm-f-4-9-petzval-apo-refractor-telescope-red.html",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "RedCat 61",
+   "name": "William Optics RedCat 61",
+   "kind": "telescope",
+   "design": "petzval",
+   "aperture_mm": 61,
+   "focal_mm": 300,
+   "f_ratio": 4.9,
+   "source": "https://agenaastro.com/william-optics-wifd-redcat-61-f-4-9-petzval-apo-refractor-telescope.html",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "RedCat 71",
+   "name": "William Optics RedCat 71",
+   "kind": "telescope",
+   "design": "petzval",
+   "aperture_mm": 71,
+   "focal_mm": 350,
+   "f_ratio": 4.9,
+   "source": "https://agenaastro.com/william-optics-wifd-redcat-61-f-4-9-petzval-apo-refractor-telescope.html",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "ZenithStar 61",
+   "name": "William Optics ZenithStar 61",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 61,
+   "focal_mm": 360,
+   "f_ratio": 5.9,
+   "source": "https://agenaastro.com/articles/miscellaneous/exploring-astrophotography-with-william-optics",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "C8 (8-inch SCT)",
+   "name": "Celestron C8 (8-inch SCT)",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 203,
+   "focal_mm": 2032,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/c8-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "C9.25 (9.25-inch SCT)",
+   "name": "Celestron C9.25 (9.25-inch SCT)",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 235,
+   "focal_mm": 2350,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/c9-25-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "C11 (11-inch SCT)",
+   "name": "Celestron C11 (11-inch SCT)",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 279,
+   "focal_mm": 2800,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/c11-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 8",
+   "name": "Celestron EdgeHD 8",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 203,
+   "focal_mm": 2032,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/edgehd-8-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 9.25",
+   "name": "Celestron EdgeHD 9.25",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 235,
+   "focal_mm": 2350,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/edgehd-925-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 11",
+   "name": "Celestron EdgeHD 11",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 279,
+   "focal_mm": 2800,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/edgehd-11-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "RASA 8",
+   "name": "Celestron RASA 8",
+   "kind": "telescope",
+   "design": "astrograph",
+   "aperture_mm": 203,
+   "focal_mm": 400,
+   "f_ratio": 2.0,
+   "source": "https://www.celestron.com/products/8-rowe-ackermann-schmidt-astrograph-rasa-8-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "NexStar 4SE (102mm Maksutov)",
+   "name": "Celestron NexStar 4SE (102mm Maksutov)",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 102,
+   "focal_mm": 1325,
+   "f_ratio": 13.0,
+   "source": "https://celestron.com/products/nexstar-4se-computerized-telescope ; https://optcorp.com/products/celestron-nexstar-4se-f-13-goto-telescope",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "NexStar 5SE (125mm SCT)",
+   "name": "Celestron NexStar 5SE (125mm SCT)",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 125,
+   "focal_mm": 1250,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/nexstar-5se-computerized-telescope ; https://www.digitalcameraworld.com/reviews/celestron-nexstar-5se-review",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "NexStar 6SE (150mm SCT)",
+   "name": "Celestron NexStar 6SE (150mm SCT)",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 150,
+   "focal_mm": 1500,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/smithsonian-by-celestron-nexstar-6se-computerized-telescope",
+   "verified": true
+  },
+  {
+   "brand": "Samyang / Rokinon",
+   "model": "14mm f/2.8",
+   "name": "Samyang / Rokinon 14mm f/2.8",
+   "kind": "lens",
+   "aperture_mm": 5.0,
+   "focal_mm": 14,
+   "f_number": 2.8,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Samyang / Rokinon",
+   "model": "24mm f/1.4",
+   "name": "Samyang / Rokinon 24mm f/1.4",
+   "kind": "lens",
+   "aperture_mm": 17.1,
+   "focal_mm": 24,
+   "f_number": 1.4,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Samyang / Rokinon",
+   "model": "135mm f/2",
+   "name": "Samyang / Rokinon 135mm f/2",
+   "kind": "lens",
+   "aperture_mm": 67.5,
+   "focal_mm": 135,
+   "f_number": 2.0,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Sigma",
+   "model": "105mm f/1.4 DG HSM Art",
+   "name": "Sigma 105mm f/1.4 DG HSM Art",
+   "kind": "lens",
+   "aperture_mm": 75.0,
+   "focal_mm": 105,
+   "f_number": 1.4,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Sigma",
+   "model": "14mm f/1.8 DG HSM Art",
+   "name": "Sigma 14mm f/1.8 DG HSM Art",
+   "kind": "lens",
+   "aperture_mm": 7.8,
+   "focal_mm": 14,
+   "f_number": 1.8,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF 50mm f/1.8 STM",
+   "name": "Canon EF 50mm f/1.8 STM",
+   "kind": "lens",
+   "aperture_mm": 27.8,
+   "focal_mm": 50,
+   "f_number": 1.8,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF 135mm f/2L USM",
+   "name": "Canon EF 135mm f/2L USM",
+   "kind": "lens",
+   "aperture_mm": 67.5,
+   "focal_mm": 135,
+   "f_number": 2.0,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF 200mm f/2.8L II USM",
+   "name": "Canon EF 200mm f/2.8L II USM",
+   "kind": "lens",
+   "aperture_mm": 71.4,
+   "focal_mm": 200,
+   "f_number": 2.8,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF 300mm f/4L IS USM",
+   "name": "Canon EF 300mm f/4L IS USM",
+   "kind": "lens",
+   "aperture_mm": 75.0,
+   "focal_mm": 300,
+   "f_number": 4.0,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF-S 18-55mm f/3.5-5.6",
+   "name": "Canon EF-S 18-55mm f/3.5-5.6",
+   "kind": "lens",
+   "aperture_mm": 9.8,
+   "focal_mm": 55,
+   "f_number": 5.6,
+   "focal_min_mm": 18,
+   "focal_max_mm": 55,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF-S 55-250mm f/4-5.6",
+   "name": "Canon EF-S 55-250mm f/4-5.6",
+   "kind": "lens",
+   "aperture_mm": 44.6,
+   "focal_mm": 250,
+   "f_number": 5.6,
+   "focal_min_mm": 55,
+   "focal_max_mm": 250,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF 70-200mm f/2.8L",
+   "name": "Canon EF 70-200mm f/2.8L",
+   "kind": "lens",
+   "aperture_mm": 71.4,
+   "focal_mm": 200,
+   "f_number": 2.8,
+   "focal_min_mm": 70,
+   "focal_max_mm": 200,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF 70-300mm f/4-5.6",
+   "name": "Canon EF 70-300mm f/4-5.6",
+   "kind": "lens",
+   "aperture_mm": 53.6,
+   "focal_mm": 300,
+   "f_number": 5.6,
+   "focal_min_mm": 70,
+   "focal_max_mm": 300,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "EF 100-400mm f/4.5-5.6L",
+   "name": "Canon EF 100-400mm f/4.5-5.6L",
+   "kind": "lens",
+   "aperture_mm": 71.4,
+   "focal_mm": 400,
+   "f_number": 5.6,
+   "focal_min_mm": 100,
+   "focal_max_mm": 400,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "AF-S 200-500mm f/5.6E",
+   "name": "Nikon AF-S 200-500mm f/5.6E",
+   "kind": "lens",
+   "aperture_mm": 89.3,
+   "focal_mm": 500,
+   "f_number": 5.6,
+   "focal_min_mm": 200,
+   "focal_max_mm": 500,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "AF-S DX 18-55mm f/3.5-5.6",
+   "name": "Nikon AF-S DX 18-55mm f/3.5-5.6",
+   "kind": "lens",
+   "aperture_mm": 9.8,
+   "focal_mm": 55,
+   "f_number": 5.6,
+   "focal_min_mm": 18,
+   "focal_max_mm": 55,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Nikon",
+   "model": "AF-P DX 70-300mm f/4.5-6.3",
+   "name": "Nikon AF-P DX 70-300mm f/4.5-6.3",
+   "kind": "lens",
+   "aperture_mm": 47.6,
+   "focal_mm": 300,
+   "f_number": 6.3,
+   "focal_min_mm": 70,
+   "focal_max_mm": 300,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Sony",
+   "model": "FE 135mm f/1.8 GM",
+   "name": "Sony FE 135mm f/1.8 GM",
+   "kind": "lens",
+   "aperture_mm": 75.0,
+   "focal_mm": 135,
+   "f_number": 1.8,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Tamron",
+   "model": "150-600mm f/5-6.3",
+   "name": "Tamron 150-600mm f/5-6.3",
+   "kind": "lens",
+   "aperture_mm": 95.2,
+   "focal_mm": 600,
+   "f_number": 6.3,
+   "focal_min_mm": 150,
+   "focal_max_mm": 600,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Sigma",
+   "model": "150-600mm f/5-6.3 Contemporary",
+   "name": "Sigma 150-600mm f/5-6.3 Contemporary",
+   "kind": "lens",
+   "aperture_mm": 95.2,
+   "focal_mm": 600,
+   "f_number": 6.3,
+   "focal_min_mm": 150,
+   "focal_max_mm": 600,
+   "source": "model name (focal length and maximum f-number are part of the product name; aperture = focal length / f-number)",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "C6 (6-inch SCT)",
+   "name": "Celestron C6 (6-inch SCT)",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 150,
+   "focal_mm": 1500,
+   "f_ratio": 10.0,
+   "source": "https://www.celestron.com/products/c6-optical-tube-assembly-cg-5-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "RASA 11 V2",
+   "name": "Celestron RASA 11 V2",
+   "kind": "telescope",
+   "design": "astrograph",
+   "aperture_mm": 279,
+   "focal_mm": 620,
+   "f_ratio": 2.2,
+   "source": "https://www.celestron.com/products/11-rowe-ackermann-schmidt-astrograph-rasa-11-v2-optical-tube-assembly-cge-dovetail",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Esprit 150ED",
+   "name": "Sky-Watcher Esprit 150ED",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 150,
+   "focal_mm": 1050,
+   "f_ratio": 7.0,
+   "source": "https://www.skywatcher.com/product/esprit-150ed-apo-triplet/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Skymax 150",
+   "name": "Sky-Watcher Skymax 150",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 150,
+   "focal_mm": 1800,
+   "f_ratio": 12.0,
+   "source": "https://www.skywatcher.com/product/bk-mak150-otaw/",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Skymax 180",
+   "name": "Sky-Watcher Skymax 180",
+   "kind": "telescope",
+   "design": "maksutov",
+   "aperture_mm": 180,
+   "focal_mm": 2700,
+   "f_ratio": 15.0,
+   "source": "https://www.skywatcher.com/product/bk-mak180-otaw/",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "Fluorostar 156",
+   "name": "William Optics Fluorostar 156",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 156,
+   "focal_mm": 1217,
+   "f_ratio": 7.8,
+   "source": "https://williamoptics.com/products/fluorostar-156",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "Fluorostar 132",
+   "name": "William Optics Fluorostar 132",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 132,
+   "focal_mm": 910,
+   "f_ratio": 6.9,
+   "source": "https://williamoptics.com/products/fluorostar-132",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "Fluorostar 120",
+   "name": "William Optics Fluorostar 120",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 120,
+   "focal_mm": 780,
+   "f_ratio": 6.5,
+   "source": "https://williamoptics.com/products/fluorostar-120",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "Pleiades 111 Astrograph",
+   "name": "William Optics Pleiades 111 Astrograph",
+   "kind": "telescope",
+   "design": "refractor",
+   "aperture_mm": 111,
+   "focal_mm": 528,
+   "f_ratio": 4.8,
+   "source": "https://williamoptics.com/products/pleiades-111",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "C14 (14-inch SCT)",
+   "name": "Celestron C14 (14-inch SCT)",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 356,
+   "focal_mm": 3910,
+   "f_ratio": 11.0,
+   "source": "https://www.celestron.com/products/c14-af-xlt-cge-optical-tube-assembly ; https://www.celestron.com/products/cge-pro-1400-computerized-telescope",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 14",
+   "name": "Celestron EdgeHD 14",
+   "kind": "telescope",
+   "design": "sct",
+   "aperture_mm": 356,
+   "focal_mm": 3910,
+   "f_ratio": 11.0,
+   "source": "https://celestron.com/products/edgehd-14-optical-tube-assembly-cge-dovetail ; https://www.bhphotovideo.com/c/product/645003-REG/Celestron_91060_XLT_EdgeHD_14_Optical_Tube.html",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "RASA 6",
+   "name": "Celestron RASA 6",
+   "kind": "telescope",
+   "design": "astrograph",
+   "aperture_mm": 152,
+   "focal_mm": 335,
+   "f_ratio": 2.2,
+   "source": "https://agenaastro.com/celestron-rasa-6-rowe-ackermann-schmidt-astrograph-ota-91071.html ; https://www.bhphotovideo.com/c/product/1889819-REG/celestron_91071_6_f_2_2_rowe_ackermann_schmidt.html/overview",
+   "verified": true
+  }
+ ],
+ "accessories": [
+  {
+   "brand": "Celestron",
+   "model": "f/6.3 Reducer/Corrector (0.63x, SCT)",
+   "name": "Celestron f/6.3 Reducer/Corrector (0.63x, SCT)",
+   "kind": "reducer",
+   "factor": 0.63,
+   "for": "Celestron C5-C14 SCTs",
+   "source": "https://testar.com.au/products/celestron-f-6-3-reducer-for-sct ; https://optcorp.com/products/celestron-f-6-3-reducer-corrector",
+   "verified": true,
+   "backfocus_mm": 105
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 0.7x Reducer (800)",
+   "name": "Celestron EdgeHD 0.7x Reducer (800)",
+   "kind": "reducer",
+   "factor": 0.7,
+   "for": "EdgeHD 8",
+   "source": "https://astronomics.com/collections/vendors/products/celestron-0-7x-focal-reducer-for-celestron-8-edgehd-scopes-and-optical-tubes ; https://www.bhphotovideo.com/c/product/917608-REG/celestron_94242_reducer_lens_for_8.html/includes",
+   "verified": true,
+   "backfocus_mm": 105,
+   "note": "back focus is 105 mm with the reducer (133 mm without)"
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 0.7x Reducer (925)",
+   "name": "Celestron EdgeHD 0.7x Reducer (925)",
+   "kind": "reducer",
+   "factor": 0.7,
+   "for": "EdgeHD 9.25",
+   "source": "https://optcorp.com/products/celestron-reducer-edgehd-925",
+   "verified": true,
+   "backfocus_mm": 146
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 0.7x Reducer (1100)",
+   "name": "Celestron EdgeHD 0.7x Reducer (1100)",
+   "kind": "reducer",
+   "factor": 0.7,
+   "for": "EdgeHD 11",
+   "source": "https://www.bhphotovideo.com/c/product/844553-REG/Celestron_94241_0_7x_Edge_HD_Reducer.html/overview ; https://cdn.shopify.com/s/files/1/0071/4935/5059/files/94245_925_Edge_Reducer_Lens_Inst_Sheet_F.pdf",
+   "verified": true,
+   "backfocus_mm": 146,
+   "note": "146 mm optimum back focus for EdgeHD 9.25/11/14, same as without the reducer"
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.85x Reducer/Flattener (Evostar 72ED)",
+   "name": "Sky-Watcher 0.85x Reducer/Flattener (Evostar 72ED)",
+   "kind": "reducer",
+   "factor": 0.85,
+   "for": "Evostar 72ED",
+   "source": "https://www.skywatcherusa.com/collections/all/products/0-85x-reducer-flattener-for-evostar-72ed ; https://www.highpointscientific.com/sky-watcher-0-85-x-reducer-flattener-for-evostar-72ed-s20212 ; https://optcorp.com/products/sky-watcher-0-85x-evostar-72ed-reducer-flattener",
+   "verified": true,
+   "note": "0.85x stated by retailers: f/5.8 (420mm) to f/4.93 (355mm); the Sky-Watcher USA page lists the fields of view",
+   "backfocus_mm": 55
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.85x Reducer/Corrector (Evostar 80ED)",
+   "name": "Sky-Watcher 0.85x Reducer/Corrector (Evostar 80ED)",
+   "kind": "reducer",
+   "factor": 0.85,
+   "for": "Evostar 80ED",
+   "source": "https://www.skywatcherusa.com/products/reducer-corrector-85x-for-evostar-80 ; https://agenaastro.com/celestron-85x-reducer-lens-for-proed-evostar-80-s20200.html",
+   "verified": true,
+   "backfocus_mm": 55
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.85x Reducer/Corrector (Evostar 100ED)",
+   "name": "Sky-Watcher 0.85x Reducer/Corrector (Evostar 100ED)",
+   "kind": "reducer",
+   "factor": 0.85,
+   "for": "Evostar 100ED",
+   "source": "https://www.skywatcherusa.com/products/reducer-corrector-85x-for-evostar-100 ; https://telescopescanada.ca/products/sky-watcher-reducer-corrector-85x-for-evostar-100-s20201",
+   "verified": true,
+   "backfocus_mm": 55
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.85x Reducer/Corrector (Evostar 120ED/150ED)",
+   "name": "Sky-Watcher 0.85x Reducer/Corrector (Evostar 120ED/150ED)",
+   "kind": "reducer",
+   "factor": 0.85,
+   "for": "Evostar 120ED and 150ED",
+   "note": "Sky-Watcher USA lists this reducer for the Evostar 120 ED; the 150ED is not named on that page",
+   "source": "https://www.skywatcherusa.com/products/reducer-corrector-85x-for-evostar-120",
+   "verified": true
+  },
+  {
+   "brand": "",
+   "model": "Field flattener (1.0x)",
+   "name": "Field flattener (1.0x)",
+   "kind": "flattener",
+   "factor": 1.0,
+   "source": "generic entry, not a product: the factor is the nominal value for this kind of accessory",
+   "verified": true
+  },
+  {
+   "brand": "",
+   "model": "Coma corrector (1.0x)",
+   "name": "Coma corrector (1.0x)",
+   "kind": "corrector",
+   "factor": 1.0,
+   "source": "generic entry, not a product: the factor is the nominal value for this kind of accessory",
+   "verified": true
+  },
+  {
+   "brand": "",
+   "model": "Barlow 2x",
+   "name": "Barlow 2x",
+   "kind": "barlow",
+   "factor": 2.0,
+   "source": "generic entry, not a product: the factor is the nominal value for this kind of accessory",
+   "verified": true
+  },
+  {
+   "brand": "",
+   "model": "Barlow 3x",
+   "name": "Barlow 3x",
+   "kind": "barlow",
+   "factor": 3.0,
+   "source": "generic entry, not a product: the factor is the nominal value for this kind of accessory",
+   "verified": true
+  },
+  {
+   "brand": "Tele Vue",
+   "model": "Powermate 2.5x",
+   "name": "Tele Vue Powermate 2.5x",
+   "kind": "barlow",
+   "factor": 2.5,
+   "source": "https://cdn.shopify.com/s/files/1/0652/6245/2965/files/The-Tele-Vue-Powermate-Concept.pdf",
+   "verified": true
+  },
+  {
+   "brand": "Tele Vue",
+   "model": "Powermate 4x",
+   "name": "Tele Vue Powermate 4x",
+   "kind": "barlow",
+   "factor": 4.0,
+   "source": "https://cdn.shopify.com/s/files/1/0652/6245/2965/files/The-Tele-Vue-Powermate-Concept.pdf",
+   "verified": true
+  },
+  {
+   "brand": "Tele Vue",
+   "model": "Powermate 5x",
+   "name": "Tele Vue Powermate 5x",
+   "kind": "barlow",
+   "factor": 5.0,
+   "source": "https://cdn.shopify.com/s/files/1/0652/6245/2965/files/The-Tele-Vue-Powermate-Concept.pdf",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "Extender EF 1.4x III",
+   "name": "Canon Extender EF 1.4x III",
+   "kind": "teleconverter",
+   "factor": 1.4,
+   "source": "https://global.canon/en/c-museum/product/ef408.html",
+   "verified": true
+  },
+  {
+   "brand": "Canon",
+   "model": "Extender EF 2x III",
+   "name": "Canon Extender EF 2x III",
+   "kind": "teleconverter",
+   "factor": 2.0,
+   "source": "https://www.manualsdir.com/manuals/379846/canon-extender-ef-2x-iii.html",
+   "verified": true
+  },
+  {
+   "brand": "",
+   "model": "Star diagonal (mirrors the image)",
+   "name": "Star diagonal (mirrors the image)",
+   "kind": "diagonal",
+   "factor": 1.0,
+   "mirrors": true,
+   "source": "generic entry, not a product: the factor is the nominal value for this kind of accessory",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "ADC 1.25\"",
+   "name": "ZWO ADC 1.25\" (atmospheric dispersion corrector)",
+   "kind": "adc",
+   "factor": 1.0,
+   "for": "planets and the Moon low in the sky; works best behind a slow focal ratio (f/10 or more), with a Barlow if needed",
+   "note": "two adjustable BK7 prisms, deviation angle 2 degrees; put it immediately before the camera, with the Barlow and diagonal on the telescope side of it",
+   "source": "https://starizona.com/products/zwo-1-25-adc-atmospheric-dispersion-corrector ; https://firstlightoptics.com/zwo-accessories/zwo-125-atmospheric-dispersion-corrector-adc.html ; https://testar.com.au/products/zwo-1-25-atmospheric-dispersion-corrector",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.9x Reducer/Corrector (Evolux 82ED)",
+   "name": "Sky-Watcher 0.9x Reducer/Corrector (Evolux 82ED)",
+   "kind": "reducer",
+   "factor": 0.9,
+   "for": "Evolux 82ED",
+   "source": "https://www.skywatcherusa.com/products/0-85x-reducer-corrector-for-evolux-82mm ; https://agenaastro.com/sky-watcher-0-9x-reducer-corrector-evolux-82mm-telescope-s20207.html",
+   "verified": true,
+   "backfocus_mm": 55
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.9x Reducer/Corrector (Evolux 62ED)",
+   "name": "Sky-Watcher 0.9x Reducer/Corrector (Evolux 62ED)",
+   "kind": "reducer",
+   "factor": 0.9,
+   "for": "Evolux 62ED",
+   "source": "https://www.skywatcherusa.com/products/0-85x-reducer-corrector-for-evolux-62mm",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.77x Reducer/Flattener (Evostar 150DX)",
+   "name": "Sky-Watcher 0.77x Reducer/Flattener (Evostar 150DX)",
+   "kind": "reducer",
+   "factor": 0.77,
+   "for": "Evostar 150DX",
+   "note": "f/8 (1200mm) to f/6.2 (930mm); only fits the 150DX focuser; discontinued per High Point Scientific; 55 mm with the included spacer and M48 ring, 89 mm without",
+   "source": "https://skywatcherusa.com/products/0-77x-reducer-flattener-for-evostar-150dx ; https://optcorp.com/collections/500-1000/products/sky-watcher-0-77x-evostar-150dx-reducer-flattener ; https://www.bhphotovideo.com/c/product/1617664-REG/sky_watcher_s20208_reducer_flattener_for_evostar_150dx.html",
+   "verified": true,
+   "backfocus_mm": 55
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.77x Reducer/Flattener (Esprit 150ED)",
+   "name": "Sky-Watcher 0.77x Reducer/Flattener (Esprit 150ED)",
+   "kind": "reducer",
+   "factor": 0.77,
+   "for": "Esprit 150ED",
+   "note": "f/7 (1050mm) to f/5.4 (810mm); 36 mm illuminated field; part S20215. Separate product from the Evostar 150DX reducer (S20208); 55 mm with the included spacer and M48 ring; about 90 mm without (vendors differ)",
+   "source": "https://www.skywatcherusa.com/collections/reducers-and-correctors/products/0-77x-reducer-flattener-for-esprit-150 ; https://optcorp.com/products/sky-watcher-0-77x-reducer-flattener-for-esprit-150ed-triplet-m48-thread ; https://agenaastro.com/sky-watcher-77x-reducer-flattener-for-esprit-150ed-telescope-20215.html",
+   "verified": true,
+   "backfocus_mm": 55
+  },
+  {
+   "brand": "Celestron",
+   "model": "EdgeHD 0.7x Reducer (1400)",
+   "name": "Celestron EdgeHD 0.7x Reducer (1400)",
+   "kind": "reducer",
+   "factor": 0.7,
+   "for": "EdgeHD 14",
+   "note": "f/11 to f/7.7; 146 mm back focus",
+   "source": "https://www.astronomics.com/celestron-0-7x-focal-reducer-for-celestron-14-edgehd-scopes-and-optical-tubes.html",
+   "verified": true,
+   "backfocus_mm": 146
+  },
+  {
+   "brand": "Tele Vue",
+   "model": "Powermate 2x",
+   "name": "Tele Vue Powermate 2x",
+   "kind": "barlow",
+   "factor": 2.0,
+   "for": "2\" focuser/diagonal",
+   "source": "https://milehighastro.com/products/televue-2x-2-powermate ; https://cdn.shopify.com/s/files/1/0652/6245/2965/files/The-Tele-Vue-Powermate-Concept.pdf",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "EFW 8 x 1.25\" (31 mm)",
+   "name": "ZWO EFW 8x1.25\" electronic filter wheel",
+   "kind": "filter_wheel",
+   "factor": 1.0,
+   "note": "20 mm thick: counts toward the back focus",
+   "source": "https://www.zwoastro.com/product/efw/ ; https://optcorp.com/collections/100-500/products/zwo-electronic-filter-wheel-8-position-1-25-31mm",
+   "verified": true
+  },
+  {
+   "brand": "Askar",
+   "model": "1x Flattener (80ED)",
+   "name": "Askar 1x Flattener (80ED)",
+   "kind": "flattener",
+   "factor": 1.0,
+   "for": "Askar 80ED",
+   "backfocus_mm": 55,
+   "note": "APS-C image circle; f/7 stays 560 mm",
+   "source": "https://telescopescanada.ca/products/askar-80ed-imaging-accessories-flatteners-and-reducers-for-80ed",
+   "verified": true
+  },
+  {
+   "brand": "Askar",
+   "model": "0.85x Reducer (80ED)",
+   "name": "Askar 0.85x Reducer (80ED)",
+   "kind": "reducer",
+   "factor": 0.85,
+   "for": "Askar 80ED",
+   "backfocus_mm": 55,
+   "note": "476 mm f/5.9; APS-C image circle",
+   "source": "https://telescopescanada.ca/products/askar-80ed-imaging-accessories-flatteners-and-reducers-for-80ed",
+   "verified": true
+  },
+  {
+   "brand": "Askar",
+   "model": "1x Flattener (103APO)",
+   "name": "Askar 1x Flattener (103APO)",
+   "kind": "flattener",
+   "factor": 1.0,
+   "for": "Askar 103APO",
+   "backfocus_mm": 55,
+   "note": "44 mm full-frame image circle; triplet",
+   "source": "https://starizona.com/collections/all/products/askar-1x-full-frame-flattener-for-103apo-telescope",
+   "verified": true
+  },
+  {
+   "brand": "Askar",
+   "model": "1x Flattener (120APO)",
+   "name": "Askar 1x Flattener (120APO)",
+   "kind": "flattener",
+   "factor": 1.0,
+   "for": "Askar 120APO",
+   "backfocus_mm": 55,
+   "note": "44 mm image circle; stays 840 mm f/7",
+   "source": "https://telescopescanada.ca/products/askar-1x-full-frame-flattener-for-120apo",
+   "verified": true
+  },
+  {
+   "brand": "Askar",
+   "model": "1x Flattener (160APO)",
+   "name": "Askar 1x Flattener (160APO)",
+   "kind": "flattener",
+   "factor": 1.0,
+   "for": "Askar 160APO",
+   "note": "stays 1120 mm f/7; the cited page gives no back focus",
+   "source": "https://agenaastro.com/askar-1x-full-frame-flattener-for-160apo-telescope.html",
+   "verified": true
+  },
+  {
+   "brand": "Tele Vue",
+   "model": "TRF-2008 0.8x Reducer/Flattener",
+   "name": "Tele Vue TRF-2008 0.8x Reducer/Flattener",
+   "kind": "reducer",
+   "factor": 0.8,
+   "for": "2\" focuser refractors, 400-600 mm focal length (TV-85, Pronto)",
+   "backfocus_mm": 56,
+   "note": "TV-85 becomes 480 mm f/5.6",
+   "source": "https://astronomyplus.com/products/tele-vue-400-600mm-0-8x-reducer-flattener-trf-2008 ; https://www.bhphotovideo.com/c/product/329667-REG/Tele_Vue_TRF_2008_TRF_2008_0_8x_Reducer.html/ask-question",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "Flat7A 0.8x Reducer/Flattener",
+   "name": "William Optics Flat7A 0.8x Reducer/Flattener",
+   "kind": "reducer",
+   "factor": 0.8,
+   "for": "WO FLT120/132/156, GT102/153, Z126",
+   "backfocus_mm": 55,
+   "note": "55 mm from the M48 thread after setting the spacing for the telescope (the page's table); 44.4 mm image circle",
+   "source": "https://www.testar.com.au/products/flat7a-0-8x-reducer-for-gt102-flt132-flt156 ; https://agenaastro.com/william-optics-0-8x-reducer-field-flattener-7a-p-flat7a.html",
+   "verified": true
+  },
+  {
+   "brand": "William Optics",
+   "model": "Flat GT 1x Flattener",
+   "name": "William Optics Flat GT 1x Flattener",
+   "kind": "flattener",
+   "factor": 1.0,
+   "for": "WO Gran Turismo 71 and 81",
+   "backfocus_mm": 55,
+   "note": "55 mm on the GT81, 56.6 mm on the GT71; 44 mm image circle",
+   "source": "https://agenaastro.com/william-optics-flat-gt-full-frame-1x-flattener.html ; https://www.astroshop.eu/flatteners-correctors-reducers/william-optics-flat-gt/p,85079",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "0.77x Reducer/Flattener (Esprit 120ED)",
+   "name": "Sky-Watcher 0.77x Reducer/Flattener (Esprit 120ED)",
+   "kind": "reducer",
+   "factor": 0.77,
+   "for": "Esprit 120ED",
+   "backfocus_mm": 55,
+   "note": "36 mm illuminated field; M48",
+   "source": "https://www.astroshop.eu/flatteners-correctors-reducers/skywatcher-flattener-0-77x-esprit-120/p,69306",
+   "verified": true
+  },
+  {
+   "brand": "Explore Scientific",
+   "model": "2\" Field Flattener (f/5-f/7)",
+   "name": "Explore Scientific 2\" Field Flattener (f/5-f/7)",
+   "kind": "flattener",
+   "factor": 1.0,
+   "for": "f/5 to f/7 refractors with a 2\" focuser",
+   "note": "no change in focal length; the cited page gives no back focus",
+   "source": "https://agenaastro.com/explore-scientific-2-field-flattener-with-m42-t-thread-for-f-5-to-f-7-refractors.html",
+   "verified": true
+  },
+  {
+   "brand": "Long Perng",
+   "model": "2\" Adjustable Field Flattener (f/5-f/7)",
+   "name": "Long Perng 2\" Adjustable Field Flattener (f/5-f/7)",
+   "kind": "flattener",
+   "factor": 1.0,
+   "for": "f/5 to f/7 refractors with a 2\" focuser",
+   "backfocus_mm": 55,
+   "note": "back focus adjustable from 55 to 80 mm; the value listed is the minimum",
+   "source": "https://agenaastro.com/long-perng-2-adjustable-field-flattener-for-f-5-f-7-refractor-telescopes-with-55-80mm-back-focus-m42-t-t2-thread.html",
+   "verified": true
+  }
+ ],
+ "filters": [
+  {
+   "brand": "Baader",
+   "model": "AstroSolar Safety Film OD 5.0",
+   "name": "Baader AstroSolar Safety Film OD 5.0",
+   "kind": "white-light",
+   "note": "film over the front of the telescope or lens; also safe for visual use with additional optics",
+   "source": "https://www.astroshop.eu/p,54593",
+   "verified": true,
+   "medium": "film",
+   "od": 5.0,
+   "position": "front"
+  },
+  {
+   "brand": "Baader",
+   "model": "AstroSolar Photo Film OD 3.8",
+   "name": "Baader AstroSolar Photo Film OD 3.8",
+   "kind": "white-light",
+   "note": "imaging only (not for visual use); shorter exposures than OD 5.0",
+   "source": "https://www.astroshop.eu/filter-films/baader-astrosolar-photo-film-od-3-8/p,53792",
+   "verified": true,
+   "medium": "film",
+   "od": 3.8,
+   "position": "front"
+  },
+  {
+   "brand": "Baader",
+   "model": "Solar Continuum 1.25\" (7.5 nm, 540 nm)",
+   "name": "Baader Solar Continuum 1.25\" (540 nm, 7.5 nm)",
+   "kind": "continuum",
+   "note": "not a solar filter: only with a white-light solar filter or Herschel wedge in front",
+   "source": "https://agenaastro.com/baader-7-5nm-solar-continuum-filter-1-25-fsol-1n-2961580.html ; https://www.tanotis.com/products/alpine-astronomical-baader-solar-continuum-filter-7-5nm-540nm-1-25",
+   "verified": true,
+   "centre_nm": 540,
+   "bandwidth_nm": 7.5,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "Solar Continuum 2\" (7.5 nm, 540 nm)",
+   "name": "Baader Solar Continuum 2\" (540 nm, 7.5 nm)",
+   "kind": "continuum",
+   "note": "not a solar filter: only with a white-light solar filter or Herschel wedge in front",
+   "source": "https://www.astroshop.eu/blocking-filters/baader-blocking-filters-solar-continuum-2-/p,76758",
+   "verified": true,
+   "centre_nm": 540,
+   "bandwidth_nm": 7.5,
+   "size": "2\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Lunt",
+   "model": "LS1.25HW Herschel Wedge (ND 3.0)",
+   "name": "Lunt 1.25\" Herschel Wedge (ND 3.0)",
+   "kind": "white-light",
+   "note": "goes where a diagonal does; for refractors up to 102 mm; the ND 3.0 is built in; set mirrors by hand if your frames come out mirrored",
+   "source": "https://rothervalleyoptics.co.uk/lunt-ls125hw-herschel-wedge-125.html",
+   "verified": true,
+   "medium": "herschel wedge",
+   "od": 3.0,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "DayStar",
+   "model": "Quark Chromosphere",
+   "name": "DayStar Quark (Chromosphere)",
+   "kind": "h-alpha",
+   "note": "chromosphere units are 0.3-0.5 A (the maker does not give one exact value); has a built-in telecentric Barlow of about 4.2-4.3x, so add a Barlow accessory of that factor to the setup; needs an energy rejection filter on telescopes over 80 mm",
+   "source": "https://app.astrobin.com/equipment/explorer/filter/1519 ; https://astronomyplus.com/collections/quarks/products/daystar-quark-chromosphere-h-alpha-filter-dsz4c",
+   "verified": true,
+   "medium": "etalon",
+   "bandwidth_nm": 0.05,
+   "position": "rear"
+  },
+  {
+   "brand": "Antlia",
+   "model": "CaK 3nm 1.25\"",
+   "name": "Antlia CaK 3 nm 1.25\"",
+   "kind": "ca-k",
+   "note": "imaging only (the line is almost invisible to the eye); OD 5 blocking between 200 and 1200 nm",
+   "source": "https://www.astroshop.eu/eyepiece-side-filters/antlia-ca-k-3nm-1-25-/p,85532 ; https://www.firstlightoptics.com/all-filters/antlia-cak-3nm-3933nm-filter.html",
+   "verified": true,
+   "medium": "interference",
+   "centre_nm": 393.3,
+   "bandwidth_nm": 3,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "UV/IR-Cut / L-Filter CMOS-optimized 1.25\"",
+   "name": "Baader UV/IR-Cut / L 1.25\"",
+   "kind": "uv-ir-cut",
+   "note": "the luminance filter of Baader's CMOS LRGB set",
+   "source": "https://agenaastro.com/baader-cmos-optimized-uv-ir-cut-l-filter-1-25-mounted-fcuvir-1-2961570.html ; https://ozscopes.com.au/baader-planetarium-uv-ir-cut-filter.html",
+   "verified": true,
+   "band": "L",
+   "range_nm": [
+    420,
+    685
+   ],
+   "transmission": 0.98,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "CMOS-optimized R 1.25\"",
+   "name": "Baader CMOS R 1.25\"",
+   "kind": "colour",
+   "source": "https://agenaastro.com/baader-cmos-optimized-lrgb-filter-set-1-25-mounted-fclrgb-1-2961610.html",
+   "verified": true,
+   "band": "R",
+   "range_nm": [
+    595,
+    690
+   ],
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "CMOS-optimized G 1.25\"",
+   "name": "Baader CMOS G 1.25\"",
+   "kind": "colour",
+   "source": "https://agenaastro.com/baader-cmos-optimized-lrgb-filter-set-1-25-mounted-fclrgb-1-2961610.html",
+   "verified": true,
+   "band": "G",
+   "range_nm": [
+    490,
+    580
+   ],
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "CMOS-optimized B 1.25\"",
+   "name": "Baader CMOS B 1.25\"",
+   "kind": "colour",
+   "source": "https://agenaastro.com/baader-cmos-optimized-lrgb-filter-set-1-25-mounted-fclrgb-1-2961610.html",
+   "verified": true,
+   "band": "B",
+   "range_nm": [
+    400,
+    510
+   ],
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "IR-Pass 685 nm 1.25\"",
+   "name": "Baader IR-Pass 685 nm 1.25\"",
+   "kind": "ir-pass",
+   "note": "for steadier seeing on planets and the Moon",
+   "source": "https://alpineastro.com/products/baader-ir-pass-filter-685-nm",
+   "verified": true,
+   "range_nm": [
+    685,
+    null
+   ],
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "Neodymium Moon & Skyglow 1.25\"",
+   "name": "Baader Moon & Skyglow 1.25\"",
+   "kind": "light-pollution",
+   "note": "neodymium glass with an IR cut; passes several bands (see the maker's curve), so no single band is given",
+   "source": "https://www.astroshop.eu/moon-filters-polarizing-filters/baader-filters-1-25-neodymium-moon-and-skyglowfilter/p,10932",
+   "verified": true,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Optolong",
+   "model": "L-Pro 1.25\"",
+   "name": "Optolong L-Pro 1.25\"",
+   "kind": "light-pollution",
+   "note": "multi-bandpass light-pollution filter; also blocks the infrared (700-1100 nm), so no separate IR cut is needed",
+   "source": "https://agenaastro.com/optolong-1-25-l-professional-deep-sky-broadband-filter.html ; https://optolong.com/cms/document/detail/id/13.html",
+   "verified": true,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "ND 0.9 (12.5 %) 1.25\"",
+   "name": "Baader ND 0.9 (12.5 %) 1.25\"",
+   "kind": "nd",
+   "note": "not a solar filter",
+   "source": "https://www.astroshop.eu/moon-filters-polarizing-filters/baader-filters-od-0-9-lp-filter-1-f-multicoated-t-12-5%25-flat-optically-polished-/p,10883 ; https://agenaastro.com/baader-neutral-density-filter-0-9-12-5-1-25-fnd1-1-2458344.html",
+   "verified": true,
+   "od": 0.9,
+   "transmission": 0.125,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Baader",
+   "model": "Polarization Filter 1.25\" (FPOL-1)",
+   "name": "Baader Polarization Filter 1.25\"",
+   "kind": "polarizer",
+   "note": "sold for use with the Herschel wedge",
+   "source": "https://www.adorama.com/aa2408343.html",
+   "verified": true,
+   "size": "1.25\"",
+   "position": "rear"
+  },
+  {
+   "brand": "Optolong",
+   "model": "L-eXtreme 1.25\"",
+   "name": "Optolong L-eXtreme 1.25\"",
+   "kind": "narrowband",
+   "medium": "interference",
+   "note": "dual band: H-alpha 656.3 + OIII 500.7 nm, 7 nm each; blocks 300-1000 nm",
+   "size": "1.25\"",
+   "position": "rear",
+   "source": "https://firstlightoptics.com/light-pollution-reduction-imaging/opt_l-extreme.html ; https://www.astroshop.eu/combinations-sets/optolong-filters-l2-dual-combo-set-2-/p,87712",
+   "verified": true
+  },
+  {
+   "brand": "Optolong",
+   "model": "L-Synergy 1.25\"",
+   "name": "Optolong L-Synergy 1.25\"",
+   "kind": "narrowband",
+   "medium": "interference",
+   "note": "dual band: OIII 500.7 + SII 672.4 nm, 7 nm each",
+   "size": "1.25\"",
+   "position": "rear",
+   "source": "https://milehighastro.com/products/optolong-l2-dual-combo-set-l-extreme-l-synergy-for-sho-images",
+   "verified": true
+  },
+  {
+   "brand": "Optolong",
+   "model": "L-Ultimate 1.25\"",
+   "name": "Optolong L-Ultimate 1.25\"",
+   "kind": "narrowband",
+   "medium": "interference",
+   "note": "dual band H-alpha + OIII, 3 nm",
+   "size": "1.25\"",
+   "position": "rear",
+   "source": "https://www.highpointscientific.com/optolong-l-ultimate-125-light-pollution-dual-band-filter-lult-125",
+   "verified": true
+  },
+  {
+   "brand": "Antlia",
+   "model": "ALP-T Dual Band 5 nm 1.25\"",
+   "name": "Antlia ALP-T Ha/OIII 5 nm 1.25\"",
+   "kind": "narrowband",
+   "medium": "interference",
+   "note": "dual band: 656.3 + 500.7 nm, 5 nm, peak 90%/82%, OD4.5 blocking 300-1100 nm, 2 mm thick",
+   "size": "1.25\"",
+   "position": "rear",
+   "source": "https://firstlightoptics.com/antlia/antlia-alp-t-dual-band-5nm-filter.html",
+   "verified": true
+  },
+  {
+   "brand": "Baader",
+   "model": "CMOS Narrowband H-alpha 3.5 nm 1.25\"",
+   "name": "Baader H-alpha 3.5 nm CMOS narrowband 1.25\"",
+   "kind": "narrowband",
+   "medium": "interference",
+   "note": "for f/10 to f/3.5",
+   "centre_nm": 656.3,
+   "bandwidth_nm": 3.5,
+   "size": "1.25\"",
+   "position": "rear",
+   "source": "https://alpineastro.com/products/baader-3-5-4-ultra-narrowband-filters-h-alpha-o-iii-s-ii-cmos-optimized",
+   "verified": true
+  },
+  {
+   "brand": "Baader",
+   "model": "CMOS Narrowband OIII 4 nm 1.25\"",
+   "name": "Baader OIII 4 nm CMOS narrowband 1.25\"",
+   "kind": "narrowband",
+   "medium": "interference",
+   "note": "for f/10 to f/3.5",
+   "centre_nm": 500.7,
+   "bandwidth_nm": 4,
+   "size": "1.25\"",
+   "position": "rear",
+   "source": "https://alpineastro.com/products/baader-3-5-4-ultra-narrowband-filters-h-alpha-o-iii-s-ii-cmos-optimized",
+   "verified": true
+  },
+  {
+   "brand": "Baader",
+   "model": "CMOS Narrowband SII 4 nm 1.25\"",
+   "name": "Baader SII 4 nm CMOS narrowband 1.25\"",
+   "kind": "narrowband",
+   "medium": "interference",
+   "note": "for f/10 to f/3.5",
+   "centre_nm": 671.7,
+   "bandwidth_nm": 4,
+   "size": "1.25\"",
+   "position": "rear",
+   "source": "https://alpineastro.com/products/baader-3-5-4-ultra-narrowband-filters-h-alpha-o-iii-s-ii-cmos-optimized",
+   "verified": true
+  }
+ ],
+ "mounts": [
+  {
+   "brand": "",
+   "model": "Fixed tripod (no tracking)",
+   "name": "Fixed tripod (no tracking)",
+   "kind": "fixed",
+   "tracking": false,
+   "payload_kg": null,
+   "source": "generic entry, not a product: a camera on a fixed tripod",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Star Adventurer GTi",
+   "name": "Sky-Watcher Star Adventurer GTi",
+   "kind": "tracker",
+   "tracking": true,
+   "payload_kg": 5.0,
+   "source": "https://www.skywatcherusa.com/products/star-adventurer-gti-mount-kit",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Star Adventurer 2i",
+   "name": "Sky-Watcher Star Adventurer 2i",
+   "kind": "tracker",
+   "tracking": true,
+   "payload_kg": 5.0,
+   "source": "https://www.skywatcherusa.com/products/star-adventurer-astro-package",
+   "verified": true
+  },
+  {
+   "brand": "iOptron",
+   "model": "SkyGuider Pro",
+   "name": "iOptron SkyGuider Pro",
+   "kind": "tracker",
+   "tracking": true,
+   "payload_kg": 5.0,
+   "source": "https://astronomics.com/collections/mounts/products/ioptron-skyguidertm-pro-camera-mount-full-package ; https://www.bhphotovideo.com/c/product/1490837-REG/ioptron_3550a_skyguider_pro_camera_mount.html/overview",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "EQM-35 Pro",
+   "name": "Sky-Watcher EQM-35 Pro",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 10.0,
+   "source": "https://www.milehighastro.com/collections/mounts-tripods/products/sky-watcher-eqm-35-mount",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "HEQ5 Pro",
+   "name": "Sky-Watcher HEQ5 Pro",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 13.6,
+   "note": "Sky-Watcher: counterweights balance up to a 30 lb (13.6 kg) payload",
+   "source": "https://www.skywatcherusa.com/products/heq5-mount",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "EQ6-R Pro",
+   "name": "Sky-Watcher EQ6-R Pro",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 20.0,
+   "note": "Sky-Watcher: weight capacity of 44 lb (20 kg)",
+   "source": "https://www.skywatcherusa.com/products/eq6-r-pro",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "Advanced VX",
+   "name": "Celestron Advanced VX",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 13.6,
+   "source": "https://www.celestron.com/blogs/knowledgebase/what-are-the-payload-capacities",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "CGEM II",
+   "name": "Celestron CGEM II",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 18.1,
+   "source": "https://www.celestron.com/blogs/knowledgebase/what-are-the-payload-capacities",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "CGX",
+   "name": "Celestron CGX",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 24.9,
+   "source": "https://www.celestron.com/blogs/knowledgebase/what-are-the-payload-capacities",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "CGX-L",
+   "name": "Celestron CGX-L",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 34.0,
+   "source": "https://www.celestron.com/blogs/knowledgebase/what-are-the-payload-capacities",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "NexStar SE (6/8)",
+   "name": "Celestron NexStar SE (6/8)",
+   "kind": "altaz",
+   "tracking": true,
+   "payload_kg": 5.4,
+   "note": "alt-az: field rotation in long exposures",
+   "source": "https://www.celestron.com/blogs/knowledgebase/what-are-the-payload-capacities",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "NexStar Evolution",
+   "name": "Celestron NexStar Evolution",
+   "kind": "altaz",
+   "tracking": true,
+   "payload_kg": 11.3,
+   "note": "alt-az: field rotation in long exposures",
+   "source": "https://www.celestron.com/blogs/knowledgebase/what-are-the-payload-capacities",
+   "verified": true
+  },
+  {
+   "brand": "iOptron",
+   "model": "GEM28",
+   "name": "iOptron GEM28",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 12.7,
+   "source": "https://telescopescanada.ca/products/gem28-g281b ; https://www.highpointscientific.com/ioptron-gem28-german-equatorial-mount-with-literoc-1-75-inch-tripod-g281a3",
+   "verified": true
+  },
+  {
+   "brand": "iOptron",
+   "model": "CEM26",
+   "name": "iOptron CEM26",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 11.8,
+   "source": "https://astronomics.com/collections/ioptron/products/ioptron-cem26-center-balanced-go-to-german-equatorial-mount-with-accualign-hard-case-and-1-75-tripod ; https://telescopescanada.ca/products/ioptron-c261a3",
+   "verified": true
+  },
+  {
+   "brand": "iOptron",
+   "model": "CEM70",
+   "name": "iOptron CEM70",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 31.8,
+   "source": "https://optcorp.com/products/ioptron-cem70-center-balanced-equatorial-mount ; https://www.highpointscientific.com/ioptron-cem70-center-balanced-equatorial-mount-c70a",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "AM5 / AM5N",
+   "name": "ZWO AM5 / AM5N",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 15.0,
+   "note": "ZWO: 15 kg maximum reference load without a counterweight (20 kg reference with one)",
+   "source": "https://www.zwoastro.com/product/zwo-am5n/",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "AM3 / AM3N",
+   "name": "ZWO AM3 / AM3N",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 13.0,
+   "note": "ZWO: 13 kg with a counterweight (8 kg without)",
+   "source": "https://www.zwoastro.com/product/am3n-harmonic-equatorial-mount/",
+   "verified": true
+  },
+  {
+   "brand": "Orion",
+   "model": "StarMax TableTop base",
+   "name": "Orion StarMax TableTop base",
+   "kind": "altaz",
+   "tracking": false,
+   "payload_kg": null,
+   "note": "manual alt-az table-top base that comes with the telescope; no tracking",
+   "source": "https://optcorp.com/products/orion-starmax-90mm-tabletop-maksutov-cassegrain-telescope",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "AZ-GTi",
+   "name": "Sky-Watcher AZ-GTi",
+   "kind": "altaz",
+   "tracking": true,
+   "payload_kg": 5.0,
+   "note": "alt-az (or equatorial with the optional wedge): field rotation in long exposures",
+   "source": "https://www.skywatcherusa.com/products/az-gti-mount",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "HEQ5-R Pro",
+   "name": "Sky-Watcher HEQ5-R Pro",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 15.0,
+   "note": "Sky-Watcher: 33 lb payload capacity",
+   "source": "https://www.skywatcherusa.com/products/heq5-r-pro",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "AZ-EQ6",
+   "name": "Sky-Watcher AZ-EQ6",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 20.0,
+   "note": "alt-az or equatorial mode; 44 lb payload capacity",
+   "source": "https://www.skywatcherusa.com/products/az-eq6-mount",
+   "verified": true
+  },
+  {
+   "brand": "Sky-Watcher",
+   "model": "Star Adventurer Mini",
+   "name": "Sky-Watcher Star Adventurer Mini",
+   "kind": "tracker",
+   "tracking": true,
+   "payload_kg": 3.0,
+   "source": "https://www.skywatcherusa.com/products/star-adventurer-mini-pro-pack",
+   "verified": true
+  },
+  {
+   "brand": "ZWO",
+   "model": "AM7",
+   "name": "ZWO AM7",
+   "kind": "equatorial",
+   "tracking": true,
+   "payload_kg": 30.0,
+   "note": "ZWO: up to 30 kg with a counterweight (20 kg without)",
+   "source": "https://www.zwoastro.com/product/am7-harmonic-equatorial-mount/",
+   "verified": true
+  },
+  {
+   "brand": "Celestron",
+   "model": "NexStar SE (4/5)",
+   "name": "Celestron NexStar SE (4/5)",
+   "kind": "altaz",
+   "tracking": true,
+   "payload_kg": 4.5,
+   "note": "alt-az: field rotation in long exposures",
+   "source": "https://www.celestron.com/blogs/knowledgebase/what-are-the-payload-capacities",
+   "verified": true
+  }
+ ]
+}

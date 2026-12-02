@@ -1,0 +1,86 @@
+"""Start the GUI."""
+from __future__ import annotations
+
+import datetime as dt
+import sys
+import traceback
+
+from ..core.paths import IS_WINDOWS, app_dir, is_frozen
+
+
+def _crash_log(text: str) -> str:
+    p = app_dir() / "crash.log"
+    try:
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(f"\n===== {dt.datetime.now().isoformat(timespec='seconds')}\n{text}\n")
+    except OSError:
+        pass
+    return str(p)
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv if argv is None else argv)
+    if IS_WINDOWS:
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Astrophotography.AstroProc")
+        except (AttributeError, OSError):
+            pass
+    try:
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QApplication, QMessageBox
+    except ImportError as e:
+        msg = (f"AstroProc needs PySide6: {e}\n\nRun the one-click setup again (or: py -3.13 -m pip install -r "
+               f"requirements.txt) in the astrogui folder.")
+        _crash_log(msg)
+        print(msg, file=sys.stderr)
+        return 2
+
+    from ..core.state import AppSettings
+    from .common import apply_ui_scale
+    try:
+        apply_ui_scale(AppSettings().get("ui_scale", 100))     # Qt reads it once, so before the QApplication
+    except Exception:   # noqa: BLE001  (a bad settings file must not stop AstroProc from starting)
+        pass
+    app = QApplication(argv)
+    app.setApplicationName("AstroProc")
+    app.setOrganizationName("Astrophotography")
+    from .common import apply_dark_theme, install_wheel_guard
+    apply_dark_theme(app)
+    install_wheel_guard(app)
+
+    def excepthook(etype, value, tb):
+        text = "".join(traceback.format_exception(etype, value, tb))
+        path = _crash_log(text)
+        try:
+            QMessageBox.critical(None, "AstroProc error",
+                                 f"Something went wrong (details saved in {path}):\n\n{text[-2500:]}")
+        except Exception:   # noqa: BLE001
+            print(text, file=sys.stderr)
+    sys.excepthook = excepthook
+
+    if is_frozen() and IS_WINDOWS:
+        # PyInstaller points the DLL search path at its own folder; the tools' Pythons must not inherit it
+        try:
+            from PySide6.QtGui import QImageReader
+            QImageReader.supportedImageFormats()      # load Qt's image plugins first
+            import ctypes
+            ctypes.windll.kernel32.SetDllDirectoryW(None)
+        except (AttributeError, OSError):
+            pass
+
+    from .main_window import MainWindow
+    win = MainWindow()
+    win.show()
+    QTimer.singleShot(0, win.ensure_library)     # the first start asks for the photo library
+    return app.exec()
+
+
+def restart_command() -> tuple[str, list[str], str]:
+    """How to start AstroProc again (program, arguments, working folder): the exe itself, or this Python
+    with astrogui_main.py, as the launcher and setup start it."""
+    from pathlib import Path
+    if is_frozen():
+        return sys.executable, [], str(Path(sys.executable).parent)
+    gui = Path(__file__).resolve().parents[2]          # the folder holding astrogui_main.py
+    return sys.executable, [str(gui / "astrogui_main.py")], str(gui)

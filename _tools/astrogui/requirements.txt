@@ -1,0 +1,3 @@
+# 6.12.0 loses references to True/None on Python before 3.12 and crashes it after enough calls
+PySide6-Essentials>=6.6,!=6.12.0; python_version < "3.12"
+PySide6-Essentials>=6.6; python_version >= "3.12"

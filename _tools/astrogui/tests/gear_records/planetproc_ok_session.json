@@ -1,0 +1,35 @@
+{
+ "gear": {
+  "choice": "auto",
+  "setup": null,
+  "how": "no gear setups yet",
+  "capture_camera": "ZWO ASI224MC",
+  "lens_focal_mm": null,
+  "camera": null,
+  "pixel_um": 3.75,
+  "focal_mm": null,
+  "accessories": [],
+  "mirrored": false,
+  "expected_scale_arcsec_px": null,
+  "mismatches": [],
+  "confirmed": false,
+  "planet_diameter_arcsec": 46.617,
+  "ephemeris": "built-in ephemeris",
+  "measured": {
+   "major_px": 52.37,
+   "minor_px": 52.19,
+   "span_major_px": 52.88,
+   "span_minor_px": 52.86,
+   "angle_deg": 108.6,
+   "touches_edge": false,
+   "diameter_px": 53.5,
+   "blur_sigma_px": 1.56,
+   "limb_k": 0.39,
+   "used": "disc diameter (fitted)",
+   "px": 53.5
+  },
+  "measured_scale_arcsec_px": 0.8713,
+  "implied_focal_mm": 888,
+  "disc_check": "measured only (no image scale from the gear)"
+ }
+}

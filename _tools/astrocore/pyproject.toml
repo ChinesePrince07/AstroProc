@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astrocore"
+dynamic = ["version"]
+description = "Shared building blocks of the astrophotography tools (deepskyproc, cometproc): raw/FITS/video frames, stars, calibration, stacking, finishing, plate solving, photometric colour, charts"
+readme = "README.md"
+license = {text = "MIT"}                # the suite's LICENSE, at the root of the repository
+authors = [{ name = "Joshua Mayersky" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "rawpy>=0.19",
+    "exifread>=3.0",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+]
+
+[project.optional-dependencies]
+exif = ["exifread>=3.0"]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["astrocore"]
+
+[tool.setuptools.package-data]
+astrocore = ["data/*.gz", "data/*.txt", "data/*.json"]
+
+[tool.setuptools.dynamic]
+version = { attr = "astrocore.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

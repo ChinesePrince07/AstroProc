@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deepskyproc"
+dynamic = ["version"]
+description = "Hands-off deep-sky astrophotography processing for DSLR/mirrorless raw files: sort, calibrate, stack, integrate and finish"
+readme = "README.md"
+license = {text = "MIT"}                # the suite's LICENSE, at the root of the repository
+authors = [{ name = "Joshua Mayersky" }]
+requires-python = ">=3.10"
+dependencies = [
+    "astrocore>=1.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "rawpy>=0.19",
+    "exifread>=3.0",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Multimedia :: Graphics",
+]
+keywords = ["astrophotography", "stacking", "deep-sky", "raw", "dslr", "calibration"]
+
+[project.optional-dependencies]
+# exifread reads metadata faster and for more cameras; without it a built-in reader is used
+exif = ["exifread>=3.0"]
+
+[project.scripts]
+deepskyproc = "deepskyproc.cli:main"
+
+[tool.setuptools]
+packages = ["deepskyproc"]
+
+[tool.setuptools.dynamic]
+version = { attr = "deepskyproc.__version__" }

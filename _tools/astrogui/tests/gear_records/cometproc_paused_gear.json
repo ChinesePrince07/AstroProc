@@ -1,0 +1,31 @@
+{
+ "choice": "auto",
+ "setup": "Mak",
+ "how": "camera locked",
+ "pixel_um": 4.3,
+ "focal_mm": 1250.0,
+ "mirrored": false,
+ "expected_scale_arcsec_px": 0.7096,
+ "field_deg": [
+  1.022,
+  0.683
+ ],
+ "frames": [
+  {
+   "camera": "Canon EOS 4000D",
+   "lens_focal_mm": null,
+   "count": 6
+  },
+  {
+   "camera": "Canon EOS 4000D",
+   "lens_focal_mm": 200.0,
+   "count": 3
+  }
+ ],
+ "mismatches": [
+  "the frames match different setups (Mak: 6 frames, Lens: 3 frames); 'Mak' is used for the whole night. Put them in separate folders, or assign the folder a setup in the Gear tab"
+ ],
+ "confirmed": false,
+ "camera": "Canon EOS 4000D",
+ "accessories": []
+}

@@ -1,0 +1,3 @@
+[SampleCam Moon]
+Gain=100
+Exposure=4ms

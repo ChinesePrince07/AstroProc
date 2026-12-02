@@ -1,0 +1,8 @@
+{
+  "_comment": "solarproc settings profile: put your observing site here (it narrows the eclipse check and gives the Sun's size from there). AstroProc offers this file as a profile; on the command line, add --config solarproc_settings.json to use it.",
+  "general": {
+    "site_lat": null,
+    "site_lon": null,
+    "site_h": 0.0
+  }
+}

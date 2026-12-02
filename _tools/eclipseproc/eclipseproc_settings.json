@@ -1,0 +1,9 @@
+{
+  "_comment": "Your settings for eclipseproc (AstroProc offers this file as a settings profile). Every other setting keeps its default (eclipseproc init-config all.json lists them).",
+  "general": {
+    "_comment": "your observing site (degrees north and east, west is negative). Needed for the Sun's and Moon's sky tracks, contact times and zenith-up pictures. timezone: labels in local time, daylight time included. Leave it empty to use the site set in AstroProc's Site tab (astro_site.json, shared by every tool); fill it in here only for a different site for this tool.",
+    "site_lat": null,
+    "site_lon": null,
+    "timezone": null
+  }
+}

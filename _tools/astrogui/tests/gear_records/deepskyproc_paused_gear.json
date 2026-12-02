@@ -1,0 +1,53 @@
+{
+ "choice": "Test scope",
+ "groups": {
+  "300mm_ISO800_60s": {
+   "setup": "Test scope",
+   "how": "chosen for this run",
+   "camera": "Test Cam",
+   "pixel_um": 3.0,
+   "focal_mm": 1000.0,
+   "mirrored": false,
+   "expected_scale_arcsec_px": 0.6188,
+   "field_deg": [
+    0.206,
+    0.138
+   ],
+   "frames": [
+    {
+     "camera": "Test Cam",
+     "lens_focal_mm": 300.0,
+     "count": 8
+    }
+   ],
+   "mismatches": [
+    "8 frames have a lens focal length of 300 mm in EXIF, but 'Test scope' is a telescope setup",
+    "the image scale measured from the plate solve is 0.495\"/px, 20% finer than 'Test scope' gives (0.619\"/px at 1000 mm): the effective focal length is about 1250 mm (a reducer or Barlow missing from the setup, or the wrong setup?)"
+   ],
+   "accessories": [],
+   "measured_scale_arcsec_px": 0.495,
+   "measured_from": "the plate solve",
+   "implied_focal_mm": 1250,
+   "scale_off": -0.2,
+   "scale_check": "disagrees",
+   "frame_focal": {
+    "frames": 8,
+    "reference_focal_mm": 1250.0,
+    "reference_from": "plate solve",
+    "scale_min": 0.99994,
+    "scale_max": 1.00002,
+    "spread_pct": 0.01,
+    "drift_pct": 0.01,
+    "focal_min_mm": 1250.0,
+    "focal_max_mm": 1250.1,
+    "focal_median_mm": 1250.0
+   }
+  }
+ },
+ "mismatches": [
+  "300mm_ISO800_60s: 8 frames have a lens focal length of 300 mm in EXIF, but 'Test scope' is a telescope setup",
+  "300mm_ISO800_60s: the image scale measured from the plate solve is 0.495\"/px, 20% finer than 'Test scope' gives (0.619\"/px at 1000 mm): the effective focal length is about 1250 mm (a reducer or Barlow missing from the setup, or the wrong setup?)"
+ ],
+ "confirmed": false,
+ "paused_after": null
+}

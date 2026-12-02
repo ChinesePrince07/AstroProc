@@ -1,0 +1,7 @@
+numpy>=1.24
+scipy>=1.10
+rawpy>=0.19
+exifread>=3.0
+pillow>=10.0
+opencv-python-headless>=4.8
+tzdata

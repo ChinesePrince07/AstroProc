@@ -1,0 +1,7 @@
+[ZWO ASI224MC]
+FrameType=Dark
+Colour Space=RAW8
+Gain=300
+Exposure=5.0000ms
+StartCapture=2026-01-09T22:00:00.0000000Z
+FrameCount=10

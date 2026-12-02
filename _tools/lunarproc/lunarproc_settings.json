@@ -1,0 +1,8 @@
+{
+  "_comment": "lunarproc settings profile: put your observing site here (it gives the Moon's size, libration and drift as seen from there, about 2 % and a degree closer than from Earth's centre). AstroProc offers this file as a profile; on the command line, add --config lunarproc_settings.json to use it.",
+  "general": {
+    "site_lat": null,
+    "site_lon": null,
+    "site_h": 0.0
+  }
+}

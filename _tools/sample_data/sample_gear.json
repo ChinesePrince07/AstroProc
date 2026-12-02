@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "cameras": [
+  {
+   "name": "Sample Sun Cam",
+   "kind": "planetary",
+   "exif": [
+    "SampleCam Sun"
+   ],
+   "pixel_um": 3.75,
+   "pixels": [
+    240,
+    200
+   ],
+   "colour": false
+  },
+  {
+   "name": "Sample Moon Cam",
+   "kind": "planetary",
+   "exif": [
+    "SampleCam Moon"
+   ],
+   "pixel_um": 3.75,
+   "pixels": [
+    240,
+    200
+   ],
+   "colour": false
+  },
+  {
+   "name": "ZWO ASI224MC",
+   "kind": "planetary",
+   "exif": [
+    "ZWO ASI224MC"
+   ],
+   "pixel_um": 3.75,
+   "pixels": [
+    1304,
+    976
+   ],
+   "colour": true
+  },
+  {
+   "name": "ZWO ASI533MC Pro",
+   "kind": "astro",
+   "exif": [
+    "ZWO ASI533MC Pro"
+   ],
+   "pixel_um": 3.76,
+   "pixels": [
+    3008,
+    3008
+   ],
+   "colour": true
+  }
+ ],
+ "optics": [
+  {
+   "name": "Sample 50 mm scope (Sun)",
+   "kind": "telescope",
+   "aperture_mm": 25,
+   "focal_mm": 50.3
+  },
+  {
+   "name": "Sample 50 mm scope (Moon)",
+   "kind": "telescope",
+   "aperture_mm": 25,
+   "focal_mm": 52.7
+  },
+  {
+   "name": "Sample planet scope",
+   "kind": "telescope",
+   "aperture_mm": 150,
+   "focal_mm": 860.0
+  },
+  {
+   "name": "Sample 300 mm lens",
+   "kind": "lens",
+   "aperture_mm": 60,
+   "focal_mm": 300
+  }
+ ],
+ "filters": [
+  {
+   "name": "Sample solar film",
+   "kind": "white-light",
+   "od": 5.0
+  }
+ ],
+ "mounts": [
+  {
+   "name": "Sample mount",
+   "kind": "altaz",
+   "tracking": false
+  }
+ ],
+ "setups": [
+  {
+   "name": "Sample Sun",
+   "camera": "Sample Sun Cam",
+   "optic": "Sample 50 mm scope (Sun)",
+   "mount": "Sample mount",
+   "filters": [
+    "Sample solar film"
+   ],
+   "locked": true
+  },
+  {
+   "name": "Sample Moon",
+   "camera": "Sample Moon Cam",
+   "optic": "Sample 50 mm scope (Moon)",
+   "mount": "Sample mount",
+   "locked": true
+  },
+  {
+   "name": "Sample planet",
+   "camera": "ZWO ASI224MC",
+   "optic": "Sample planet scope",
+   "mount": "Sample mount",
+   "locked": true
+  },
+  {
+   "name": "Sample 300 mm lens",
+   "camera": "ZWO ASI533MC Pro",
+   "optic": "Sample 300 mm lens",
+   "mount": "Sample mount",
+   "locked": true
+  }
+ ],
+ "folders": {}
+}

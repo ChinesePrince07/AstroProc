@@ -1,0 +1,20 @@
+{
+  "_comment": "Your settings for astroplan (AstroProc offers this file as a settings profile). Your gear setups come from AstroProc's Gear tab (_tools/astro_gear.json). Every other setting keeps its default (astroplan init-config all.json lists them).",
+  "site": {
+    "_comment": "Your observing site (degrees north and east, west is negative; metres above sea level) and your time zone, e.g. America/New_York. Leave it empty to use the site set in AstroProc's Site tab (astro_site.json, shared by every tool); fill it in here only for a different site for this tool.",
+    "latitude": null,
+    "longitude": null,
+    "elevation_m": 0.0,
+    "timezone": "local"
+  },
+  "plan": {
+    "_comment": "Targets astroplan run plans each time; any name astroplan plan --target accepts.",
+    "targets": [
+      "M 42",
+      "M 31",
+      "M 45",
+      "Jupiter",
+      "Saturn"
+    ]
+  }
+}

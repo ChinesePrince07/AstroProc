@@ -1,0 +1,65 @@
+# The clone is your AstroProc folder: the tools are in _tools/, and your photos, _processed/,
+# _reference/ and the rest sit beside it. So only what is listed here is ever part of the
+# repository; everything else at the top (your photo folders, results, launchers made by setup)
+# is ignored. A new file at the top of the repository needs its own "!" line here.
+/*
+!/.github/
+!/.gitignore
+!/_tools/
+!/CODE_OF_CONDUCT.md
+!/CONTRIBUTING.md
+!/DATA-CREDITS.md
+!/LICENSE
+!/README.md
+!/SECURITY.md
+!/setup.bat
+!/setup.command
+!/setup.sh
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-py*/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# Your observing site and your gear never belong in the repository (_tools/astro_site.example.json and
+# _tools/sample_data/sample_gear.json show the formats; AstroProc's Site and Gear tabs make the files)
+astro_site.json
+astro_gear.json
+
+# Results, photos and logs never belong in the repository
+_processed/
+_plans/
+_test_logs/
+_to_delete/
+*.log
+*.exe
+*.CR2
+*.CR3
+*.NEF
+*.ARW
+*.RAF
+*.DNG
+*.ORF
+*.RW2
+*.PEF
+*.ser
+*.avi
+# ...except the small synthetic sample library (_tools/sample_data/)
+!/_tools/sample_data/library/**/*.ser
+
+# Local scratch batch files and the archive of old versions
+run_v0*_log.txt
+run_v0*.bat
+archive/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy to astro_site.json (next to astro_gear.json) and put your own sites in, or set them in AstroProc's Site tab. astro_site.json is not in the repository. Put your main site first: tools that can't tell where you were use the first (or the one named in \"locked\"). eclipseproc picks the saved site nearest the frames' GPS. latitude: degrees north (south negative); longitude: degrees east (west negative); timezone: an IANA name, or \"local\" for this computer's.",
+  "version": 2,
+  "locked": null,
+  "sites": [
+    {
+      "name": "Royal Observatory, Greenwich (example)",
+      "latitude": 51.4779,
+      "longitude": -0.0015,
+      "elevation_m": 45.0,
+      "timezone": "Europe/London"
+    },
+    {
+      "name": "Dark-sky site (example)",
+      "latitude": 54.2,
+      "longitude": -2.1,
+      "elevation_m": 300.0,
+      "timezone": "Europe/London"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "_comment": "Your settings for cometproc (AstroProc offers this file as a settings profile). Your camera, telescope and lenses come from AstroProc's Gear tab (_tools/astro_gear.json), not from here. Every other setting keeps its default (cometproc init-config all.json lists them).",
+  "site": {
+    "_comment": "Your observing site (degrees north and east, west is negative; metres above sea level) and the time zone of the camera clock, e.g. America/New_York. Leave it empty to use the site set in AstroProc's Site tab (astro_site.json, shared by every tool); fill it in here only for a different site for this tool.",
+    "latitude": null,
+    "longitude": null,
+    "elevation_m": 0.0,
+    "timezone": "local"
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea to talk over
+    url: https://github.com/mayersjd/AstroProc/discussions
+    about: Ask how something works, show your results, or float an idea before it becomes an issue.
+  - name: Security problem
+    url: https://github.com/mayersjd/AstroProc/security/advisories/new
+    about: Report it privately here, not in a public issue. See SECURITY.md.

@@ -1,0 +1,120 @@
+# solarproc — automated solar processing (white light)
+
+Hands-off lucky imaging for the Sun in white light. Point it at your photo library and it finds
+every Sun capture, calibrates, stacks, sharpens and finishes it, and assembles close-ups taken one
+after another into a full-disc mosaic. Originals are never modified and earlier results are never
+overwritten.
+
+solarproc follows the shared tool interface (`astro-pipeline-interface.md`), so **AstroProc** runs it
+like the other tools. Your gear (camera, telescope, Barlow or reducer, diagonal, solar filter) comes
+from the shared gear file that AstroProc's **Gear** tab edits, and solarproc checks it against every
+capture.
+
+> **Safety:** never point a telescope or camera at the Sun without a proper solar filter over the
+> front of the optics (or a Herschel wedge). solarproc only processes the pictures.
+
+## Setup (Windows, once)
+
+Run `setup.bat` (`setup.command` or `./setup.sh` on macOS and Linux) in the AstroProc folder, or use
+AstroProc's **Set up environment…** for this tool alone. solarproc also needs
+**astrocore 1.0 or newer** next to it in `_tools` (`_tools\astrocore`): the Sun and Moon pipeline
+(shared with lunarproc, settings included), the stacker, the frame readers, the gear file, the Sun's ephemeris, disc
+finding and mosaics are astrocore's, shared with planetproc and lunarproc.
+
+## Running it
+
+- **AstroProc**: pick solarproc, the library folder, and Run.
+- **Command line** (from this folder):
+
+```bat
+.venv\Scripts\python.exe -m solarproc run --root D:\Astrophotography --review
+.venv\Scripts\python.exe -m solarproc run --root D:\Astrophotography --from process
+.venv\Scripts\python.exe -m solarproc list --root D:\Astrophotography
+.venv\Scripts\python.exe -m solarproc file E:\some\capture.ser
+```
+
+## What it finds
+
+Folders whose name says **Sun** or **Solar** (also Sonne, Soleil; `general.targets`), and inside them:
+
+- videos: SER, AVI (raw or compressed), MP4/MOV from a DSLR or mirrorless camera or a phone;
+- still bursts: JPEG/TIFF/PNG, camera raw (CR2, CR3, NEF, ARW, DNG ...) or FITS files of the same
+  size and exposure, taken within `burst.max_gap_s` of each other; a single raw is a capture too;
+- FITS cubes (many frames in one file);
+- calibration: darks, bias, flats and flat-darks, in folders named so (`darks`, `flats`, `dark
+  flats` ...) or under `Cameras\`, or marked by SharpCap's FrameType or a FITS file's IMAGETYP.
+
+Each capture is looked at once: a **whole disc** (the Sun all in the frame) or a **close-up**.
+
+## What it does with each capture
+
+| step | |
+|---|---|
+| calibrate | a dark (same camera, size, gain, exposure) or bias, hot pixels, and a flat from the same session (less its flat-dark): dust, vignetting and a filter's rings taken out; the flat's own dust spots and session checked (`report.json` `flat.check`, a warning for a dusty flat from another session; since 0.2.1) |
+| stack | whole disc: followed frame by frame, the best frames kept per alignment point; close-up: registered on its granulation |
+| gear check | the disc's measured size against the setup's image scale and the ephemeris (pauses on a mismatch; `--gear-confirmed` carries on) |
+| sharpen | the blur measured across the limb (with the limb darkening divided out) undone as far as the noise allows |
+| limb darkening | always measured (the quadratic law's `a` and `b` in `report.json`); `finish.flatten_limb` divides it out, 0 to 1 |
+| contrast | sunspots, faculae and granulation (`finish.contrast`) |
+| colour | `neutral` grey, a warm `solar` tint, or `as-shot` |
+| orientation | `solar` (the Sun's north up, from the P angle), `celestial` (north up, east left) or `as-shot`; north from `finish.camera_pa_deg`, else from the disc's drift with tracking off |
+
+The setup's mirroring (a diagonal, a Herschel wedge) is undone first. The setup's filter decides the
+processing path; with no filter in the setup the picture's colour is looked at. This version
+finishes everything as white light: H-alpha and Ca-K captures are processed as white light with a
+warning until their own finish lands.
+
+## Mosaics
+
+Close-ups taken one after another (each within `mosaic.max_gap_min` of the one before) with the
+same camera, frame size and filter are a mosaic. Each panel is processed as a capture, then the
+panels are registered on their overlaps, matched in brightness, blended, checked against the Sun's
+disc from the ephemeris, and finished like a whole disc, in `<date>\mosaic_HHMM-HHMM_processed-...\`.
+A mosaic is turned to north only with `finish.camera_pa_deg` (close-ups have no drift to measure).
+
+## Eclipses
+
+A capture taken during a solar eclipse (with a site set, in AstroProc's **Site** tab or as
+`general.site_lat`/`site_lon`: between first and
+last contact there; without: within a few hours of greatest eclipse anywhere) is **left to
+eclipseproc**, which makes the phase composite, timelapse and corona: solarproc says so in a warning
+(log, `report.json`, AstroProc) and the capture's status is `handoff`. Set
+`general.eclipse_frames = process` to stack it here anyway: the Moon's disc is then left out of the
+stack and the limb fit.
+
+## Results
+
+```
+_processed\Sun\catalog.csv, catalog.json                       the catalogue (set process = no to leave one out)
+_processed\Sun\<date>\<capture>_processed-<YYYYMMDD-HHMM>_v<version>\
+    final.png, final.tif (16-bit), final.jpg                   the finished picture
+    stack_linear.tif, noise_linear.tif                         the stack and its noise (32-bit float, linear)
+    report.json, session.json                                  what was done, the gear, the limb, the Sun's P, B0, L0
+    session_health.md, .json                                   what happened during the capture (cloud, lost frames, seeing, drift)
+    capture_advice.md, .json                                   what to change next time (f-ratio, exposure, frames)
+_processed\Sun\<date>\mosaic_HHMM-HHMM_processed-...\           a mosaic (also coverage.png)
+```
+
+The **session health report** (since 0.2.2, astrocore 0.44's `health`, shared with planetproc) tells each
+capture as a timeline from its frames' grades, brightness and position: cloud passing, frames where
+the Sun was lost, the seeing worsening or changing steadily, drift across the frame (tracking) and
+jumps; also in `report.json`'s `session_health` and the log. A close-up of the surface has no disc
+to follow, so it gets no drift. It only reports.
+
+The **capture advice** (since 0.2.3, astrocore 0.46's `advisor`, shared with planetproc) says what to
+change next time: the f-ratio against the pixel size (3 to 5 times the pixel size in micrometres
+samples best; needs the optic's aperture in the Gear tab; a whole disc that a Barlow would no longer
+fit gets a note that finer sampling needs a mosaic or close-ups) and against the blur the stack
+measured, clipping or a dim Sun (8-bit captures and camera raws), single frames longer than 20 ms,
+few frames and a slow frame rate; in
+`capture_advice.md` / `.json`, `report.json`'s `capture_advice` and the log. Advice only.
+
+## Tests
+
+```bat
+.venv\Scripts\python.exe -m pytest -q tests
+.venv\Scripts\python.exe tests\synthetic_check.py
+```
+
+`synthetic_check.py` runs the whole tool on a synthetic library (a drifting whole disc with darks and
+a flat, four mosaic panels, an eclipse capture, a wrong and a mirrored gear setup) and prints ALL OK.
