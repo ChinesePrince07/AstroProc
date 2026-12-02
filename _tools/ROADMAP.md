@@ -378,8 +378,6 @@ item is its own pull request, with outputs checked byte for byte before and afte
   nights and its finish, cometproc's finish and eclipseproc's composites aren't measured on large frames
   yet.
 - **idea: one gear-check record format** for both tool families, so AstroProc needs one reader.
-- **idea: `dev/compare_runs.py` pairs run folders by content**, not by time, when two runs of one
-  capture share a stamp.
 - **idea (tier 2, effort M): a small test set from real data.** A few real frames (cropped eclipse raws,
   a cropped planet SER, a handful of deep-sky subs), each checked against saved numbers (star size,
   sharpness, background level) within a tolerance, so a change that passes the synthetic tests but hurts

@@ -112,3 +112,27 @@ def test_cache_keys_in_file_names_are_taken_out():
         "<library>/_calibration/masters/bias_Iso-1600_<key>.npy"
     assert n.text("flat_night_2026-01-15_flat_ISO100_0p5s_06ee60d5c0ac_mask.npy").endswith("_<key>_mask.npy")
     assert n.text("frame_0123456789ab.cr2") == "frame_0123456789ab.cr2"      # only cache files
+
+
+def _two_runs(root: Path, first: dict, second: dict):
+    """Two runs of one capture whose stamps are the same once taken out, written in either order."""
+    for stamp, meta in (("20261128-1800", first), ("20261128-1801", second)):
+        d = root / f"cap_processed-{stamp}_v1.0.0"
+        d.mkdir(parents=True)
+        (d / "report.json").write_text(json.dumps(meta))
+
+
+def test_same_stamp_runs_paired_by_content(tmp_path):
+    _two_runs(tmp_path / "a", {"frames": 8}, {"frames": 9})
+    _two_runs(tmp_path / "b", {"frames": 9}, {"frames": 8})      # the other way round
+    n = C.Norm({}, False)
+    r = C.compare_trees(tmp_path / "a", tmp_path / "b", n, n)
+    assert len(r["identical"]) == 2 and not r["differ"]
+
+
+def test_same_stamp_runs_still_catch_a_change(tmp_path):
+    _two_runs(tmp_path / "a", {"frames": 8}, {"frames": 9})
+    _two_runs(tmp_path / "b", {"frames": 9}, {"frames": 7})
+    n = C.Norm({}, False)
+    r = C.compare_trees(tmp_path / "a", tmp_path / "b", n, n)
+    assert len(r["differ"]) >= 1

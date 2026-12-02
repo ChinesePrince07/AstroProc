@@ -300,10 +300,29 @@ def compare_trees(old: Path, new: Path, norm_old: Norm, norm_new: Norm, skip_log
         if len(pa) != len(pb):
             res["differ"].append({"file": k, "how": f"{len(pa)} / {len(pb)} files with this name"})
             continue
-        for x, y in zip(pa, pb, strict=True):          # repeated runs: in the order they were written
-            ok, how = same(*normalise(x, norm_old), *normalise(y, norm_new))
+        for ok, how in _pair(pa, pb, norm_old, norm_new):
             (res["identical"].append(k) if ok else res["differ"].append({"file": k, "how": how}))
     return res
+
+
+def _pair(pa: list[Path], pb: list[Path], norm_old: Norm, norm_new: Norm) -> list[tuple[bool, str]]:
+    """Compare files that share a name after the stamps are taken out. In the order they were written
+    first; when that pairs some differently (two runs of one capture with the same stamp can sort
+    either way), each old file is matched with a new one that is the same, if there is one."""
+    na = [normalise(x, norm_old) for x in pa]
+    nb = [normalise(y, norm_new) for y in pb]
+    ordered = [same(*a, *b) for a, b in zip(na, nb, strict=True)]
+    if len(pa) == 1 or all(ok for ok, _ in ordered):
+        return ordered
+    free = list(range(len(nb)))
+    matched = []
+    for a in na:
+        j = next((j for j in free if same(*a, *nb[j])[0]), None)
+        if j is None:
+            return ordered                          # no matching that makes them all the same
+        free.remove(j)
+        matched.append((True, ""))
+    return matched
 
 
 # how long a step took, inside a message: "done in 2s", "took 1.5 min", "(3 s)"
