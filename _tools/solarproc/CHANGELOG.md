@@ -1,5 +1,9 @@
 # solarproc changelog
 
+## 0.2.6
+
+- **Fix**: no SyntaxWarning for an invalid escape in `cli.py`'s docstring on Python 3.12+ (`--help` unchanged).
+
 ## 0.2.5
 
 - Needs astrocore 1.0. solarproc stays at 0.x until it has been run on real captures.

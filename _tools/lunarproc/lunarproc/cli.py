@@ -1,4 +1,4 @@
-"""Command-line entry point (also the contract AstroProc uses; see astro-pipeline-interface.md).
+r"""Command-line entry point (also the contract AstroProc uses; see astro-pipeline-interface.md).
 
 Commands
   info                      describe this tool as JSON (stages, review points, settings) for a GUI
