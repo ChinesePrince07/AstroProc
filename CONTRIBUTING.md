@@ -55,10 +55,35 @@ Then, in a branch of your fork:
 6. **Test with synthetic data that has a known answer** where you can; real frames only when they
    are small and yours to share. New behaviour needs a test.
 7. **Bump the tool's version and add a `CHANGELOG.md` entry** for the tool you changed. Versions are
-   in the tool's `__init__.py`; the changelog says what a user will notice.
+   in the tool's `__init__.py`; the changelog says what a user will notice. [Version numbers](#version-numbers)
+   says which part to raise.
 8. **Update the docs**: the tool's README, and [`ROADMAP.md`](_tools/ROADMAP.md) if you change a planned
    item. Take a finished item out of `ROADMAP.md` (the changelog says it is done), leaving anything still
    open there under *Later*.
+
+### Version numbers
+
+Versions are `MAJOR.MINOR.PATCH`. When a change fits more than one level, the highest applies.
+
+| Level | When |
+|---|---|
+| **Major** | Something users or scripts rely on breaks: commands, settings files, JSON events or the output layout |
+| **Minor** | New features that stay backward compatible, or an intentional change in results |
+| **Patch** | Bug fixes (even if they change pixels), refactors, documentation and packaging |
+
+Every change in results is noted in the changelog, whatever the level.
+
+- **astrocore** follows the same levels, judged by what the tools rely on. A major astrocore
+  release does not make every tool major: a tool goes major only if its own behaviour breaks, and
+  otherwise takes the level that matches what changes for its users. Raise the oldest astrocore a
+  tool accepts only when the tool needs the newer one.
+- **The suite's version is AstroProc's version.** At each suite release, AstroProc's version has
+  risen since the last release by at least the largest step of any tool in it: if a tool had a
+  minor change, the release is at least a minor one, and if a tool had a major change, it is a
+  major one.
+- **Tools still at 0.x** raise the minor number for breaking changes, features and intentional
+  changes in results, and the patch number for everything else. A tool goes to 1.0 once it has been
+  tested on real user data.
 
 ### Running the checks
 

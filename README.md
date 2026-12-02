@@ -152,7 +152,8 @@ suite (quick or full) and the system (linux, windows or both). Each run's logs a
 ## Versions
 
 Each tool has its own version and its own `CHANGELOG.md`; the suite's releases are tagged `v<version>`
-and each tool's `<tool>-v<version>`. Version 1.0 is the first public release.
+and each tool's `<tool>-v<version>`. The suite's version is AstroProc's version, and
+[CONTRIBUTING](CONTRIBUTING.md#version-numbers) says how version numbers are chosen. Version 1.0 is the first public release.
 
 ## Help, ideas and data
 
