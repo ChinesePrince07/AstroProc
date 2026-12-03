@@ -149,3 +149,16 @@ def test_astap_comments_and_online_errors_are_not_differences(tmp_path):
     assert len(r["identical"]) == 2 and not r["differ"]
     (b / "x.wcs").write_text("CRVAL1  =  10.70\nCOMMENT 7 Solved in 0.2 sec.\n")      # the solution itself changed
     assert C.compare_trees(a, b, n, n)["differ"]
+
+
+def test_plan_folders_pair_across_versions(tmp_path):
+    """astroplan's plan folders (plan-<night>_<stamp>_v<version>) pair up across versions."""
+    a, b = tmp_path / "a", tmp_path / "b"
+    for d, v in ((a, "0.11.0"), (b, "1.0.0")):
+        f = d / "_plans" / "M 42" / f"plan-2026-12-10_20261203-1709_v{v}"
+        f.mkdir(parents=True)
+        (f / "plan.csv").write_text("night,alt\n2026-12-10,61.2\n")
+    n = C.Norm({}, False)
+    r = C.compare_trees(a, b, n, n)
+    assert len(r["identical"]) == 1 and not r["only_old"] and not r["only_new"]
+    assert "plan-2026-12-10-<stamp>" in C.Norm({}, False).text("plan-2026-12-10_20261203-1709_v1.0.0")

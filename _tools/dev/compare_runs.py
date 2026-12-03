@@ -60,8 +60,9 @@ VOLATILE_KEYS = {"elapsed", "elapsed_s", "extract_s", "stack_s", "seconds", "too
                  "time_s", "wall_s", "cpu_s", "pid", "host", "hostname", "python", "platform", "run_id",
                  "stage_seconds", "timings"}
 VERSION_KEYS = {"version", "tool_version", "versions", "astrocore", "astrocore_version"}
-# a run's stamp in folder and file names: *_processed-20261118-2130_v0.1.0, *-20261118-2130-2
-STAMP = re.compile(r"(_processed|_run|_plan)?-20\d{6}-\d{4,6}(-\d+)?(_v\d+(\.\d+){1,3}\w*)?")
+# a run's stamp in folder and file names: *_processed-20261118-2130_v0.1.0, *-20261118-2130-2,
+# and astroplan's plan folders: plan-2026-12-10_20261203-1709_v1.0.0
+STAMP = re.compile(r"(_processed|_run|_plan)?[-_]20\d{6}-\d{4,6}(-\d+)?(_v\d+(\.\d+){1,3}\w*)?")
 # a test's own temporary folder (tempfile.mkdtemp / TemporaryDirectory): /tmp/tmpab12cd34, ...\Temp\tmpab12cd34
 TMPDIR = re.compile(re.escape(tempfile.gettempdir()).replace("\\\\", r"[\\/]+") + r"[\\/]+tmp[a-z0-9_]{6,12}", re.I)
 # a cache key in a file name (calibration masters, caches): 12 hex digits made from the inputs' paths,
