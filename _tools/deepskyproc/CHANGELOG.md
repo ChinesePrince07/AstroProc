@@ -3,6 +3,10 @@
 Results are never overwritten: every run writes its own stamped folder
 (`<night>_processed-YYYYMMDD-HHMM_v<version>`, since 0.12 the first run too).
 
+## 1.0.1
+
+- **Fix**: tzdata is a requirement, so the optics history's local times follow a named site zone on Windows instead of the computer's.
+
 ## 1.0.0
 
 - **1.0**: The first public release. Needs astrocore 1.0; `integrate._f` is astrocore's `values.to_float`. No change in any result.

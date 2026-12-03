@@ -13,6 +13,7 @@ requires-python = ">=3.10"
 dependencies = [
     "PySide6-Essentials>=6.6,!=6.12.0; python_version < '3.12'",
     "PySide6-Essentials>=6.6; python_version >= '3.12'",
+    "tzdata>=2023.3",
 ]
 # The window runs each tool from its own folder in _tools (with its own .venv), so it needs no tool,
 # and not astrocore, installed beside it. The one-click setup builds it into a program for your system.

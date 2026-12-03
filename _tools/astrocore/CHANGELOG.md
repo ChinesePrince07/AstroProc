@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- **Fix**: tzdata is a requirement, so named time zones (`site.to_utc`, the optics history's local times) work on Windows, which has no time-zone database of its own.
+
 ## 1.0.0
 
 - **1.0**: The first public release. Every tool now asks for astrocore 1.0 or newer. No change in any result.

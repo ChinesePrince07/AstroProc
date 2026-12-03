@@ -342,6 +342,6 @@ def test_resume_command_keeps_every_option():
                            limit=2, out=None, output_dir=None, config=None, sets=["post.strength=0.5"],
                            overwrite=False, skip_done=True, gear_setup="Scope A")
     cmd = _resume_command(a, Path("D:/lib"), gear_confirmed=True)
-    assert cmd == ('planetproc run --root "D:/lib" --planet Jupiter --kind video --only Jupiter/2026-01-01 '
+    assert cmd == (f'planetproc run --root "{Path("D:/lib")}" --planet Jupiter --kind video --only Jupiter/2026-01-01 '
                    '--match 0300 --limit 2 --set "post.strength=0.5" --skip-done --from process '
                    '--gear-setup "Scope A" --gear-confirmed')

@@ -2,6 +2,10 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.0.1
+
+- **Fix**: tzdata is a requirement, so the optics history follows a named site zone on Windows.
+
 ## 1.0.0
 
 - **1.0**: The first public release.. Nothing on screen changes.
