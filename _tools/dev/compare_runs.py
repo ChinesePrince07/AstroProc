@@ -74,6 +74,9 @@ ARRAYS = {".npy", ".npz"}
 FITS = {".fits", ".fit", ".fts"}
 SKIP_NAMES = {"log.txt"}
 SKIP_SUFFIX = {".log"}
+# what an online service answered when it failed ("vizier.cfa.harvard.edu: IncompleteRead(...)"):
+# the reason changes from one try to the next, so only that it failed, and where, is compared
+ONLINE_ERROR = re.compile(r"\b((?:[a-z0-9-]+\.)+(?:edu|org|net|gov|com|fr|de|uk|in|jp|cn|au|eu|io)): [^;\n\"']*")
 # caches of answers from online services (JPL Horizons, Gaia, sky surveys): they hold the service's
 # own time stamps, so they are not compared; what the tools made from them is.
 CACHE_DIRS = {"horizons", "gaia", "skyimage", "skyview", "hips2fits", "sbdb", "helioviewer"}
@@ -97,6 +100,7 @@ class Norm:
         s = STAMP.sub(lambda m: (m.group(1) or "") + "-<stamp>", s)
         s = CACHE_KEY.sub("_<key>", s)
         s = self._times(s)
+        s = ONLINE_ERROR.sub(r"\1: <online error>", s)
         if not self.versions:
             s = VERSION.sub("<version>", s)
         return s
@@ -162,7 +166,10 @@ def normalise(path: Path, norm: Norm):
         return "bytes", raw
     if b"\0" in raw[:4096]:
         return "bytes", raw
-    return "text", norm.text(text.replace("\r\n", "\n"))
+    text = text.replace("\r\n", "\n")
+    if suf == ".wcs":       # ASTAP's solution: its COMMENT lines echo the command line and the solve time
+        text = "\n".join(ln for ln in text.split("\n") if not ln.startswith(("COMMENT", "HISTORY")))
+    return "text", norm.text(text)
 
 
 def _read_image(path: Path):

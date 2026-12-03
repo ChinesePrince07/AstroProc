@@ -136,3 +136,16 @@ def test_same_stamp_runs_still_catch_a_change(tmp_path):
     n = C.Norm({}, False)
     r = C.compare_trees(tmp_path / "a", tmp_path / "b", n, n)
     assert len(r["differ"]) >= 1
+
+
+def test_astap_comments_and_online_errors_are_not_differences(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    for d, when, why in ((a, "0.1", "no Gaia stars in the answer"), (b, "0.2", "IncompleteRead(0 bytes read)")):
+        d.mkdir()
+        (d / "x.wcs").write_text(f"CRVAL1  =  10.68\nCOMMENT 7 Solved in {when} sec.\nCOMMENT cmd \"{d}\"\n")
+        (d / "r.json").write_text(json.dumps({"error": f"vizier.cds.unistra.fr: timed out; vizier.cfa.harvard.edu: {why}"}))
+    n = C.Norm({}, False)
+    r = C.compare_trees(a, b, n, n)
+    assert len(r["identical"]) == 2 and not r["differ"]
+    (b / "x.wcs").write_text("CRVAL1  =  10.70\nCOMMENT 7 Solved in 0.2 sec.\n")      # the solution itself changed
+    assert C.compare_trees(a, b, n, n)["differ"]
