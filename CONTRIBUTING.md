@@ -145,9 +145,10 @@ examples use the Royal Observatory, Greenwich, and a neutral `D:\Astrophotograph
 
 ## Testing on other systems
 
-The maintainer tests on Windows, and the Tests workflow runs on Linux (and on Windows weekly). macOS has
-not been tested yet: if you use macOS or another Linux distribution, running the quick suite and the
-one-click setup, and reporting what breaks, is a real contribution.
+The maintainer tests on Windows, and the Tests workflow runs on Linux (and on Windows weekly). On macOS
+only the setup and the program build are checked (the *Build AstroProc* workflow): if you use macOS or
+another Linux distribution, running the quick suite and the tools on your own photos, and reporting
+what breaks, is a real contribution.
 
 ## Credits for data
 

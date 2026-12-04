@@ -1,9 +1,9 @@
 # Builds AstroProc's own program with the real one-click setup on each system, then starts it with
 # --selftest (opens and closes the window offscreen, and finds the _tools folder beside it):
 #   Windows -> AstroProc.exe     macOS -> AstroProc.app     Linux -> AstroProc
-# By hand only: Actions tab -> Build AstroProc -> Run workflow -> system. On a private repository Windows
-# minutes count double and macOS ten times, so this never runs by itself. Only Windows can be tried on the
-# maintainer's own computer; this is how the macOS and Linux builds are checked.
+# By hand only: Actions tab -> Build AstroProc -> Run workflow -> system. A build on every system takes a
+# while, so it runs only when asked, e.g. before a release. Only Windows can be tried on the maintainer's
+# own computer; this is how the macOS and Linux builds are checked.
 name: Build AstroProc
 
 on:
