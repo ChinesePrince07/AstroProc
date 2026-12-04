@@ -24,10 +24,6 @@ class SiteUnavailable(Exception):
 _SOURCE = SourceModule("site", SiteUnavailable, "0.39")
 
 
-def site_source(tools_dir: str | Path) -> Path:
-    return _SOURCE.source(tools_dir)
-
-
 def load_module(tools_dir: str | Path):
     """astrocore.site from this tools folder (cached until the file or folder changes)."""
     return _SOURCE.load(tools_dir)

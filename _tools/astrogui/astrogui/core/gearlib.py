@@ -27,10 +27,6 @@ class GearUnavailable(Exception):
 _SOURCE = SourceModule("gear", GearUnavailable, "0.7")
 
 
-def gear_source(tools_dir: str | Path) -> Path:
-    return _SOURCE.source(tools_dir)
-
-
 def load_module(tools_dir: str | Path):
     """astrocore.gear from this tools folder (cached until the file or folder changes)."""
     return _SOURCE.load(tools_dir)

@@ -24,3 +24,24 @@ def test_no_syntax_warnings():
             except SyntaxWarning as e:
                 bad.append(f"{f}: {e}")
     assert not bad, "\n".join(bad)
+
+
+def test_only_scripts_are_executable():
+    """Git's executable bit only on what is run directly: shell scripts and files with a #! line
+    (a commit from some Windows setups marks every file executable)."""
+    import pytest
+    try:
+        out = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        pytest.skip("not a git checkout")
+    bad = []
+    for entry in out.decode("utf-8").split("\0"):
+        if not entry:
+            continue
+        meta, path = entry.split("\t", 1)
+        if meta.split()[0] != "100755" or path.endswith((".sh", ".command")):
+            continue
+        with open(ROOT / path, "rb") as fh:
+            if fh.read(2) != b"#!":
+                bad.append(path)
+    assert not bad, f"{len(bad)} files marked executable: " + ", ".join(bad[:10])

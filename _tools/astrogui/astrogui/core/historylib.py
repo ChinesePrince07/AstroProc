@@ -34,10 +34,6 @@ class HistoryUnavailable(Exception):
 _SOURCE = SourceModule("history", HistoryUnavailable, "0.47")
 
 
-def history_source(tools_dir: str | Path) -> Path:
-    return _SOURCE.source(tools_dir)
-
-
 def load_module(tools_dir: str | Path):
     """astrocore.history from this tools folder (cached until the file changes)."""
     return _SOURCE.load(tools_dir)
