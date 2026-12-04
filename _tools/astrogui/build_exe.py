@@ -46,7 +46,8 @@ NAME = "AstroProc"
 BUILD_PACKAGES = ["pyinstaller>=6.6"]
 # what goes into the build: AstroProc's own code and how it is built. The guides bundled for the Help tab
 # are left out on purpose: a copy in the tools folder wins over the bundled one, so a guide change needs no rebuild.
-HASHED_FILES = ["astrogui_main.py", "astrogui.spec", "requirements.txt", "build_exe.py"]
+HASHED_FILES = ["astrogui_main.py", "astrogui.spec", "requirements.txt", "build_exe.py",
+                "icons/AstroProc.ico", "icons/AstroProc.icns"]      # the icons built into the program
 HASHED_TREE = "astrogui"
 NEEDS_BUILD = 10
 

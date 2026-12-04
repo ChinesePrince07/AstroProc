@@ -56,7 +56,7 @@ jobs:
           # setup carries on with a launcher script when a build fails, so look for the program itself
           case "$RUNNER_OS" in
             Windows) test -f AstroProc.exe ;;
-            macOS)   test -f AstroProc.app/Contents/MacOS/AstroProc ;;
+            macOS)   test -f AstroProc.app/Contents/MacOS/AstroProc && ls AstroProc.app/Contents/Resources/*.icns ;;
             *)       test -x AstroProc ;;
           esac
           ls -la

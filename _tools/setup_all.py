@@ -206,6 +206,30 @@ def write_launcher(root: Path = ROOT, platform: str | None = None) -> Path:
     return path
 
 
+# AstroProc's icon (astrogui/icons/README.md): Linux gets the PNG sizes and the SVG in the user's icon theme
+ICON_DIR = HERE / "astrogui" / "icons"
+ICON_NAME = "astroproc"
+
+
+def install_linux_icons(base: Path, icons: Path = ICON_DIR) -> list[Path]:
+    """Copy the icon into the user's hicolor theme under `base` (~/.local/share): each PNG size and the SVG,
+    as astroproc.png / astroproc.svg, so a menu entry's Icon=astroproc finds it. Returns what was written."""
+    made = []
+    pairs = [(png, f"{png.stem.rsplit('-', 1)[1]}x{png.stem.rsplit('-', 1)[1]}", ".png")
+             for png in sorted((icons / "linux").glob(f"{ICON_NAME}-*.png"))]
+    if (icons / "AstroProc.svg").is_file():
+        pairs.append((icons / "AstroProc.svg", "scalable", ".svg"))
+    for src, size, ext in pairs:
+        dest = base / "icons" / "hicolor" / size / "apps" / (ICON_NAME + ext)
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+            made.append(dest)
+        except OSError as exc:
+            print(f"  (could not install the icon {dest.name} ({size}): {exc})")
+    return made
+
+
 def desktop_entry_text(root: Path = ROOT, program: Path | None = None) -> str:
     """A freedesktop .desktop file (Linux application menu) that starts AstroProc from root: the built
     program when there is one, otherwise astrogui's .venv running astrogui_main.py."""
@@ -213,6 +237,7 @@ def desktop_entry_text(root: Path = ROOT, program: Path | None = None) -> str:
     if program is not None:
         return ("[Desktop Entry]\nType=Application\nName=AstroProc\n"
                 "Comment=Astrophotography processing tools\n"
+                f"Icon={ICON_NAME}\n"
                 f"Exec={_desktop_quote(str(program))}\n"
                 f"Path={root}\nTerminal=false\nCategories=Graphics;Science;\n")
     exe = str(gui / ".venv" / "bin" / "python")
@@ -220,6 +245,7 @@ def desktop_entry_text(root: Path = ROOT, program: Path | None = None) -> str:
     q = _desktop_quote
     return ("[Desktop Entry]\nType=Application\nName=AstroProc\n"
             "Comment=Astrophotography processing tools\n"
+            f"Icon={ICON_NAME}\n"
             f"Exec={q(exe)} {q(str(gui / 'astrogui_main.py'))}\n"
             f"Path={gui}\nTerminal=false\nCategories=Graphics;Science;\n")
 
@@ -231,6 +257,7 @@ def _desktop_quote(text: str) -> str:
 
 def make_linux_menu_entry(root: Path = ROOT, program: Path | None = None) -> Path | None:
     base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    install_linux_icons(base)
     try:
         target = base / "applications" / "astroproc.desktop"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -246,13 +273,16 @@ def make_windows_shortcut(root: Path = ROOT, program: Path | None = None) -> boo
     """A desktop shortcut (AstroProc.lnk) to the program (or, without one, the launcher), with PowerShell's
     WScript.Shell."""
     launcher = program if program is not None else root / launcher_name("nt")
+    # the program carries its own icon; a shortcut to the launcher script takes AstroProc's from the icons folder
+    icon = "" if program is not None else \
+        f"$s.IconLocation='{_ps(str(root / TOOLS_NAME / 'astrogui' / 'icons' / 'AstroProc.ico'))},0';"
     script = (
         "$d=[Environment]::GetFolderPath('Desktop');"
         "$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'AstroProc.lnk'));"
         f"$s.TargetPath='{_ps(str(launcher))}';"
         f"$s.WorkingDirectory='{_ps(str(root / TOOLS_NAME / 'astrogui'))}';"
         f"$s.WindowStyle={1 if program is not None else 7};$s.Description='AstroProc';"
-        "$s.Save()")
+        f"{icon}$s.Save()")
     try:
         rc = subprocess.call(["powershell", "-NoProfile", "-ExecutionPolicy", "ByPass", "-Command", script])
     except OSError:

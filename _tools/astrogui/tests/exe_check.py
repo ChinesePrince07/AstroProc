@@ -47,6 +47,30 @@ check(build_exe.ROOT == build_exe.TOOLS.parent and build_exe.TOOLS.name == "_too
 check(setup_all.exe_program(Path("r"), "darwin") == Path("r/AstroProc.app/Contents/MacOS/AstroProc"),
       "setup finds the program inside a bundle")
 
+# --- the icon ---
+ICONS = GUI / "icons"
+ico, icns = (ICONS / "AstroProc.ico").read_bytes(), (ICONS / "AstroProc.icns").read_bytes()
+check(ico[:4] == b"\0\0\1\0" and int.from_bytes(ico[4:6], "little") >= 9, "AstroProc.ico is an icon file with all its sizes")
+check(icns[:4] == b"icns" and int.from_bytes(icns[4:8], "big") == len(icns), "AstroProc.icns is a whole icns file")
+spec = (GUI / "astrogui.spec").read_text(encoding="utf-8")
+check('"AstroProc.ico"' in spec and '"AstroProc.icns"' in spec and "BUNDLE(coll" in spec,
+      "the spec builds the .ico into the exe and the .icns into the bundle")
+check({"icons/AstroProc.ico", "icons/AstroProc.icns"} <= set(build_exe.HASHED_FILES)
+      and {ICONS / "AstroProc.ico", ICONS / "AstroProc.icns"} <= set(build_exe.source_files(GUI)),
+      "a changed icon is a change to AstroProc (setup rebuilds the program)")
+check(setup_all.ICON_DIR == GUI / "icons", "setup takes the icons from astrogui/icons")
+seen: list[str] = []
+_call = setup_all.subprocess.call
+setup_all.subprocess.call = lambda argv, *a, **k: seen.append(argv[-1]) or 0
+try:
+    setup_all.make_windows_shortcut(Path("R"), None)
+    setup_all.make_windows_shortcut(Path("R"), Path("R") / "AstroProc.exe")
+finally:
+    setup_all.subprocess.call = _call
+check(f"IconLocation='{Path('R') / '_tools' / 'astrogui' / 'icons' / 'AstroProc.ico'},0'" in seen[0]
+      and seen[0].endswith("$s.Save()") and "IconLocation" not in seen[1],
+      "a shortcut to the launcher script gets the .ico; one to the program uses the program's own icon")
+
 # --- what counts as a change ---
 with tempfile.TemporaryDirectory() as tmp:
     gui = Path(tmp) / "_tools" / "astrogui"

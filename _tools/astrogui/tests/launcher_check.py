@@ -90,6 +90,14 @@ with tempfile.TemporaryDirectory() as tmp:
     made = setup_all.make_linux_menu_entry(root)
     check(made is not None and made.read_text(encoding="utf-8") == entry
           and made == Path(tmp) / "share" / "applications" / "astroproc.desktop", "menu entry written under XDG_DATA_HOME")
+    check("Icon=astroproc\n" in entry, ".desktop entry names AstroProc's icon")
+    hicolor = Path(tmp) / "share" / "icons" / "hicolor"
+    check(all((hicolor / d / "apps" / f).is_file() for d, f in
+              (("16x16", "astroproc.png"), ("48x48", "astroproc.png"), ("256x256", "astroproc.png"),
+               ("scalable", "astroproc.svg"))),
+          "the menu entry's icon is installed in the user's hicolor theme (PNG sizes and the SVG)")
+    check((hicolor / "48x48" / "apps" / "astroproc.png").read_bytes()
+          == (setup_all.ICON_DIR / "linux" / "astroproc-48.png").read_bytes(), "each size is copied as it is")
 
 # --- --no-shortcut and the setup flow leave nothing behind when asked ---
 with tempfile.TemporaryDirectory() as tmp:

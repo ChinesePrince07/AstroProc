@@ -2,6 +2,16 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.1.0
+
+- AstroProc has an icon: a telescope aperture with an "AP" badge, in navy, violet and gold. It is built
+  into `AstroProc.exe` (Windows) and `AstroProc.app` (macOS, on a rounded-square tile); on Linux setup installs
+  it into your icon theme (`~/.local/share/icons/hicolor`) and the application-menu entry uses it; the Windows
+  desktop shortcut uses it too when it points at the launcher script. At 16 and 20 px the badge is left off
+  (it can't be read). A changed icon counts as a change to AstroProc, so run setup again after the update and
+  the program is rebuilt with it. `icons/` (new, with its README), `astrogui.spec`, `build_exe.py`,
+  `setup_all.py`; `tests/exe_check.py`, `tests/launcher_check.py`.
+
 ## 1.0.1
 
 - **Fix**: tzdata is a requirement, so the optics history follows a named site zone on Windows.

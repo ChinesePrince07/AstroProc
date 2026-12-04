@@ -29,6 +29,9 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 _COMMON = dict(name="AstroProc", console=False, upx=False, debug=False, strip=False)
+# the program's icon (icons/README.md): .ico in the Windows exe, .icns in the macOS bundle. A Linux
+# binary carries none; setup installs the icon for the application menu instead.
+_ICONS = os.path.join(SPECPATH, "icons")
 
 if sys.platform == "darwin":
     # macOS: a one-folder program wrapped in AstroProc.app (a one-file program inside an .app starts slowly
@@ -37,8 +40,9 @@ if sys.platform == "darwin":
                          open(os.path.join(SPECPATH, "astrogui", "__init__.py"), encoding="utf-8").read()).group(1)
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, **_COMMON)
     coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="AstroProc")
-    app = BUNDLE(coll, name="AstroProc.app",
+    app = BUNDLE(coll, name="AstroProc.app", icon=os.path.join(_ICONS, "AstroProc.icns"),
                  info_plist={"CFBundleDisplayName": "AstroProc", "CFBundleShortVersionString": _version,
                              "NSHighResolutionCapable": True})
 else:
-    exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], runtime_tmpdir=None, **_COMMON)
+    exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], runtime_tmpdir=None,
+              icon=os.path.join(_ICONS, "AstroProc.ico") if sys.platform == "win32" else None, **_COMMON)
