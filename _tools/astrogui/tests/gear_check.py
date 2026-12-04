@@ -74,7 +74,7 @@ check(p.gear["optics"] and p.gear["optics"][0]["focal_mm"] == 1250, "telescope a
 opts.add_custom()
 opts.widgets["name"].setText("200 mm lens")
 opts.widgets["name"].editingFinished.emit()
-opts.widgets["kind"].setCurrentText("lens")
+opts.widgets["kind"].setCurrentIndex(opts.widgets["kind"].findData("lens"))      # by the stored value (the list shows words)
 opts.widgets["focal_mm"].setValue(200)
 opts.widgets["f_number"].setValue(2.8)
 o = p.gear["optics"][1]
@@ -172,7 +172,7 @@ flts.add_from_db()
 names_f = [f["name"] for f in p.gear["filters"]]
 check(len(names_f) == 3 and names_f[0].startswith("Baader Solar Continuum"), f"filters added from the list: {names_f}")
 flts.list.setCurrentRow(0)
-check(flts.widgets["kind"].currentText() == "continuum" and flts.widgets["centre_nm"].value() == 540,
+check(flts.widgets["kind"].currentData() == "continuum" and flts.widgets["centre_nm"].value() == 540,
       "filter form shows kind and centre")
 check("5400 Å" in flts.derived.text() or "540 nm = 5400 Å" in flts.derived.text(), "solar filter also in Å: " + flts.derived.text())
 flts.list.setCurrentRow(1)
@@ -189,15 +189,15 @@ check(p.gear["filters"][2]["range_nm"] == [685.0, None], "longest 0 stored as op
 flts.add_custom()
 flts.widgets["name"].setText("My Ha")
 flts.widgets["name"].editingFinished.emit()
-flts.widgets["kind"].setCurrentText("h-alpha")
+flts.widgets["kind"].setCurrentIndex(flts.widgets["kind"].findData("h-alpha"))      # by the stored value (the list shows words)
 flts.widgets["centre_nm"].setValue(656.3)
 flts.widgets["bandwidth_nm"].setValue(7)
-flts.widgets["medium"].setCurrentText("glass")
-flts.widgets["medium"].setCurrentText("")
+flts.widgets["medium"].setCurrentIndex(flts.widgets["medium"].findData("glass"))      # by the stored value (the list shows words)
+flts.widgets["medium"].setCurrentIndex(flts.widgets["medium"].findData(""))      # by the stored value (the list shows words)
 mine = p.gear["filters"][3]
 check(mine == {"name": "My Ha", "kind": "h-alpha", "centre_nm": 656.3, "bandwidth_nm": 7.0}, f"custom filter typed in: {mine}")
 check("6563 Å" in flts.derived.text(), "custom Ha in Å: " + flts.derived.text())
-check({"adc", "filter_wheel", "extension"} <= {accs.widgets["kind"].itemText(i) for i in range(accs.widgets["kind"].count())},
+check({"adc", "filter_wheel", "extension"} <= {accs.widgets["kind"].itemData(i) for i in range(accs.widgets["kind"].count())},
       "accessory types include adc, filter wheel, extension")
 
 p.tabs.setCurrentWidget(sets)

@@ -32,16 +32,21 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QComplet
                                QTabWidget, QVBoxLayout, QWidget)
 
 from ..core import gearlib
-from .common import (FlowLayout, adjustable_columns, breakable, muted, open_path, relax_combo, set_applies)
+from . import look
+from .common import (STATUS_COLOUR, EmptyOverlay, FlowLayout, WrapLabel, adjustable_columns, breakable, muted, open_path, relax_combo,
+                     set_applies)
 
 NONE = "(none)"
+UNVERIFIED = "  (specs not checked)"          # a model in the built-in list whose numbers no one has checked yet
+SINGULAR = {"cameras": "camera", "optics": "telescope or lens", "accessories": "accessory", "filters": "filter",
+            "mounts": "mount", "setups": "setup"}
 
 # key, label, widget type, extra (choices / suffix / reference part)
 FIELDS = {
     "cameras": [
         ("name", "Name", "text", None),
         ("kind", "Type", "choice", ["dslr", "mirrorless", "astro", "other"]),
-        ("exif", "Names in files", "list", "the model as the camera writes it in EXIF or FITS (INSTRUME); ; between names"),
+        ("exif", "Names in files", "list", "the model as the camera writes it in EXIF or FITS (INSTRUME); separate several names with ;"),
         ("sensor_mm", "Sensor (mm)", "pair_float", "width x height"),
         ("pixels", "Pixels", "pair_int", "width x height"),
         ("pixel_um", "Pixel size (µm)", "float", "0 = from sensor and pixels"),
@@ -63,7 +68,7 @@ FIELDS = {
         ("name", "Name", "text", None),
         ("kind", "Type", "choice", ["reducer", "barlow", "teleconverter", "flattener", "corrector", "diagonal", "adc",
                                     "filter_wheel", "extension", "other"]),
-        ("factor", "Focal length x", "float", "0.63 reducer, 2 Barlow, 1 flattener"),
+        ("factor", "Focal length ×", "float", "0.63 reducer, 2 Barlow, 1 flattener"),
         ("mirrors", "Mirrors the image", "bool", None),
         ("note", "Note", "text", None),
     ],
@@ -80,7 +85,7 @@ FIELDS = {
         ("od", "Optical density", "float", "5 lets 0.001 % through; give this or the transmission"),
         ("transmission", "Transmission (0-1)", "float", "0.9 = 90 %"),
         ("position", "Where it sits", "choice?", ["front", "rear", "other"]),
-        ("fits", "Names in FILTER headers", "list", "what a frame's FILTER header or a folder name calls it; ; between names"),
+        ("fits", "Names in FILTER headers", "list", "what a frame's FILTER header or a folder name calls it; separate several names with ;"),
         ("note", "Note", "text", None),
     ],
     "mounts": [
@@ -107,6 +112,30 @@ FIELDS = {
 }
 PART_TITLES = {"cameras": "Cameras", "optics": "Telescopes and lenses", "accessories": "Accessories",
                "filters": "Filters", "mounts": "Mounts", "setups": "Setups"}
+# a choice's words in the window (the gear file keeps the value on the left)
+CHOICE_TEXT = {"dslr": "DSLR", "astro": "Astro camera", "adc": "ADC", "nd": "ND", "ca-k": "Ca-K", "h-alpha": "H-alpha",
+               "ir-pass": "IR pass", "uv-pass": "UV pass", "altaz": "Alt-az", "polarizer": "Polariser",
+               "white-light": "White light", "filter_wheel": "Filter wheel"}
+
+
+def choice_text(value: str) -> str:
+    if value in CHOICE_TEXT:
+        return CHOICE_TEXT[value]
+    t = value.replace("_", " ").replace("-", " ")
+    return t[:1].upper() + t[1:] if len(t) > 1 else t      # "L", "R", "G", "B" stay as they are
+
+
+def count(n: int, one: str, many: str | None = None) -> str:
+    """ "1 filter", "2 filters" (UI style guide: Numbers and units)."""
+    return f"{n} {one if n == 1 else (many or one + 's')}"
+
+
+FOLDERS_EMPTY = ("No folders tied to a setup. Most captures need none: their camera and lens pick the setup. "
+                 "Press Add folder… for one where that guess is wrong.")
+# the tab labels (shorter than the titles, so the seven tabs fit) and their icons (look.icon)
+PART_TABS = {"optics": "Optics"}
+PART_ART = {"setups": "setup", "cameras": "camera", "optics": "telescope", "accessories": "accessory",
+            "filters": "filter", "mounts": "mount"}
 NEW_NAMES = {"cameras": "New camera", "optics": "New telescope", "accessories": "New accessory",
              "filters": "New filter", "mounts": "New mount", "setups": "New setup"}
 REFERENCED_BY = {"cameras": "camera", "optics": "optic", "mounts": "mount"}
@@ -147,13 +176,14 @@ class PartEditor(QWidget):
         lv.setContentsMargins(0, 0, 0, 0)
         lv.addWidget(QLabel(f"<b>Your {PART_TITLES[part].lower()}</b>"))
         lv.addWidget(self.list, 1)
+        self.empty = EmptyOverlay(self.list, self._empty_text())     # until the list is filled
         if part != "setups":
             pick = FlowLayout()
             self.db_combo = QComboBox()
             self.db_combo.setEditable(True)
             self.db_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
             relax_combo(self.db_combo, 10)
-            self.db_combo.lineEdit().setPlaceholderText("type to search the built-in list")
+            self.db_combo.lineEdit().setPlaceholderText("Type to search the built-in list")
             add_db = QPushButton("Add")
             add_db.setToolTip("Add the model chosen in the list")
             add_db.clicked.connect(self.add_from_db)
@@ -164,20 +194,26 @@ class PartEditor(QWidget):
             self.db_combo = None
         row = FlowLayout()
         b = QPushButton("Add custom" if part != "setups" else "New setup")
+        b.setToolTip("Add one of your own and type its numbers in" if part != "setups"
+                     else "Put a camera, a telescope or lens and its accessories together")
         b.clicked.connect(self.add_custom)
         row.addWidget(b)
         self.dup_btn = QPushButton("Duplicate")
+        self.dup_btn.setToolTip("Make a copy of the selected one, to change a few numbers")
         self.dup_btn.clicked.connect(self.duplicate)
         row.addWidget(self.dup_btn)
         self.del_btn = QPushButton("Remove")
+        self.del_btn.setToolTip("Take the selected one out of your gear (not saved until you press Save)")
         self.del_btn.clicked.connect(self.remove)
         row.addWidget(self.del_btn)
         lv.addLayout(row)
         self.up_btn = self.down_btn = None
         if part == "setups":
             order = FlowLayout()
-            self.up_btn = QPushButton("▲ Move up")
-            self.down_btn = QPushButton("▼ Move down")
+            self.up_btn = QPushButton()
+            self.down_btn = QPushButton()
+            look.decorate(self.up_btn, "up", "Move up", "▲")
+            look.decorate(self.down_btn, "down", "Move down", "▼")
             tip = ("The order of this list is the order of the setup pick lists in the Run tab and the "
                    "Planner. It also decides between two lens setups that fit a frame equally well.")
             for btn, delta, key in ((self.up_btn, -1, "Alt+Up"), (self.down_btn, 1, "Alt+Down")):
@@ -195,16 +231,14 @@ class PartEditor(QWidget):
         for key, label, kind, extra in FIELDS[part]:
             w = self._make(key, kind, extra)
             self.widgets[key] = w
-            self.form.addRow(label, w)
+            self.form.addRow(label + ":", w)
             if kind == "bool" and extra and len(extra) > LONG_CHECK_TEXT:
                 self.form.addRow("", muted(extra))      # wrapped under the box, not one 800 px line beside it
         rv.addLayout(self.form)
-        self.derived = QLabel()
-        self.derived.setWordWrap(True)
+        self.derived = WrapLabel()
         self.derived.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         rv.addWidget(self.derived)
         self.source = muted()
-        self.source.setWordWrap(True)
         self.source.setOpenExternalLinks(True)
         rv.addWidget(self.source)
         rv.addStretch(1)
@@ -230,8 +264,9 @@ class PartEditor(QWidget):
         elif kind in ("choice", "choice?"):
             w = relax_combo(QComboBox(), 12)
             if kind == "choice?":
-                w.addItem("")
-            w.addItems(extra)
+                w.addItem("", "")
+            for c in extra:
+                w.addItem(choice_text(c), c)          # "DSLR", "Filter wheel"; the file keeps "dslr", "filter_wheel"
             w.currentIndexChanged.connect(lambda _i, k=key: self._edited(k))
         elif kind in ("ref", "ref?"):
             w = relax_combo(QComboBox(), 14)
@@ -256,7 +291,7 @@ class PartEditor(QWidget):
             h.setContentsMargins(0, 0, 0, 0)
             a, b = (_spin(kind == "pair_float", 100000), _spin(kind == "pair_float", 100000))
             h.addWidget(a)
-            h.addWidget(QLabel("x"))
+            h.addWidget(QLabel("×"))
             h.addWidget(b)
             w.pair = (a, b)
             for s in (a, b):
@@ -300,11 +335,20 @@ class PartEditor(QWidget):
         self.list.clear()
         for x in self.items():
             self.list.addItem(QListWidgetItem(self._label(x)))
+        self.empty.set_text("" if self.items() else self._empty_text())
         self._loading = False
         names = [x["name"] for x in self.items()]
         row = names.index(name) if name in names else (0 if names else -1)
         self.list.setCurrentRow(row)
         self._show(row)
+
+    def _empty_text(self) -> str:
+        """What the empty list says to do."""
+        if self.part == "setups":
+            return ("No setups yet. Add your camera and telescope or lens in their tabs, then press New setup "
+                    "to put them together.")
+        return (f"No {PART_TITLES[self.part].lower()} yet. Search the built-in list below and press Add, "
+                f"or press Add custom.")
 
     def _label(self, x: dict) -> str:
         if self.part == "setups":
@@ -320,7 +364,7 @@ class PartEditor(QWidget):
     def fill_db(self, db: dict) -> None:
         if self.db_combo is None:
             return
-        names = [e["name"] + ("" if e.get("verified", True) else "  (unchecked)") for e in db.get(self.part, [])]
+        names = [e["name"] + ("" if e.get("verified", True) else UNVERIFIED) for e in db.get(self.part, [])]
         self.db_combo.clear()
         self.db_combo.addItems(names)
         self.db_combo.setCurrentIndex(-1)
@@ -390,7 +434,7 @@ class PartEditor(QWidget):
             used = set(x.get("accessories") or [])
             has_wheel = any(a.get("kind") == "filter_wheel" and a["name"] in used for a in g.get("accessories", []))
             set_applies(self.widgets["wheel"], has_wheel or bool(x.get("wheel")),
-                        "This setup has no filter wheel: tick one under Accessories (type filter_wheel).")
+                        "This setup has no filter wheel: tick one under Accessories (its type: Filter wheel).")
         elif self.part == "optics":
             for key in ("focal_min_mm", "focal_max_mm"):
                 if key in self.widgets:
@@ -403,7 +447,7 @@ class PartEditor(QWidget):
         elif kind == "list":
             w.setText("; ".join(v or []))
         elif kind in ("choice", "choice?"):
-            i = w.findText(str(v)) if v else 0
+            i = w.findData(str(v)) if v else 0
             w.setCurrentIndex(max(i, 0))
         elif kind in ("ref", "ref?"):
             i = w.findText(str(v)) if v else -1
@@ -431,7 +475,7 @@ class PartEditor(QWidget):
         if kind == "list":
             return [p.strip() for p in w.text().split(";") if p.strip()]
         if kind in ("choice", "choice?"):
-            return w.currentText()
+            return w.currentData() or ""
         if kind == "ref":
             return w.currentText() or None
         if kind == "ref?":
@@ -463,7 +507,7 @@ class PartEditor(QWidget):
                 self.widgets[key].setText(x["name"])
                 return
             if new in {y["name"] for y in self.items()}:
-                QMessageBox.warning(self, "Gear", f"There is already one called “{new}”.")
+                QMessageBox.warning(self, f"Rename {SINGULAR[self.part]}", f"There is already one called “{new}”. Choose another name.")
                 self.widgets[key].setText(x["name"])
                 return
             self.panel.rename(self.part, x["name"], new)
@@ -515,7 +559,7 @@ class PartEditor(QWidget):
         if self.part == "cameras" and mod:
             p, s = mod.camera_pixel_um(x), mod.camera_sensor_mm(x)
             bits = [f"pixel {p:.2f} µm" if p else "pixel size unknown",
-                    f"sensor {s[0]:.1f} x {s[1]:.1f} mm" if s else "sensor size unknown"]
+                    f"sensor {s[0]:.1f} × {s[1]:.1f} mm" if s else "sensor size unknown"]
             self.derived.setText(", ".join(bits))
         elif self.part == "optics":
             f, a = x.get("focal_mm"), x.get("aperture_mm") or (
@@ -524,7 +568,7 @@ class PartEditor(QWidget):
         elif self.part == "setups":
             r = self.panel.resolve(x)
             if r is None:
-                self.derived.setText("<i>choose a camera and a telescope or lens</i>")
+                self.derived.setText("<i>Choose a camera and a telescope or lens.</i>")
             else:
                 t = r.describe()
                 if r.zoom:
@@ -557,7 +601,7 @@ class PartEditor(QWidget):
         if t is not None:
             od = mod.filter_od(x)
             bits.append(f"lets through {t * 100:.4g} % (OD {od:.2g})")
-        return ", ".join(bits) if bits else "<i>no pass band or density given</i>"
+        return ", ".join(bits) if bits else "<i>No pass band or density given.</i>"
 
     # ---------------------------------------------------------------- actions
     def _unique(self, base: str) -> str:
@@ -572,13 +616,13 @@ class PartEditor(QWidget):
     def add_from_db(self) -> None:
         if not self.panel.mod or self.db_combo is None:
             return
-        text = self.db_combo.currentText().replace("  (unchecked)", "").strip()
+        text = self.db_combo.currentText().replace(UNVERIFIED, "").strip()
         entry = self.panel.mod.from_database(self.part, text)
         if entry is None:
             hits = self.panel.mod.find(self.part, text, limit=2)
             entry = self.panel.mod.from_database(self.part, hits[0]["name"]) if len(hits) == 1 else None
         if entry is None:
-            QMessageBox.information(self, "Gear", "Choose a model from the list (type part of its name), "
+            QMessageBox.information(self, "Add from the list", "Choose a model from the list (type part of its name), "
                                                   "or use Add custom and type its numbers in.")
             return
         for k in ("brand", "model"):
@@ -645,7 +689,7 @@ class PartEditor(QWidget):
             return
         used = self.panel.used_by(self.part, x["name"])
         if used:
-            r = QMessageBox.question(self, "Gear", f"“{x['name']}” is used by {', '.join(used)}. Remove it anyway? "
+            r = QMessageBox.question(self, f"Remove {SINGULAR[self.part]}", f"“{x['name']}” is used by {', '.join(used)}. Remove it anyway? "
                                                    "Those setups will need another one.")
             if r != QMessageBox.StandardButton.Yes:
                 return
@@ -683,13 +727,17 @@ class FoldersEditor(QWidget):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         lay.addWidget(self.table, 1)
-        row = QHBoxLayout()
+        self.empty = EmptyOverlay(self.table, FOLDERS_EMPTY)
+        row = FlowLayout()
         b = QPushButton("Add folder…")
+        b.setToolTip("Pick a folder whose captures always use one setup")
         b.clicked.connect(self.add)
         row.addWidget(b)
-        b = QPushButton("Remove")
+        b = self.remove_btn = QPushButton("Remove")
+        b.setToolTip("Take the selected folder off the list")
         b.clicked.connect(self.remove)
         row.addWidget(b)
+        self.table.itemSelectionChanged.connect(self._buttons)
         row.addStretch(1)
         lay.addLayout(row)
 
@@ -697,6 +745,7 @@ class FoldersEditor(QWidget):
         folders = self.panel.gear.get("folders") or {}
         names = [s["name"] for s in self.panel.gear.get("setups", [])]
         self.table.setRowCount(0)
+        self.empty.set_text("" if folders else FOLDERS_EMPTY)
         for folder, setup in sorted(folders.items()):
             r = self.table.rowCount()
             self.table.insertRow(r)
@@ -706,6 +755,10 @@ class FoldersEditor(QWidget):
             combo.setCurrentText(setup)
             combo.currentTextChanged.connect(lambda t, f=folder: self._set(f, t))
             self.table.setCellWidget(r, 1, combo)
+        self._buttons()
+
+    def _buttons(self) -> None:
+        set_applies(self.remove_btn, bool(self.table.selectedItems()), "Select a folder in the list first.")
 
     def _set(self, folder: str, setup: str) -> None:
         self.panel.gear.setdefault("folders", {})[folder] = setup
@@ -714,7 +767,7 @@ class FoldersEditor(QWidget):
     def add(self) -> None:
         names = [s["name"] for s in self.panel.gear.get("setups", [])]
         if not names:
-            QMessageBox.information(self, "Gear", "Make a setup first (Setups tab).")
+            QMessageBox.information(self, "Add folder", "Make a setup first, in the Setups tab: a folder is tied to one.")
             return
         d = QFileDialog.getExistingDirectory(self, "Captures in this folder use one setup", self.panel.library or "")
         if not d:
@@ -748,16 +801,18 @@ class GearPanel(QWidget):
         self._saved_text = ""
 
         head = FlowLayout()
-        self.title = QLabel("<b>Gear</b>")
-        self.title.setWordWrap(True)
+        self.title = WrapLabel("<b>Gear</b>")
         self.title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.status = muted()
         head.addWidget(self.status, 1)
         self.save_btn = QPushButton("Save")
+        self.save_btn.setToolTip("Write your gear to the gear file every tool reads")
         self.save_btn.clicked.connect(self.save)
         self.revert_btn = QPushButton("Revert")
+        self.revert_btn.setToolTip("Throw away the changes since the last save")
         self.revert_btn.clicked.connect(self.revert)
         self.folder_btn = QPushButton("Open folder")
+        self.folder_btn.setToolTip("Open the folder that holds the gear file")
         self.folder_btn.clicked.connect(lambda: open_path(self.path.parent, self) if self.path else None)
         for b in (self.save_btn, self.revert_btn, self.folder_btn):
             head.addWidget(b)
@@ -765,15 +820,17 @@ class GearPanel(QWidget):
         self.tabs = QTabWidget()
         self.editors = {p: PartEditor(self, p) for p in ("setups", "cameras", "optics", "accessories", "filters", "mounts")}
         for p, e in self.editors.items():
-            self.tabs.addTab(e, PART_TITLES[p])
+            i = self.tabs.addTab(e, PART_TABS.get(p, PART_TITLES[p]))
+            self.tabs.setTabToolTip(i, PART_TITLES[p])
+            ic = look.icon(PART_ART[p])
+            if ic is not None:
+                self.tabs.setTabIcon(i, ic)
         self.folders = FoldersEditor(self)
         self.tabs.addTab(self.folders, "Folders")
         self.tabs.currentChanged.connect(self._tab_changed)
-        self.problems = QLabel()
-        self.problems.setWordWrap(True)
-        self.problems.setStyleSheet("color: #e0a040")
+        self.problems = WrapLabel()
+        self.problems.setStyleSheet(f"color: {STATUS_COLOUR['paused']}")      # the warning colour
         self.placeholder = muted()
-        self.placeholder.setWordWrap(True)
 
         lay = QVBoxLayout(self)
         lay.addWidget(self.title)           # the file's path wraps on its own line
@@ -809,7 +866,7 @@ class GearPanel(QWidget):
         self.tabs.setVisible(on)
         self.placeholder.setVisible(not on)
         for b in (self.save_btn, self.revert_btn):
-            b.setEnabled(on)
+            set_applies(b, on, "The gear editor can't start: see the message above.")
 
     def load(self) -> None:
         if self.mod is None:
@@ -818,7 +875,7 @@ class GearPanel(QWidget):
             self.gear = self.mod.load(self.path)
             note = "" if self.path.is_file() else " (new: nothing saved yet)"
         except ValueError as e:
-            QMessageBox.warning(self, "Gear", f"The gear file could not be read, so an empty one is shown "
+            QMessageBox.warning(self, "Read the gear file", f"The gear file could not be read, so an empty one is shown "
                                               f"(Save would replace it):\n{e}")
             self.gear = self.mod.empty()
             note = " (unreadable)"
@@ -837,13 +894,21 @@ class GearPanel(QWidget):
 
     def _status(self) -> None:
         n = {p: len(self.gear.get(p, [])) for p in ("setups", "cameras", "optics", "filters")}
-        self.status.setText(f"{n['setups']} setups, {n['cameras']} cameras, {n['optics']} telescopes and lenses, "
-                            f"{n['filters']} filters"
+        self.status.setText(", ".join((count(n["setups"], "setup"), count(n["cameras"], "camera"),
+                                       count(n["optics"], "telescope or lens", "telescopes and lenses"),
+                                       count(n["filters"], "filter")))
                             + ("   — unsaved changes" if self.dirty else ""))
-        self.save_btn.setEnabled(self.mod is not None and self.dirty)
-        self.revert_btn.setEnabled(self.mod is not None and self.dirty)
         probs = self.mod.validate(self.gear) if self.mod else []
-        self.problems.setText(("To fix before saving: " + "; ".join(probs)) if probs else "")
+        # greyed with the reason (the Site tab's way); Save was clickable with problems listed, then refused
+        if self.mod is not None:
+            for b, ok, why in ((self.save_btn, self.dirty and not probs,
+                                "Fix the problems listed at the bottom first." if probs
+                                else "There are no unsaved changes."),
+                               (self.revert_btn, self.dirty, "There are no unsaved changes.")):
+                set_applies(b, True)
+                if not ok:
+                    set_applies(b, False, why)
+        self.problems.setText(("⚠ To fix before saving: " + "; ".join(probs)) if probs else "")
 
     def resolve(self, setup: dict):
         if self.mod is None:
@@ -898,12 +963,12 @@ class GearPanel(QWidget):
                 e._edited("name")
         probs = self.mod.validate(self.gear)
         if probs:
-            QMessageBox.warning(self, "Gear", "Not saved. Fix these first:\n\n• " + "\n• ".join(probs))
+            QMessageBox.warning(self, "Save gear", "Not saved. Fix these first:\n\n• " + "\n• ".join(probs))
             return False
         try:
             p = self.mod.save(self.gear, self.path)
         except (OSError, ValueError) as e:
-            QMessageBox.warning(self, "Gear", f"Could not save {self.path}:\n{e}")
+            QMessageBox.warning(self, "Save gear", f"Could not save {self.path}:\n{e}")
             return False
         self._saved_text = json.dumps(self.gear, sort_keys=True)
         self.dirty = False
@@ -919,7 +984,7 @@ class GearPanel(QWidget):
         """Before the window closes: offer to save unsaved changes. False = don't close."""
         if not self.dirty or self.mod is None:
             return True
-        r = QMessageBox.question(self, "Gear", "Save the changes to your gear?",
+        r = QMessageBox.question(self, "Save gear", "Save the changes to your gear?",
                                  QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
                                  | QMessageBox.StandardButton.Cancel)
         if r == QMessageBox.StandardButton.Save:

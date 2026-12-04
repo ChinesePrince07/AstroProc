@@ -17,10 +17,20 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QLabel, QP
 
 from ..core import historylib
 from ..core.helpers import finite_float
-from .common import FlowLayout, muted, open_path, show_in_folder
+from . import look
+from ..core.jobs import TOOL_TITLES
+from .common import (CHART, CHART_SERIES, STATUS_COLOUR, SURFACE, FlowLayout, WrapLabel, muted, open_path, set_applies,
+                     show_in_folder)
 
-TOOL_COLOURS = {"deepskyproc": "#5b9cf0", "cometproc": "#4cc38a"}
-AXIS, GRID, TEXT, BASE = "#9aa5b1", "#353b44", "#d0d6de", "#f0b429"
+TOOL_COLOURS = {"deepskyproc": CHART_SERIES[0], "cometproc": CHART_SERIES[1]}
+AXIS, GRID, TEXT, BASE = CHART["axis"], CHART["grid"], CHART["text"], CHART["reference"]
+
+
+def _series_colour(tool: str) -> str:
+    """A tool's colour in the chart: its own, else the next series colour (UI style guide: Charts)."""
+    if tool not in TOOL_COLOURS:
+        TOOL_COLOURS[tool] = CHART_SERIES[len(TOOL_COLOURS) % len(CHART_SERIES)]
+    return TOOL_COLOURS[tool]
 TABLE_COLS = [("Night", "night"), ("Target", "target"), ("Group", "group"), ("Tool", "tool"), ("Frames", "frames"),
               ("Star size (px)", "fwhm_px"), ('Star size (")', "fwhm_arcsec"), ("Elongation", "elongation"),
               ("Stars", "stars"), ("Sky", "sky"), ("Altitude (°)", "altitude_deg"), ("Moon lit", "moon_illumination"),
@@ -141,7 +151,7 @@ class Chart(QWidget):
         p.setPen(QPen(QColor(AXIS), 1))
         p.drawPath(path)
         for i in range(n):
-            c = QColor(TOOL_COLOURS.get(str(self.pts[i][2].get("tool")), "#c792ea"))
+            c = QColor(_series_colour(str(self.pts[i][2].get("tool"))))
             pt = QPointF(X(xs[i]), Y(vs[i]))
             p.setPen(QPen(c.darker(150), 1))
             p.setBrush(c)
@@ -152,13 +162,14 @@ class Chart(QWidget):
         y = self.height() - 4
         tools = list(dict.fromkeys(str(r.get("tool")) for _n, _v, r in self.pts))
         for t in tools:
-            c = QColor(TOOL_COLOURS.get(t, "#c792ea"))
+            c = QColor(_series_colour(t))
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(c)
             p.drawEllipse(QPointF(x + 5, y - fm.ascent() / 2 + 1), 4, 4)
             p.setPen(QColor(TEXT))
-            p.drawText(QPointF(x + 13, y), t)
-            x += 13 + fm.horizontalAdvance(t) + 16
+            name = TOOL_TITLES.get(t, t)            # the legend names the tool as the tool list does
+            p.drawText(QPointF(x + 13, y), name)
+            x += 13 + fm.horizontalAdvance(name) + 16
         if math.isfinite(self.base):
             p.setPen(QPen(QColor(BASE), 1.5, Qt.PenStyle.DashLine))
             p.drawLine(QPointF(x, y - fm.ascent() / 2 + 1), QPointF(x + 18, y - fm.ascent() / 2 + 1))
@@ -208,16 +219,22 @@ class HistoryDialog(QDialog):
             self.metric_cb.addItem(label, col)
         self.metric_cb.currentIndexChanged.connect(self._show)
         row.addWidget(self.metric_cb)
-        for text, fn in (("Refresh", self.reload), ("Open CSV", self._open_csv), ("Show in folder", self._show_csv)):
+        self.csv_btns = []
+        for text, fn, tip in (("Refresh", self.reload, "Read the history file again"),
+                              ("Open CSV", self._open_csv, "Open the history file in your spreadsheet program"),
+                              ("Show in folder", self._show_csv, "Show the history file in your file manager")):
             b = QPushButton(text)
+            b.setToolTip(tip)
             b.clicked.connect(fn)
             row.addWidget(b)
+            if text != "Refresh":
+                self.csv_btns.append(b)
         lay.addLayout(row)
-        self.findings = QLabel()
-        self.findings.setWordWrap(True)
+        self.findings = WrapLabel()
         self.findings.setTextFormat(Qt.TextFormat.RichText)
         self.findings.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.findings.setStyleSheet("QLabel { border: 1px solid #454b55; border-radius: 4px; padding: 4px 8px; }")
+        self.findings.setStyleSheet(f"QLabel {{ border: 1px solid {SURFACE['border']}; border-radius: 4px; "
+                                    "padding: 4px 8px; }")
         lay.addWidget(self.findings)
         split = QSplitter(Qt.Orientation.Vertical)
         self.chart = Chart()
@@ -233,7 +250,6 @@ class HistoryDialog(QDialog):
         split.setSizes([380, 260])
         lay.addWidget(split, 1)
         self.note = muted()
-        self.note.setWordWrap(True)
         lay.addWidget(self.note)
         self.reload()
 
@@ -253,19 +269,28 @@ class HistoryDialog(QDialog):
             self.data, err = {}, str(e)
         self.setup_cb.blockSignals(True)
         self.setup_cb.clear()
+        warn_icon = look.icon("warn")
         for s, info in self.data.items():
             n = len(info.get("nights") or info["sessions"])
             warn = any(f.get("level") == "warning" for f in info["findings"])
-            self.setup_cb.addItem(f"{'⚠ ' if warn else ''}{s}  ({n} night{'s' if n != 1 else ''})", s)
+            label = f"{s}  ({n} night{'s' if n != 1 else ''})"
+            if warn and warn_icon is not None:
+                self.setup_cb.addItem(warn_icon, label, s)          # a drifting setup is marked
+            else:
+                self.setup_cb.addItem(f"{'⚠ ' if warn else ''}{label}", s)
         i = next((k for k in range(self.setup_cb.count()) if self.setup_cb.itemText(k) == keep), 0)
         self.setup_cb.setCurrentIndex(i)
         self.setup_cb.blockSignals(False)
         cp = self.csv()
+        have = cp is not None and cp.is_file()
+        for b in self.csv_btns:
+            set_applies(b, have, "There is no history file yet: it is written by the first deep-sky or comet run.")
         if err:
             self.note.setText(err)
         elif not self.data:
-            self.note.setText(f"No sessions yet: deepskyproc (after stacking) and cometproc (after locate) add a row "
-                              f"per night to {cp}.")
+            self.note.setText(f"No sessions yet: {TOOL_TITLES.get('deepskyproc', 'Deep-sky processing')} (after "
+                              f"stacking) and {TOOL_TITLES.get('cometproc', 'Comet processing')} (after locating the "
+                              f"comet) add a row per night to {cp}.")
         else:
             self.note.setText(f"From {cp}. A setup is compared once it has 4 nights: its newest 2 against the "
                               f"earlier ones (a night's light groups count as one). Rule-based; it only reports.")
@@ -278,12 +303,13 @@ class HistoryDialog(QDialog):
     def _show(self) -> None:
         setup, info = self.current()
         if not info:
-            self.findings.setText("<b>No setup to show.</b>")
+            self.findings.setText("<b>No setup to show yet.</b> A deep-sky or comet run adds each night's star size "
+                              "and sky to this history; it shows here per gear setup.")
             self.chart.set_points([], "", "")
             self.table.setRowCount(0)
             return
         fs = info.get("findings") or []
-        colour = {"warning": "#f0b429"}
+        colour = {"warning": STATUS_COLOUR["paused"]}
         if fs:
             lines = [(f"<span style='color:{colour[f['level']]}'>" if f.get("level") in colour else "<span>")
                      + html.escape(f["message"], quote=False) + "</span>" for f in fs]
@@ -303,7 +329,8 @@ class HistoryDialog(QDialog):
         self.table.setRowCount(len(rows))
         for i, r in enumerate(rows):
             for j, (_h, c) in enumerate(TABLE_COLS):
-                it = QTableWidgetItem(fmt(c, r.get(c)))
+                v = r.get(c)
+                it = QTableWidgetItem(TOOL_TITLES.get(str(v), str(v or "")) if c == "tool" else fmt(c, v))
                 if j == 0:
                     it.setData(Qt.ItemDataRole.UserRole, str(r.get("run") or ""))
                 self.table.setItem(i, j, it)

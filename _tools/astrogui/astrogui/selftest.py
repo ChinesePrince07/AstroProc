@@ -41,6 +41,16 @@ def run(argv: list[str] | None = None) -> int:
             app.processEvents()
         win.close()
         lines.append("window: opened and closed")
+        # the pictures were bundled and Qt can draw them (the SVG plugin, the .ico reader)
+        from .ui import look
+        missing = [n for n, ic in (("app icon", look.app_icon()), ("arrow icon", look.icon("up")),
+                                   ("tool icon", look.tool_icon_by_art("planetary")),
+                                   ("status icon", look.status_icon("done"))) if ic is None]
+        if missing:
+            ok = False
+            lines.append("FAIL: pictures not found or not drawable: " + ", ".join(missing))
+        else:
+            lines.append("icons: app, arrows, tools and statuses draw")
     except Exception:       # noqa: BLE001 (whatever went wrong is the report)
         ok = False
         lines.append("FAIL:\n" + traceback.format_exc())

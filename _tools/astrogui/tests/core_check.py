@@ -69,8 +69,9 @@ check(discovery.missing_packages([sys.executable], tools_dir / "fakeproc") == []
 _req.write_text("not-a-real-package-xyz>=1\n", encoding="utf-8")
 _t = discovery.probe("fakeproc", tools_dir / "fakeproc", "fakeproc",
                      discovery.resolve_launcher(tools_dir / "fakeproc", "fakeproc"))
-check(not _t.ok and "Set up environment" in (_t.error or "") and "setup" in (_t.error or "") and "not-a-real-package-xyz" in (_t.error or ""),
-      f"tool without .venv and missing packages is flagged: {_t.error}")
+check(not _t.ok and "no .venv" in (_t.error or "") and "not-a-real-package-xyz" in (_t.error or "")
+      and "Set up environment" not in (_t.error or ""),
+      f"tool without .venv and missing packages is flagged, the fix left to the Run tab's box: {_t.error}")
 _req.unlink()
 
 # choosing what to process: the tool's list command and --only (the Run tab's Choose... button)
@@ -180,6 +181,15 @@ j6 = jobs.Job(tool="fakeproc", command="plan", options={"--designation": "C2099 
 a6 = jobs.build_args(j6, fake)
 check(a6[:1] == ["plan"] and "--designation" in a6 and "--root" not in a6 and a6[-1] == "--json", f"plan args {a6}")
 check(j6.describe() == "fakeproc: Plan a night", f"plan described ({j6.describe()})")
+jobs.TOOL_TITLES["fakeproc"] = "Fake processing"
+j7 = jobs.Job(tool="fakeproc", command="run", root="/lib/Astrophotography", start_stage="stack", review=True)
+check(j7.describe() == "Fake processing, from stack · Astrophotography"
+      and j7.describe(long=True) == "Fake processing, from stack (fakeproc) pausing at review points in /lib/Astrophotography",
+      f"a run is named by the tool's title, its folder last ({j7.describe()!r} / {j7.describe(long=True)!r})")
+check(jobs.review_text('check stack, then resume with: fakeproc run --root "X" --from finish --review') == "Check stack."
+      and jobs.review_text("look at catalog.csv; then resume with: x") == "Look at catalog.csv."
+      and jobs.review_text("All fine") == "All fine.", "a review message loses its command-line instruction")
+jobs.TOOL_TITLES.clear()
 j6.root = str(library)
 jp, ev, tx = run(j6, fake)
 check(j6.status == "done" and (library / "_processed" / "_plans" / "C2099 Z9" / "plan.txt").exists(), "plan ran")

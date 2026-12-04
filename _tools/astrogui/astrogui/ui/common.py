@@ -11,7 +11,7 @@ from PySide6.QtCore import QEvent, QObject, QPointF, QRect, QSize, Qt, QTimer, Q
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QPalette, QWheelEvent
 from PySide6.QtWidgets import (QAbstractScrollArea, QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout,
                                QHeaderView, QLabel, QLayout, QMessageBox, QScrollArea, QSizePolicy, QSlider,
-                               QTabWidget, QWidget, QWidgetItem)
+                               QTabWidget, QVBoxLayout, QWidget, QWidgetItem)
 
 from ..core.paths import CREATE_NO_WINDOW, IS_WINDOWS
 
@@ -20,6 +20,17 @@ CATEGORY_ICON = {"planetary": "\U0001FA90", "eclipse": "\U0001F311", "comet": "�
                  "solar": "\u2600", "lunar": "\U0001F313"}
 STATUS_COLOUR = {"queued": "#9aa5b1", "running": "#4ea1ff", "done": "#4cc38a", "paused": "#f0b429",
                  "resumed": "#8f9bb3", "nothing": "#9aa5b1", "failed": "#ef5350", "cancelled": "#8f9bb3"}
+# The app icon's colours (UI style guide: Colour). Navy is also the text on a status-coloured chip or bar.
+NAVY, PERIWINKLE, GOLD = "#141a3c", "#9aa6f2", "#f2b84b"
+# the run log's lines (UI style guide: Logs)
+LOG_COLOUR = {"error": "#ef9a9a", "milestone": PERIWINKLE, "heading": "#dee2e8", "command": "#8f9bb3"}
+# charts (the optics history): data series in this order, then the axes, grid, labels and the reference line
+CHART_SERIES = (PERIWINKLE, GOLD, "#e8e4ff", "#8f9bb3")
+CHART = {"axis": "#9aa5b1", "grid": "#30353e", "text": "#dee2e8", "reference": "#8f9bb3"}
+# surfaces and text (UI style guide: Surfaces and text, Meaning), for the few places a stylesheet or rich text
+# needs one: never a new hex in a panel
+MUTED, DISABLED_TEXT, ATTENTION = "#9aa5b1", "#787d85", "#ef9a9a"
+SURFACE = {"window": "#262a32", "button": "#30353e", "border": "#454b55", "hover": "#3a4150"}
 STATUS_TEXT = {"queued": "Queued", "running": "Running", "done": "Done", "paused": "Paused for review",
                "resumed": "Continued", "nothing": "Nothing to process", "failed": "Failed",
                "cancelled": "Cancelled"}
@@ -45,14 +56,20 @@ def tool_title(t) -> str:
     return own or KNOWN_TITLES.get(t.name, t.name)
 
 
-def tool_list_text(t) -> str:
-    """The two lines of a tool in the list: icon and title, then the version, or what is wrong. The folder
-    name is only repeated when it differs from the title shown (it is what the tool is called on the command
-    line)."""
-    icon = "⚠" if not t.ok else CATEGORY_ICON.get(t.category or KNOWN_CATEGORY.get(t.name, ""), "✨")
+def tool_glyph(t) -> str:
+    """The character shown for a tool where its icon (look.tool_icon) can't be drawn."""
+    return "⚠" if not t.ok else CATEGORY_ICON.get(t.category or KNOWN_CATEGORY.get(t.name, ""), "✨")
+
+
+def tool_list_text(t, glyph: bool = True) -> str:
+    """The two lines of a tool in the list: title, then the version, or what is wrong. With `glyph` (no icon
+    beside it) the title starts with the tool's character. The folder name is only repeated when it differs
+    from the title shown (it is what the tool is called on the command line)."""
     title = tool_title(t)
     sub = f"{t.name} {t.version}".strip() if t.ok else "needs attention"
-    return f"{icon}  {title}\n      {sub}"
+    if glyph:
+        return f"{tool_glyph(t)}  {title}\n      {sub}"
+    return f"{title}\n{sub}"
 
 
 class WheelGuard(QObject):
@@ -251,12 +268,14 @@ class FlowLayout(QLayout):
     A QHBoxLayout full of buttons is never narrower than all its buttons side by side, so every tab whose top
     row had six or seven buttons (or a long path) was wider than its area and got a horizontal scroll bar. This
     one is only as wide as its widest item. Items added with a stretch share the room left on their line (a
-    path label, a search box); `addStretch` and `addSpacing` are accepted for drop-in use and do nothing."""
+    path label, a search box); `addStretch` and `addSpacing` are accepted for drop-in use and do nothing.
+    `right=True` puts each line's items at the right edge (a row of buttons ending in the main one)."""
 
-    def __init__(self, parent=None, spacing: int = 6):
+    def __init__(self, parent=None, spacing: int = 6, right: bool = False):
         super().__init__(parent)
         self._items: list[tuple[object, int]] = []
         self._gap = spacing
+        self._right = bool(right)
         self.setContentsMargins(0, 0, 0, 0)
 
     # -- QLayout's interface
@@ -349,7 +368,7 @@ class FlowLayout(QLayout):
                     entry[2] += spare * entry[1] // total_st
             h = max(it.sizeHint().height() if not it.hasHeightForWidth() else it.heightForWidth(w)
                     for it, _, w in line)
-            x = left
+            x = left + (spare if self._right and not total_st else 0)
             for it, _, w in line:
                 ih = it.heightForWidth(w) if it.hasHeightForWidth() else min(it.sizeHint().height(), h)
                 ih = max(min(ih, h), it.minimumSize().height())
@@ -446,9 +465,9 @@ def apply_dark_theme(app: QApplication) -> None:
     p.setColor(QPalette.ColorRole.Button, mid)
     p.setColor(QPalette.ColorRole.ButtonText, text)
     p.setColor(QPalette.ColorRole.BrightText, QColor(255, 90, 90))
-    p.setColor(QPalette.ColorRole.Highlight, QColor(58, 110, 190))
+    p.setColor(QPalette.ColorRole.Highlight, QColor(74, 85, 181))       # the app icon's indigo
     p.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
-    p.setColor(QPalette.ColorRole.Link, QColor(110, 170, 255))
+    p.setColor(QPalette.ColorRole.Link, QColor(154, 166, 242))        # ... and its periwinkle
     p.setColor(QPalette.ColorRole.PlaceholderText, QColor(130, 136, 146))
     for role in (QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText, QPalette.ColorRole.WindowText):
         p.setColor(QPalette.ColorGroup.Disabled, role, QColor(120, 125, 133))
@@ -458,7 +477,8 @@ def apply_dark_theme(app: QApplication) -> None:
         QGroupBox { border: 1px solid #454b55; border-radius: 4px; margin-top: 10px; padding-top: 6px; }
         QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; }
         QPushButton { padding: 4px 12px; }
-        QPushButton#primary { background: #2f6fd0; color: white; font-weight: bold; padding: 6px 18px; }
+        QPushButton#primary { background: #4f5bc4; color: white; font-weight: bold; padding: 6px 18px; }
+        QPushButton#primary:hover { background: #5d69d2; }
         QPushButton#primary:disabled { background: #3a4250; color: #8a919c; }
         QFrame#banner { background: #4a3b12; border: 1px solid #f0b429; border-radius: 4px; }
         QFrame#errorbanner { background: #4a1e1e; border: 1px solid #ef5350; border-radius: 4px; }
@@ -466,10 +486,11 @@ def apply_dark_theme(app: QApplication) -> None:
         QLabel#title { font-size: 15pt; font-weight: bold; }
         QLabel#subtitle { color: #9aa5b1; }
         QLabel#empty { color: #9aa5b1; padding: 18px; }
+        QWidget#emptyoverlay QLabel { color: #9aa5b1; background: transparent; }
         QToolBar { spacing: 2px; padding: 2px; border-bottom: 1px solid #454b55; }
         QToolBar QToolButton { padding: 3px 8px; border: 1px solid transparent; border-radius: 3px; }
         QToolBar QToolButton:hover { background: #3a4150; border-color: #50565f; }
-        QToolBar QToolButton:pressed { background: #2f6fd0; }
+        QToolBar QToolButton:pressed { background: #4f5bc4; }
     """)
 
 
@@ -535,6 +556,52 @@ def empty_state(text: str = "") -> QLabel:
     return lab
 
 
+class EmptyOverlay(QWidget):
+    """What an empty list or table says, drawn over its middle: the faint aperture picture (art/empty.svg) and a
+    line of what to do next. Show it with `set_text(text)`, hide it with `set_text("")`. It follows the view's
+    size and lets clicks through, so the view works as before."""
+
+    def __init__(self, view: QAbstractScrollArea, text: str = ""):
+        host = view.viewport() if hasattr(view, "viewport") else view
+        super().__init__(host)
+        self.setObjectName("emptyoverlay")
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        lay = QVBoxLayout(self)
+        lay.addStretch(1)
+        self.pic = QLabel()
+        self.pic.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        from .look import empty_icon, pixmap
+        pm = pixmap(empty_icon(), 64, self)
+        if pm is not None:
+            self.pic.setPixmap(pm)
+        lay.addWidget(self.pic)
+        self.lab = WrapLabel("")
+        self.lab.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lay.addWidget(self.lab)
+        lay.addStretch(1)
+        self._host = host
+        host.installEventFilter(self)
+        self.set_text(text)
+
+    def text(self) -> str:
+        return self.lab.text()
+
+    def set_text(self, text: str) -> None:
+        self.lab.setText(text)
+        self.setVisible(bool(text))
+        if text:
+            self._fit()
+            self.raise_()
+
+    def _fit(self) -> None:
+        self.setGeometry(0, 0, self._host.width(), self._host.height())
+
+    def eventFilter(self, obj, ev) -> bool:      # noqa: N802 (Qt name)
+        if obj is self._host and ev.type() == QEvent.Type.Resize:
+            self._fit()
+        return False
+
+
 OPENED: list[str] = []          # what was opened while ASTROGUI_NO_OPEN is set (tests)
 
 
@@ -566,12 +633,12 @@ def open_path(path: str | Path, parent: QWidget | None = None) -> None:
     """Open a file or folder with the system's default program (Explorer/Finder for folders)."""
     p = Path(path)
     if not p.exists():
-        QMessageBox.warning(parent, "Not found", f"{p}\ndoesn't exist (yet).")
+        QMessageBox.warning(parent, "Open", f"{p}\ndoesn't exist (yet).")
         return
     try:
         _system_open(p)
     except OSError as e:
-        QMessageBox.warning(parent, "Couldn't open", f"{p}\n\n{e}")
+        QMessageBox.warning(parent, "Open", f"Couldn't open {p}:\n\n{e}")
 
 
 def show_in_folder(path: str | Path, parent: QWidget | None = None) -> None:
@@ -584,9 +651,16 @@ def show_in_folder(path: str | Path, parent: QWidget | None = None) -> None:
         open_path(p if p.is_dir() else p.parent, parent)
 
 
-def status_html(status: str) -> str:
-    col = STATUS_COLOUR.get(status, "#ccc")
-    return f'<span style="color:{col}; font-weight:bold">{STATUS_TEXT.get(status, status)}</span>'
+def status_html(status: str, icon: bool = True) -> str:
+    """A run's status in colour, after its status icon (art/status) when there is one."""
+    col = STATUS_COLOUR.get(status, MUTED)
+    img = ""
+    if icon:
+        from .look import status_icon_file
+        f = status_icon_file(status)
+        if f is not None:
+            img = f'<img src="{f.as_uri()}" width="14" height="14" style="vertical-align:middle">&nbsp;'
+    return f'{img}<span style="color:{col}; font-weight:bold">{STATUS_TEXT.get(status, status)}</span>'
 
 
 

@@ -121,13 +121,6 @@ def missing_packages(python: list[str], folder: Path) -> list[str]:
     return r.stdout.split() if r.returncode == 0 else []
 
 
-def _setup_file() -> str:
-    """The one-click setup file for this system (at the top of the AstroProc folder, above _tools)."""
-    if IS_WINDOWS:
-        return "setup.bat"
-    return "setup.command (or ./setup.sh)" if sys.platform == "darwin" else "./setup.sh"
-
-
 def venv_python(folder: Path) -> Path:
     return folder / ".venv" / ("Scripts/python.exe" if IS_WINDOWS else "bin/python")
 
@@ -412,8 +405,7 @@ def _parse_info(text: str) -> dict | None:
 def probe(name: str, folder: Path, package: str | None, launcher: Launcher | None) -> Tool:
     tool = Tool(name=name, folder=folder, package=package, launcher=launcher)
     if launcher is None:
-        tool.error = ("No Python found to run it. Create its .venv (Set up environment) or set a "
-                      "Python for it in Settings.")
+        tool.error = "No Python found to run it."        # what is wrong; the Run tab's box says what to do
         return tool
     try:
         top = _call(tool, ["--help"])
@@ -424,11 +416,12 @@ def probe(name: str, folder: Path, package: str | None, launcher: Launcher | Non
         if info is None:
             err = _decode(r.stderr).strip().splitlines()
             if "info" not in tool.commands and tool.commands:
-                tool.error = (f"{name} has no 'info' command yet, so it doesn't follow the shared "
-                              f"astro-pipeline interface. Update it (see the AstroProc README).")
+                tool.error = (f"{name} has no 'info' command, so it is older than this AstroProc (it doesn't "
+                              f"follow the shared astro-pipeline interface).")
             elif any("ModuleNotFoundError" in e or "ImportError" in e for e in err):
+                # what is wrong only: the Run tab's box under it says what to do (it said it twice)
                 tool.error = (f"{name} can't start: {err[-1] if err else 'import error'}. "
-                              f"Its Python is missing packages: use 'Set up environment'.")
+                              f"Its Python is missing packages.")
             else:
                 tool.error = f"'{name} info' failed (exit {r.returncode}): " + (err[-1] if err else "no output")
         else:
@@ -440,9 +433,8 @@ def probe(name: str, folder: Path, package: str | None, launcher: Launcher | Non
             if launcher.kind != "venv" and launcher.python:
                 gone = missing_packages(launcher.python, folder)
                 if gone:
-                    tool.error = (f"{name} has no .venv and the Python it would use ({launcher.label}) "
-                                  f"is missing {', '.join(gone)}. Use 'Set up environment', or run {_setup_file()} "
-                                  f"in the AstroProc folder (the one holding _tools) to set up every tool.")
+                    tool.error = (f"{name} has no .venv, and the Python it would use ({launcher.label}) "
+                                  f"is missing {', '.join(gone)}.")
                     tool.info = None
                     return tool
         live = (tool.info or {}).get("interactive") or {}

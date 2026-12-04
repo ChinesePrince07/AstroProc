@@ -17,6 +17,16 @@ FILE_METAVARS = {"FILE", "CONFIG", "IMAGE", "PATH"}
 TEXT_METAVARS = {"NAME"}          # e.g. astroplan's --target NAME: a target's name, not a folder
 
 
+# command-line shorthand in a flag, spelt out in its label
+LABEL_WORDS = {"dir": "folder", "out": "output", "id": "ID", "utc": "UTC", "jpl": "JPL", "fwhm": "FWHM",
+               "csv": "CSV", "json": "JSON", "tz": "time zone", "lat": "latitude", "lon": "longitude",
+               "alt": "altitude", "min": "minimum", "max": "maximum", "num": "number", "iso": "ISO", "nd": "ND",
+               "snr": "SNR", "hdr": "HDR", "ra": "RA", "dec": "Dec", "fits": "FITS", "exif": "EXIF"}
+# metavars that only name a type: the placeholder says what the option is for instead
+GENERIC_METAVARS = DIR_METAVARS | FILE_METAVARS | TEXT_METAVARS | {"N", "NUM", "DAYS", "HOURS", "DEG", "X", "VALUE",
+                                                                  "TEXT", "STR", "INT", "FLOAT", "LIST"}
+
+
 @dataclass
 class OptionSpec:
     flag: str                         # the long flag, e.g. "--target"
@@ -30,7 +40,28 @@ class OptionSpec:
 
     @property
     def label(self) -> str:
-        return self.flag.lstrip("-").replace("-", " ")
+        """The field's label in the window: the flag's words in sentence case, with the command line's
+        shorthand spelt out ("--output-dir" -> "Output folder", "--skip-done" -> "Skip done")."""
+        if self.flag == "--out":           # its own folder (or file) for the result: "Output" sat beside "Output folder"
+            return "Result file" if self.kind == "file" else "Results folder"
+        words = [LABEL_WORDS.get(w, w) for w in self.flag.lstrip("-").split("-") if w]
+        text = " ".join(words).replace("f ratio", "f-ratio").replace("f number", "f-number") or self.flag
+        return text[:1].upper() + text[1:]
+
+    @property
+    def hint(self) -> str:
+        """The field's placeholder: a format the value must follow (YYYY-MM-DD, SECTION.KEY=VALUE) as it is,
+        else what the option is for, from its help (a bare DIR, NAME or N says nothing)."""
+        mv = self.metavar or ""
+        # a format (YYYY-MM-DD, SECTION.KEY=VALUE, HH:MM) is shown as it is; a bare name in capitals (ID, LIMIT,
+        # MIN_ALT) says nothing, so the help is used instead
+        if mv and not mv.replace("_", "").isalpha():
+            return mv
+        # its first clause: up to "; ", " (" or the end of a sentence (not the full stop of "e.g." or "i.e.")
+        first = re.split(r";|\s\(|(?<!e\.g)(?<!i\.e)\.\s", self.help or "", maxsplit=1)[0].strip().rstrip(".:,")
+        if len(first) > 70:
+            first = first[:68].rsplit(" ", 1)[0] + "…"
+        return (first[:1].upper() + first[1:]) if first else ""
 
     def to_dict(self) -> dict:
         return asdict(self)

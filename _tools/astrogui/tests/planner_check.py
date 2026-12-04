@@ -165,7 +165,7 @@ check(spin(lambda: "camera angle 40" in panel.f_text.toPlainText()), "turning th
 # the busy bar under Frame: shown and the button greyed while a framing is made, gone when it is back
 panel._request_frame()
 check(panel.f_busy_box.isVisibleTo(panel) and not panel.f_go.isEnabled()
-      and panel.f_busy_lab.text().startswith("Framing … "), "Frame shows the busy bar and greys the button")
+      and panel.f_busy_lab.text().startswith("Framing… "), "Frame shows the busy bar and greys the button")
 check(spin(lambda: not panel.f_busy_box.isVisibleTo(panel) and panel.f_go.isEnabled()),
       "the busy bar goes when the framing is back")
 panel._request_frame()

@@ -6,20 +6,23 @@ import threading
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QColor, QKeySequence
-from PySide6.QtWidgets import (QApplication, QLabel, QLayout, QListWidget, QListWidgetItem, QMainWindow,
-                               QMessageBox, QSplitter, QToolBar, QVBoxLayout, QWidget)
+from PySide6.QtGui import QAction, QColor, QKeySequence, QShortcut
+from PySide6.QtWidgets import (QApplication, QFrame, QLabel, QLayout, QListWidget, QListWidgetItem, QMainWindow,
+                               QMenu, QMessageBox, QScrollArea, QSplitter, QToolBar, QToolButton, QVBoxLayout,
+                               QWidget)
 
 from .. import __version__
 from ..core.discovery import Tool, discover
+from ..core import jobs as jobs_mod
 from ..core.jobs import STATUS_PAUSED, Job
 from ..core import bundle, gearlib, resultslink, sitelib
 from ..core.paths import default_tools_dir, processed_dir
 from ..core.state import AppSettings
 from .app import restart_command
-from .common import (DEFAULT_UI_SCALE, OPENED, ScrollTabs, breakable, clamp_ui_scale, fit_to_screen, muted,
+from . import look
+from .common import (ATTENTION, DEFAULT_UI_SCALE, OPENED, EmptyOverlay, ScrollTabs, breakable, clamp_ui_scale, fit_to_screen, muted,
                      open_path, show_in_folder, tool_list_text, tool_title, use_column_store)
-from .dialogs import AppSettingsDialog, ask_for_library
+from .dialogs import AboutDialog, AppSettingsDialog, ask_for_library
 from .doctor_dialog import DoctorDialog
 from .gear_panel import GearPanel
 from .help_panel import HelpPanel
@@ -48,6 +51,9 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"AstroProc {__version__}")
+        app_icon = look.app_icon()
+        if app_icon is not None:
+            self.setWindowIcon(app_icon)         # title bar, taskbar, Alt-Tab (app.py sets it for every window)
         self.resize(1400, 900)          # cut down to the screen below (fit_to_screen)
         self.setMinimumSize(*MIN_WINDOW)
         if self.layout() is not None:
@@ -76,7 +82,7 @@ class MainWindow(QMainWindow):
         self.results_link.linkActivated.connect(lambda _href: self._show_results(self._last_results))
         self.results_link.hide()
         self.statusBar().addPermanentWidget(self.results_link)
-        self.statusBar().showMessage("Looking for tools …")
+        self.statusBar().showMessage("Looking for tools…")
         last = next((j for j in reversed(self.queue.jobs) if j.started), None)
         if last:
             self.progress.show_job(last)
@@ -86,7 +92,7 @@ class MainWindow(QMainWindow):
         """The tabs and panels."""
         # -- widgets
         self.tool_list = QListWidget()
-        self.tool_list.setIconSize(QSize(28, 28))
+        self.tool_list.setIconSize(QSize(32, 32))          # the tool icons span both lines of an entry
         self.tool_list.setSpacing(2)
         self.tool_list.setMinimumWidth(200)
         # a long title is shortened with "…" (full name in the tooltip), not scrolled sideways
@@ -99,6 +105,7 @@ class MainWindow(QMainWindow):
         ll.setContentsMargins(4, 4, 4, 4)
         ll.addWidget(QLabel("<b>Processing tools</b>"))
         ll.addWidget(self.tool_list, 1)
+        self.tool_empty = EmptyOverlay(self.tool_list, "Finding tools…")      # until the tools have answered
         self.tools_note = muted()
         ll.addWidget(self.tools_note)
 
@@ -116,19 +123,27 @@ class MainWindow(QMainWindow):
         self.progress = ProgressPanel()
 
         self.tabs = ScrollTabs()
-        self.tabs.addPanel(self.run_panel, "Run")
-        self.tabs.addPanel(self.settings_panel, "Settings")
-        self.tabs.addPanel(self.queue_panel, "Queue")
-        self.tabs.addPanel(self.results_panel, "Results")
-        self.tabs.addPanel(self.planner_panel, "Planner")
-        self.tabs.addPanel(self.gear_panel, "Gear")
-        self.tabs.addPanel(self.site_panel, "Site")
-        self.tabs.addPanel(self.help_panel, "Help")
+        for panel, title, art in ((self.run_panel, "Run", "run"), (self.settings_panel, "Settings", "sliders"),
+                                  (self.queue_panel, "Queue", "queue"), (self.results_panel, "Results", "results"),
+                                  (self.planner_panel, "Planner", "frame"), (self.gear_panel, "Gear", "camera"),
+                                  (self.site_panel, "Site", "site"), (self.help_panel, "Help", "book")):
+            i = self.tabs.addPanel(panel, title)
+            ic = look.icon(art)
+            if ic is not None:
+                self.tabs.setTabIcon(i, ic)
         self.tabs.currentChanged.connect(self._tab_changed)
+        self._shortcuts()
 
         right = QSplitter(Qt.Orientation.Vertical)
         right.addWidget(self.tabs)
-        right.addWidget(self.progress)
+        # The run panel scrolls when the window is short, instead of taking the room from the tabs: at the
+        # minimum window a paused run left the tabs about 70 px (its banner, chips and log need more).
+        self.progress_scroll = QScrollArea()
+        self.progress_scroll.setWidgetResizable(True)
+        self.progress_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.progress_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.progress_scroll.setWidget(self.progress)
+        right.addWidget(self.progress_scroll)
         right.setSizes([560, 340])
         right.setCollapsible(0, False)
         right.setCollapsible(1, False)          # idle, the run panel is one line; never hidden entirely
@@ -146,28 +161,50 @@ class MainWindow(QMainWindow):
         # -- toolbar
         tb = QToolBar("Main")
         tb.setMovable(False)
+        tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        tb.setIconSize(QSize(18, 18))
         self.addToolBar(tb)
-        a = QAction("Reload tools", self)
-        a.setToolTip("Ask every tool again what it can do (after you updated one)")
+
+        def with_icon(action, art):
+            ic = look.icon(art)
+            if ic is not None:
+                action.setIcon(ic)
+            return action
+        a = with_icon(QAction("Reload tools", self), "reload")
+        a.setShortcut(QKeySequence("F5"))
+        a.setToolTip("Ask every tool again what it can do, after you updated one (F5)")
         a.triggered.connect(lambda: self.load_tools(force=True))
         tb.addAction(a)
-        a = QAction("Open results folder", self)
-        a.triggered.connect(lambda: open_path(processed_dir(Path(self.library)), self) if self.library else None)
+        a = with_icon(QAction("Open results folder", self), "folder")
+        a.setToolTip("Open the photo library's _processed folder in your file manager")
+        a.triggered.connect(lambda *_: self.open_results_folder())
         tb.addAction(a)
-        a = QAction("AstroProc settings…", self)
+        a = with_icon(QAction("AstroProc settings…", self), "settings")
+        a.setShortcut(QKeySequence("Ctrl+,"))
+        a.setToolTip("The photo library, the tools folder, Python per tool and the UI scale (Ctrl+,)")
         a.triggered.connect(self.open_settings)
         tb.addAction(a)
-        a = QAction("Check setup", self)
+        a = with_icon(QAction("Check setup", self), "doctor")
         a.setToolTip("Check what runs depend on (environments, ASTAP, disk space, gear and site files, online "
                      "services) and see how to fix any problem")
         a.triggered.connect(lambda *_: self.check_setup())
         tb.addAction(a)
         self.check_action = a
-        a = QAction("Help", self)
+        a = with_icon(QAction("Help", self), "help")
         a.setShortcut(QKeySequence("F1"))
-        a.setToolTip("The user guide and every README, inside AstroProc (F1)")
+        a.setToolTip("The user guide and every README, inside AstroProc (F1). The arrow: About AstroProc.")
         a.triggered.connect(lambda *_: self.show_help())
+        menu = QMenu(self)
+        guide = with_icon(menu.addAction("User guide"), "book")
+        guide.triggered.connect(lambda *_: self.show_help())
+        about = with_icon(menu.addAction("About AstroProc"), "info")
+        about.triggered.connect(lambda *_: self.show_about())
+        self.about_action = about
+        a.setMenu(menu)
         tb.addAction(a)
+        btn = tb.widgetForAction(a)
+        if isinstance(btn, QToolButton):
+            btn.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)      # click: Help; arrow: the menu
         tb.addSeparator()
         self.lib_lab = QLabel()
         self.lib_lab.setObjectName("muted")
@@ -184,6 +221,7 @@ class MainWindow(QMainWindow):
         self.run_panel.run_requested.connect(self._run_requested)
         self.run_panel.setup_requested.connect(self._setup_requested)
         self.run_panel.readme_requested.connect(self.show_tool_readme)
+        self.run_panel.library_requested.connect(self.ensure_library)
         self.run_panel.edit_settings.connect(lambda: self.tabs.setCurrentWidget(self.settings_panel))
         self.settings_panel.changed.connect(lambda name: self.run_panel.refresh_settings_summary())
         self.settings_panel.changed.connect(self.planner_panel.settings_changed)
@@ -201,6 +239,7 @@ class MainWindow(QMainWindow):
         self.progress.cancel_requested.connect(self._cancel)
         self.progress.show_results.connect(self._show_results)
         self.progress.report_requested.connect(self.bug_report)
+        self.progress.retry_requested.connect(lambda j: self.queue.retry(j, start=True))
         self.queue_panel.report_requested.connect(self.bug_report)
 
         geo = self.app_settings.get("geometry")
@@ -223,6 +262,9 @@ class MainWindow(QMainWindow):
         if len(sizes) < 2:
             return
         total = max(sum(sizes), 1)
+        # idle, the panel is one line and must show whole; with a run it may scroll down to a few lines
+        one_line = int(self.progress.sizeHint().height()) if idle else 0
+        self.progress_scroll.setMinimumHeight(max(one_line, 0) if idle else min(140, int(total * 0.3)))
         if idle:
             self._right.setSizes([total, 0])           # the panel keeps its one line (its minimum)
         elif sizes[1] < total * 0.25:
@@ -245,6 +287,8 @@ class MainWindow(QMainWindow):
         if self.library:
             self.results_panel.set_root(processed_dir(Path(self.library)))
             self._update_results_link()
+        else:
+            self.results_panel.set_no_library()
 
     def ensure_library(self) -> bool:
         """True once a photo library is chosen. With none, ask for it (first start, and before a run)."""
@@ -273,7 +317,7 @@ class MainWindow(QMainWindow):
         if self._loading:
             return
         self._loading = True
-        self.statusBar().showMessage("Asking the tools what they can do …")
+        self.statusBar().showMessage("Asking the tools what they can do…")
         overrides = dict(self.app_settings.get("python", {}) or {})
         tools_dir = self.tools_dir
 
@@ -296,6 +340,10 @@ class MainWindow(QMainWindow):
 
     def _fill_tools(self, tools: list[Tool], forced: bool) -> None:
         self.tools = {t.name: t for t in tools}
+        jobs_mod.TOOL_TITLES.clear()
+        jobs_mod.TOOL_TITLES.update({t.name: tool_title(t) for t in tools})     # runs named as listed (set-up runs too)
+        self.progress.input_hints = {t.name: (tool_title(t), ((t.info or {}).get("input") or {}).get("contains", "")
+                                              .replace("\\", os.sep)) for t in tools}
         self.queue.set_tools(self.tools)
         self.planner_panel.set_tools(self.tools, self.library)
         self.help_panel.set_tools(self.tools_dir, self.tools)
@@ -307,16 +355,20 @@ class MainWindow(QMainWindow):
         self.tool_list.clear()
         sel_row = 0
         for i, t in enumerate(tools):
-            it = QListWidgetItem(tool_list_text(t))
+            ic = look.tool_icon(t)
+            it = QListWidgetItem(tool_list_text(t, glyph=ic is None))
+            if ic is not None:
+                it.setIcon(ic)
             it.setData(Qt.ItemDataRole.UserRole, t.name)
             it.setToolTip(f"{tool_title(t)} ({t.name})\n\n{t.error or t.description}".strip())
             if not t.ok:
-                it.setForeground(QColor("#ef9a9a"))
+                it.setForeground(QColor(ATTENTION))
             self.tool_list.addItem(it)
             if t.name == want:
                 sel_row = i
         self.tool_list.blockSignals(False)
         ok = sum(t.ok for t in tools)
+        self.tool_empty.set_text("" if tools else "No tools found")
         if not tools:
             self.tools_note.setText(f"No tools found in {breakable(str(self.tools_dir))}. Set the tools folder "
                                     f"in AstroProc settings (toolbar).")
@@ -404,6 +456,44 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.help_panel)
         self.help_panel.show_tool_readme(tool, self)
 
+    def _shortcuts(self) -> None:
+        """Keyboard: run or queue the Run tab's run from anywhere, and go to a tab (UI style guide: Keyboard)."""
+        def key(seq, fn):
+            sc = QShortcut(QKeySequence(seq), self)
+            sc.activated.connect(fn)
+
+        def press(btn):
+            if btn.isEnabled() and btn.isVisible():
+                btn.click()
+        for seq in ("Ctrl+Return", "Ctrl+Enter"):
+            key(seq, lambda: press(self.run_panel.run_btn))
+        for seq in ("Ctrl+Shift+Return", "Ctrl+Shift+Enter"):
+            key(seq, lambda: press(self.run_panel.queue_btn))
+        for i in range(min(self.tabs.count(), 9)):
+            key(f"Ctrl+{i + 1}", lambda i=i: self.tabs.setCurrentIndex(i))
+            self.tabs.setTabToolTip(i, f"{self.tabs.tabText(i)} (Ctrl+{i + 1})")
+
+    def open_results_folder(self) -> None:
+        """The toolbar's Open results folder: says why when there is nothing to open (it did nothing)."""
+        if not self.library:
+            QMessageBox.information(self, "Open results folder",
+                                    "No photo library is chosen yet. Choose it in AstroProc settings…, then this "
+                                    "opens its results folder.")
+            return
+        folder = processed_dir(Path(self.library))
+        if not folder.exists():
+            QMessageBox.information(self, "Open results folder",
+                                    f"No results yet: {folder} appears after the first run.")
+            return
+        open_path(folder, self)
+
+    def show_about(self):
+        """The About box: the icon, the version, each tool's version, the licence and the data credits."""
+        dlg = AboutDialog(self.tools, self)
+        dlg.help_requested.connect(self.show_help)
+        dlg.show()
+        return dlg
+
     def check_setup(self) -> None:
         """Open the setup check (one window; opening it again checks again)."""
         if self.doctor_dialog is None:
@@ -422,13 +512,14 @@ class MainWindow(QMainWindow):
             made = bundle.make_bundle(job, self.tools, self.tools_dir, self.library)
         except Exception as e:   # noqa: BLE001 - say why; a half-written zip is never left behind
             self.statusBar().showMessage(f"No bug report made: {e}", 0)
-            self._tell("Bug report", f"The bug report could not be made:\n\n{type(e).__name__}: {e}",
-                       QMessageBox.Icon.Warning)
+            self._tell("Make a bug report", f"The bug report could not be made: {e}\n\nCheck that there is room on "
+                       f"the disk and that you can write to AstroProc's data folder (AstroProc settings… > Open "
+                       f"AstroProc's data folder), then try again.", QMessageBox.Icon.Warning)
             return None
         self.statusBar().showMessage(f"Bug report saved: {made.path}", 0)
         show_in_folder(made.path, self)
         notes = "".join(f"\n\nNote: {n}" for n in made.notes)
-        self._tell("Bug report", f"Saved {made.path.name}\nin {made.path.parent}\n\nPaths, your name and your "
+        self._tell("Make a bug report", f"Saved {made.path.name}\nin {made.path.parent}\n\nPaths, your name and your "
                    f"site were taken out. Look through it before you attach it to a GitHub issue: folder and file "
                    f"names inside your library are kept.{notes}", QMessageBox.Icon.Information)
         return made
@@ -444,7 +535,8 @@ class MainWindow(QMainWindow):
     def open_settings(self) -> None:
         old_scale = clamp_ui_scale(self.app_settings.get("ui_scale", DEFAULT_UI_SCALE))
         dlg = AppSettingsDialog(self.library, str(self.tools_dir), sorted(self.tools),
-                                dict(self.app_settings.get("python", {}) or {}), self, ui_scale=old_scale)
+                                dict(self.app_settings.get("python", {}) or {}), self, ui_scale=old_scale,
+                                titles={n: tool_title(t) for n, t in self.tools.items()})
         if not dlg.exec():
             return
         new_scale = dlg.ui_scale()
@@ -476,10 +568,10 @@ class MainWindow(QMainWindow):
     def _offer_restart(self, scale: int) -> None:
         """A new UI scale applies at the next start: offer to restart now (not while a run is going)."""
         if self.queue.running_job is not None:
-            QMessageBox.information(self, "UI scale", f"The UI scale ({scale} %) applies the next time AstroProc "
+            QMessageBox.information(self, "Change the UI scale", f"The UI scale ({scale} %) applies the next time AstroProc "
                                     f"starts. A run is going, so AstroProc is not restarted now.")
             return
-        r = QMessageBox.question(self, "UI scale", f"The UI scale ({scale} %) applies when AstroProc starts again."
+        r = QMessageBox.question(self, "Change the UI scale", f"The UI scale ({scale} %) applies when AstroProc starts again."
                                  f"\n\nRestart AstroProc now?")
         if r != QMessageBox.StandardButton.Yes:
             return
@@ -505,15 +597,17 @@ class MainWindow(QMainWindow):
 
     def _setup_requested(self, tool: Tool) -> None:
         if self.queue.running_job is not None:
-            QMessageBox.information(self, "Set up environment", "Wait until the current run has finished.")
+            QMessageBox.information(self, "Set up environment", "A run is going. Set up the environment when it has "
+                                    "finished.")
             return
         r = QMessageBox.question(
             self, "Set up environment",
-            f"Create {tool.folder}\\.venv and install {tool.name}'s requirements.txt into it?\n\n"
-            f"This needs internet and takes a few minutes. Afterwards {tool.name} always runs with its own .venv.")
+            f"Give {tool_title(tool)} its own Python environment and install what it needs?\n\nThis makes "
+            f"{Path(tool.folder) / '.venv'}. It needs internet and takes a few minutes. Afterwards the tool always runs "
+            f"with it.")
         if r != QMessageBox.StandardButton.Yes:
             return
-        job = Job(tool=tool.name, command="setup", root=str(tool.folder), title=f"{tool.name}: set up environment")
+        job = Job(tool=tool.name, command="setup", root=str(tool.folder))       # named by describe(): the title
         self.queue.add(job, front=True, start=True)
 
     def _job_started(self, job: Job) -> None:
@@ -526,9 +620,9 @@ class MainWindow(QMainWindow):
         if self.progress.job is job:
             self.progress.update_job()
 
-    def _job_text(self, job: Job, text: str, err: bool) -> None:
+    def _job_text(self, job: Job, text: str, err: bool, n: int = 0) -> None:
         if self.progress.job is job:
-            self.progress.append(text, err)
+            self.progress.append_live(text, err, n)
 
     def _job_finished(self, job: Job) -> None:
         self.run_panel.set_busy(self.queue.running_job is not None)
@@ -561,14 +655,14 @@ class MainWindow(QMainWindow):
     def _continue(self, job: Job, review) -> None:
         nxt = self.queue.continue_job(job, review=review, start=True)
         if nxt is None:
-            QMessageBox.warning(self, "Continue", "This run can't be continued (no next stage known).")
+            QMessageBox.warning(self, "Continue run", "This run can't be continued: it didn't say which stage comes next. Run it again from the Run tab instead.")
             return
         if self.queue.running_job is not None and self.queue.running_job is not nxt:
             self.statusBar().showMessage("Queued to continue after the current run.", 10000)
 
     def _cancel(self) -> None:
         j = self.queue.running_job
-        if j and QMessageBox.question(self, "Cancel", f"Stop {j.describe()} now?\n\nResults of the stage that "
+        if j and QMessageBox.question(self, "Cancel run", f"Stop “{j.describe()}” now?\n\nResults of the stage that "
                                       f"was running are incomplete.") == QMessageBox.StandardButton.Yes:
             self.queue.cancel_current()
 
@@ -583,7 +677,7 @@ class MainWindow(QMainWindow):
             return
         j = self.queue.running_job
         if j:
-            r = QMessageBox.question(self, "Quit", f"{j.describe()} is still running. Stop it and quit?")
+            r = QMessageBox.question(self, "Quit AstroProc", f"“{j.describe()}” is still running. Stop it and quit?")
             if r != QMessageBox.StandardButton.Yes:
                 ev.ignore()
                 return

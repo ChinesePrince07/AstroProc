@@ -18,10 +18,11 @@ result is kept in _processed\\_plans\\ like every other result.
 from __future__ import annotations
 
 import datetime as dt
+import re
 from pathlib import Path
 
 from PySide6.QtCore import QDate, QSize, QStringListModel, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QFont, QPixmap
+from PySide6.QtGui import QAction, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QCompleter, QDateEdit, QFormLayout, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QPlainTextEdit,
                                QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, QSplitter,
@@ -29,8 +30,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QComplet
 
 from ..core.jobs import Job
 from ..core.live import LiveClient, interactive
-from .common import (FlowLayout, adjustable_columns, empty_state, muted, open_path, relax_combo,
-                     set_applies)
+from ..core.paths import app_dir
+from . import look
+from .common import (STATUS_COLOUR, ElidedLabel, EmptyOverlay, FlowLayout, adjustable_columns, empty_state, muted, open_path, relax_combo,
+                     scaled_font, set_applies)
 
 PROTOCOL = "astroplan/1"
 NO_PLANNER = ("No planning tool found. The Planner needs astroplan (0.3 or later) in the tools folder. "
@@ -38,6 +41,8 @@ NO_PLANNER = ("No planning tool found. The Planner needs astroplan (0.3 or later
 NEEDS_SITE = (0, 1, 2)                      # the views (What's up, Target, Eclipses) that work only for a site
 NO_SITE = "Needs your site: set it in the Site tab. (Framing works without one for a fixed target.)"
 SLIDER_OFF = "Tick At one time to move through the night."
+SITE_AUTO = "Site: Auto (your usual site)"           # as the Run tab says it
+NO_ECLIPSES = "No eclipses in this time. Look further ahead (Look ahead, on the left)."
 KIND_LABELS = [("planet", "Planets"), ("moon", "Moon"), ("deep sky", "Deep sky"), ("comet", "Comets"),
                ("asteroid", "Asteroids")]
 
@@ -60,6 +65,8 @@ class ImageView(QLabel):
 
     def __init__(self, empty: str = ""):
         super().__init__(empty)
+        self._empty = empty
+        self.setObjectName("empty")          # the hint in the empty-view colour
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setMinimumSize(200, 150)
         # A label with a picture asks for the picture's own size, so it could grow with the window but never shrink
@@ -77,6 +84,7 @@ class ImageView(QLabel):
     def _rescale(self) -> None:
         if self._pix is None or self._pix.isNull():
             self.setPixmap(QPixmap())
+            self.setText(self._empty)            # setPixmap cleared the hint: the pane was left blank
             return
         dpr = self.devicePixelRatioF()
         pm = self._pix.scaled(self.size() * dpr, Qt.AspectRatioMode.KeepAspectRatio,
@@ -109,6 +117,12 @@ def _table(headers: list[str], key: str = "") -> QTableWidget:
     t.setAlternatingRowColors(True)
     t.columns = adjustable_columns(t, "planner-" + (key or "-".join(h.lower() for h in headers[:2])), cap=360)
     return t
+
+
+KIND_TEXT = {"sky": "What's up", "plan": "Planning", "eclipses": "Working out eclipses", "frame": "Framing",
+             "names": "Looking up names", "update": "Updating the orbit lists", "hello": "Starting"}
+PLAN_EMPTY = ("Type a target (Jupiter, M 42, a comet's name…) and press Plan: its best nights and times "
+              "appear here.")
 
 
 def _fill(t: QTableWidget, rows: list[list[str]], data: list | None = None) -> None:
@@ -157,8 +171,10 @@ class PlannerPanel(QWidget):
 
         # -- header: the tool, status, restart, update lists
         self.title = QLabel("<b>Planner</b>")
-        self.status = muted("")
-        self.status.setMinimumWidth(120)
+        # one line, shortened with "…" (the whole message in its tooltip): wrapped, a long warning pushed
+        # the Planner's controls down
+        self.status = ElidedLabel(min_width=120, hint_cap=360)     # a long warning shortens, the buttons stay put
+        self.status.setObjectName("muted")
         restart = QPushButton("Restart")
         restart.setToolTip("Start the planner again (after changing its settings, or if it stopped)")
         restart.clicked.connect(self.restart)
@@ -178,20 +194,26 @@ class PlannerPanel(QWidget):
         self.night.setDate(self._tonight())
         self.night.dateChanged.connect(self._night_changed)
         prev_b, next_b, tonight_b = QToolButton(), QToolButton(), QPushButton("Tonight")
-        prev_b.setText("◀")
-        next_b.setText("▶")
+        look.decorate(prev_b, "left", glyph="◀")
+        look.decorate(next_b, "right", glyph="▶")
+        prev_b.setToolTip("The night before")
+        next_b.setToolTip("The night after")
         prev_b.clicked.connect(lambda: self.night.setDate(self.night.date().addDays(-1)))
         next_b.clicked.connect(lambda: self.night.setDate(self.night.date().addDays(1)))
         tonight_b.clicked.connect(lambda: self.night.setDate(self._tonight()))
         self.gear_btn = QToolButton()
         self.gear_btn.setText("Gear: all setups")
         self.gear_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        # room for the menu arrow after the text (it was drawn over the last letters)
+        self.gear_btn.setStyleSheet("QToolButton { padding-right: 18px; } "
+                                    "QToolButton::menu-indicator { subcontrol-origin: padding; "
+                                    "subcontrol-position: right center; right: 4px; }")
         self.gear_menu = QMenu(self)
         self.gear_btn.setMenu(self.gear_menu)
         self.gear_actions: list[QAction] = []
-        self.site_box = relax_combo(QComboBox(), 12)
+        self.site_box = relax_combo(QComboBox(), 22)
         self.site_box.setToolTip("Which of your saved sites (Site tab) the planner uses. Auto = the locked site, else the first.")
-        self.site_box.addItem("Site: auto", "auto")
+        self.site_box.addItem(SITE_AUTO, "auto")
         self.site_box.currentIndexChanged.connect(self._site_picked)
         self.offline = QCheckBox("Offline")
         self.offline.setToolTip("Don't download anything: use the last comet/asteroid lists and cached JPL answers")
@@ -212,10 +234,13 @@ class PlannerPanel(QWidget):
         shared.addStretch(1)
 
         self.views = QTabWidget()
-        self.views.addTab(self._build_sky(), "What's up")
-        self.views.addTab(self._build_target(), "Target")
-        self.views.addTab(self._build_eclipses(), "Eclipses")
-        self.views.addTab(self._build_framing(), "Framing")
+        for build, title, ic in ((self._build_sky, "What's up", look.icon("star")),
+                                 (self._build_target, "Target", look.tool_icon_by_art("planning")),
+                                 (self._build_eclipses, "Eclipses", look.tool_icon_by_art("eclipse")),
+                                 (self._build_framing, "Framing", look.icon("frame"))):
+            i = self.views.addTab(build(), title)
+            if ic is not None:
+                self.views.setTabIcon(i, ic)
         self.views.currentChanged.connect(self._view_changed)
 
         self.placeholder = empty_state(NO_PLANNER)
@@ -273,22 +298,24 @@ class PlannerPanel(QWidget):
             cb.toggled.connect(lambda _=False: self.timers["sky"].start())
             self.kind_boxes[k] = cb
             kinds.addWidget(cb)
-        form.addRow("Show", kinds)
+        form.addRow("Show:", kinds)
         self.min_alt = QSpinBox()
         self.min_alt.setRange(0, 80)
         self.min_alt.setValue(20)
         self.min_alt.setSuffix("°")
         self.min_alt.valueChanged.connect(lambda _=0: self.timers["sky"].start())
-        form.addRow("Lowest altitude", self.min_alt)
+        form.addRow("Lowest altitude:", self.min_alt)
         self.limit = QSpinBox()
         self.limit.setRange(5, 500)
         self.limit.setValue(40)
         self.limit.valueChanged.connect(lambda _=0: self.timers["sky"].start())
-        form.addRow("Targets listed", self.limit)
-        plan_b = QPushButton("Plan the selected target")
+        form.addRow("Targets listed:", self.limit)
+        plan_b = self.plan_sel_btn = QPushButton("Plan the selected target")
+        plan_b.setToolTip("Open the selected target in the Target view, with its best nights (or double-click it)")
         plan_b.clicked.connect(self._plan_selected)
         save_b = QPushButton("Save to library")
-        save_b.setToolTip("Run astroplan sky with these choices; the list is kept in _processed\\_plans\\_sky\\")
+        save_b.setToolTip("Keep this list in the photo library (its _processed folder, under _plans), as a run of "
+                          "its own")
         save_b.clicked.connect(lambda: self._save("sky"))
         form.addRow(plan_b)
         form.addRow(save_b)
@@ -301,11 +328,12 @@ class PlannerPanel(QWidget):
                                  "Best setup (fit)"])
         self.sky_table.cellDoubleClicked.connect(lambda r, c: self._plan_selected())
         self.sky_table.itemSelectionChanged.connect(self._sky_selected)
+        set_applies(plan_b, False, "Select a target in the list first.")
         self.sky_map = ImageView("The sky map appears here")
         self.tonight = ImageView("Altitudes through the night appear here")
         self.events = QPlainTextEdit()
         self.events.setReadOnly(True)
-        self.events.setFont(QFont("Consolas", 9))
+        self.events.setFont(scaled_font(mono=True, rel=0.9))      # the base size, as the run log
         self.details = QPlainTextEdit()
         self.details.setReadOnly(True)
         pics = QTabWidget()
@@ -327,9 +355,10 @@ class PlannerPanel(QWidget):
         left = QWidget()
         lv = QVBoxLayout(left)
         form = QFormLayout()
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)   # the box takes the row
         lv.addLayout(form)
         self.target = QLineEdit()
-        self.target.setPlaceholderText("Jupiter, M 42, C/2023 A3, 4 Vesta, 83.8,-5.4 …")
+        self.target.setPlaceholderText("Jupiter, M 42, C/2023 A3, 4 Vesta, 83.8,-5.4…")
         self.names_model = QStringListModel(self)
         comp = QCompleter(self.names_model, self)
         comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
@@ -338,16 +367,18 @@ class PlannerPanel(QWidget):
         self.target.setCompleter(comp)
         self.target.textEdited.connect(lambda _t: self.timers["names"].start())
         self.target.returnPressed.connect(self._request_plan)
-        form.addRow("Target", self.target)
+        self.target.setMinimumWidth(180)          # its placeholder was cut to "Jupiter, M 42, C/…"
+        form.addRow("Target:", self.target)
         self.days = QSpinBox()
         self.days.setRange(1, 366)
         self.days.setValue(14)
         self.days.valueChanged.connect(lambda _=0: self.timers["plan"].start() if self.target.text().strip() else None)
-        form.addRow("Nights", self.days)
+        form.addRow("Nights:", self.days)
         go = self.plan_btn = QPushButton("Plan")
         go.clicked.connect(self._request_plan)
         save_b = self.plan_save = QPushButton("Save to library")
-        save_b.setToolTip("Run astroplan plan for this target; the plan is kept in _processed\\_plans\\<target>\\")
+        save_b.setToolTip("Keep this plan in the photo library (its _processed folder, under _plans), as a run of "
+                          "its own")
         save_b.clicked.connect(lambda: self._save("plan"))
         frame_b = self.plan_frame = QPushButton("Frame this target")
         frame_b.setToolTip("Open it in the Framing view: your setups' fields over a colour sky image")
@@ -362,9 +393,11 @@ class PlannerPanel(QWidget):
 
         self.nights_table = _table(["Night", "Hours", "Up (dark)", "Highest", "Towards", "Mag", "Moon",
                                     "Nearest bright star"])
+        self.plan_empty = EmptyOverlay(self.nights_table, PLAN_EMPTY)
         self.plan_text = QPlainTextEdit()
         self.plan_text.setReadOnly(True)
-        self.plan_text.setFont(QFont("Consolas", 9))
+        self.plan_text.setPlaceholderText("The plan as text appears here once you press Plan.")
+        self.plan_text.setFont(scaled_font(mono=True, rel=0.9))      # the base size, as the run log
         self.best_night = ImageView("The best night's altitudes appear here")
         self.field = ImageView("The field with your setups appears here")
         pics = QTabWidget()
@@ -387,7 +420,7 @@ class PlannerPanel(QWidget):
         form = QFormLayout()
         lv.addLayout(form)
         self.f_target = QLineEdit()
-        self.f_target.setPlaceholderText("M 42, NGC 7000, Jupiter, C/2023 A3 …")
+        self.f_target.setPlaceholderText("M 42, NGC 7000, Jupiter, C/2023 A3…")
         comp = QCompleter(self.names_model, self)
         comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         comp.setFilterMode(Qt.MatchFlag.MatchContains)
@@ -395,11 +428,11 @@ class PlannerPanel(QWidget):
         self.f_target.setCompleter(comp)
         self.f_target.textEdited.connect(lambda _t: self._names_for(self.f_target))
         self.f_target.returnPressed.connect(self._request_frame)
-        form.addRow("Target", self.f_target)
+        form.addRow("Target:", self.f_target)
         self.f_setup = QComboBox()
         self.f_setup.setToolTip("The setup the mosaic and the camera's view are for (the others are drawn too)")
         self.f_setup.currentIndexChanged.connect(self._frame_changed)
-        form.addRow("Setup", self.f_setup)
+        form.addRow("Setup:", self.f_setup)
         self.f_angle = QSlider(Qt.Orientation.Horizontal)
         self.f_angle.setRange(0, 359)
         self.f_angle_box = QSpinBox()
@@ -414,26 +447,26 @@ class PlannerPanel(QWidget):
         ang = QHBoxLayout()
         ang.addWidget(self.f_angle, 1)
         ang.addWidget(self.f_angle_box)
-        form.addRow("Angle", ang)
+        form.addRow("Angle:", ang)
         self.f_panels = QComboBox()
         self.f_panels.setEditable(True)
-        self.f_panels.addItems(["1x1", "auto", "2x1", "1x2", "2x2", "3x2", "2x3", "3x3", "4x3"])
-        self.f_panels.setToolTip("Mosaic panels, columns x rows (the frame's width x height), or auto to cover the "
+        self.f_panels.addItems(["1 × 1", "auto", "2 × 1", "1 × 2", "2 × 2", "3 × 2", "2 × 3", "3 × 3", "4 × 3"])
+        self.f_panels.setToolTip("Mosaic panels, columns × rows (the frame's width × height), or auto to cover the "
                                  "target's catalogue size")
         self.f_panels.currentTextChanged.connect(self._frame_changed)
-        form.addRow("Panels", self.f_panels)
+        form.addRow("Panels:", self.f_panels)
         self.f_overlap = QSpinBox()
         self.f_overlap.setRange(0, 60)
         self.f_overlap.setValue(15)
         self.f_overlap.setSuffix(" %")
         self.f_overlap.valueChanged.connect(self._frame_changed)
-        form.addRow("Overlap", self.f_overlap)
+        form.addRow("Overlap:", self.f_overlap)
         self.f_survey = QComboBox()
         for key, label in (("auto", "Automatic (by field size)"), ("panstarrs", "Pan-STARRS colour (small fields)"),
                            ("dss", "DSS2 colour"), ("mellinger", "Mellinger panorama (wide fields)")):
             self.f_survey.addItem(label, key)
         self.f_survey.currentIndexChanged.connect(self._frame_changed)
-        form.addRow("Sky image", self.f_survey)
+        form.addRow("Sky image:", self.f_survey)
         go = QPushButton("Frame")
         go.clicked.connect(self._request_frame)
         self.f_go = go
@@ -459,8 +492,8 @@ class PlannerPanel(QWidget):
         set_applies(self.f_best, False, "Frame a target first.")
         self.f_best.clicked.connect(self._use_best_angle)
         save_b = self.f_save = QPushButton("Save to library")
-        save_b.setToolTip("Run astroplan frame for this target; the pictures and mosaic.csv are kept in "
-                          "_processed\\_plans\\<target>\\")
+        save_b.setToolTip("Keep these pictures and the mosaic's panel list in the photo library (its _processed "
+                          "folder, under _plans), as a run of its own")
         save_b.clicked.connect(lambda: self._save("frame"))
         form.addRow(go)
         form.addRow(busy_box)
@@ -468,7 +501,6 @@ class PlannerPanel(QWidget):
         form.addRow(save_b)
         self.f_note = muted("The first look at a field downloads its sky image (a few seconds); after that it is "
                             "cached, and turning the camera needs no download.")
-        self.f_note.setWordWrap(True)
         lv.addWidget(self.f_note)
         lv.addStretch(1)
 
@@ -476,7 +508,7 @@ class PlannerPanel(QWidget):
         self.f_camera = ImageView("The chosen setup as its camera sees it appears here")
         self.f_text = QPlainTextEdit()
         self.f_text.setReadOnly(True)
-        self.f_text.setFont(QFont("Consolas", 9))
+        self.f_text.setFont(scaled_font(mono=True, rel=0.9))      # the base size, as the run log
         self.f_panels_table = _table(["Panel", "Row", "Col", "RA", "Dec"])
         pics = QTabWidget()
         pics.addTab(self.f_all, "All setups")
@@ -518,8 +550,10 @@ class PlannerPanel(QWidget):
         self.months.setValue(24)
         self.months.setSuffix(" months")
         self.months.valueChanged.connect(lambda _=0: self.timers["eclipses"].start())
-        form.addRow("Look ahead", self.months)
+        form.addRow("Look ahead:", self.months)
         save_b = QPushButton("Save to library")
+        save_b.setToolTip("Keep this list in the photo library (its _processed folder, under _plans), as a run of "
+                          "its own")
         save_b.clicked.connect(lambda: self._save("eclipses"))
         form.addRow(save_b)
         lv.addWidget(muted("From the night chosen above. Worked out with JPL Horizons (internet once, then "
@@ -529,6 +563,7 @@ class PlannerPanel(QWidget):
         self.ecl_list = QListWidget()
         self.ecl_list.setWordWrap(True)
         self.ecl_list.currentItemChanged.connect(self._eclipse_selected)
+        self.ecl_empty = EmptyOverlay(self.ecl_list)
         self.ecl_image = ImageView("A chart of the selected eclipse appears here (eclipses visible from your site)")
         right = QSplitter(Qt.Orientation.Vertical)
         right.addWidget(self.ecl_list)
@@ -573,7 +608,7 @@ class PlannerPanel(QWidget):
         cur = self.site_box.currentData() or "auto"
         self.site_box.blockSignals(True)
         self.site_box.clear()
-        self.site_box.addItem("Site: auto", "auto")
+        self.site_box.addItem(SITE_AUTO, "auto")
         for n in names:
             self.site_box.addItem(n, n)
         i = self.site_box.findData(cur)
@@ -612,16 +647,35 @@ class PlannerPanel(QWidget):
             self.client.stop()
         _label, cfg, _dirty, _problems = self.config_provider(self.tool)
         cfg = self._site_cfg(cfg)
-        self.client = LiveClient(self.tool, self.library, cfg, self._message.emit,
+        # with no photo library yet, a scratch one in AstroProc's own folder: astroplan keeps its orbit lists and
+        # caches under the library, and without one wrote them into the tool's own folder
+        lib = self.library
+        if not lib:
+            lib = str(app_dir() / "planner")
+            Path(lib).mkdir(parents=True, exist_ok=True)
+        self.client = LiveClient(self.tool, lib, cfg, self._message.emit,
                                  lambda code, err: self._exited.emit(code, err))
         self.pending.clear()
         self.latest.clear()
         self._frame_busy(False)
-        self.status.setText("Starting the planner …")
+        self._say("Starting the planner…")
         try:
             self.client.start()
         except OSError as e:
-            self.status.setText(f"Couldn't start {self.tool.name}: {e}")
+            self._say(f"The planner couldn't start: {e}. Check setup (toolbar) says what is missing.", "error")
+
+    def _say(self, text: str, level: str = "") -> None:
+        """The status line: the tools' own prefix ("eclipses: …") taken off and a capital put on, in the
+        warning or error colour for those (UI style guide: Meaning), the whole text in the tooltip."""
+        text = str(text or "")
+        m = re.match(r"^(sky|plan|eclipses|frame|framing|names|update|hello)\s*:\s*", text)
+        if m:
+            text = text[m.end():]
+        text = text[:1].upper() + text[1:]
+        self.status.setText(text)
+        self.status.setToolTip(text if len(text) > 60 else "")
+        colour = {"warning": STATUS_COLOUR["paused"], "error": STATUS_COLOUR["failed"]}.get(level)
+        self.status.setStyleSheet(f"color: {colour};" if colour else "")
 
     def shutdown(self) -> None:
         if self.client is not None:
@@ -631,7 +685,7 @@ class PlannerPanel(QWidget):
     def _show_enabled(self, on: bool) -> None:
         self.views.setVisible(on)
         self.placeholder.setVisible(not on)
-        self.update_btn.setEnabled(on)
+        set_applies(self.update_btn, on, "No planning tool found: see the message below.")
 
     # ------------------------------------------------------------------ requests
     def _send(self, kind: str, op: str, **params) -> None:
@@ -645,10 +699,10 @@ class PlannerPanel(QWidget):
         if kind == "frame":
             self._frame_busy(True)
         if kind in ("sky", "plan", "eclipses", "update", "frame"):
-            self.status.setText({"sky": "Working out what's up …", "plan": "Planning …",
-                                 "frame": "Framing (the first look at a field downloads its sky image) …",
-                                 "eclipses": "Working out eclipses …",
-                                 "update": "Downloading the comet and asteroid lists …"}[kind])
+            self._say({"sky": "Working out what's up…", "plan": "Planning…",
+                                 "frame": "Framing (the first look at a field downloads its sky image)…",
+                                 "eclipses": "Working out eclipses…",
+                                 "update": "Downloading the comet and asteroid lists…"}[kind])
 
     def _night_iso(self) -> str:
         return self.night.date().toString("yyyy-MM-dd")
@@ -710,9 +764,13 @@ class PlannerPanel(QWidget):
         if setup:
             gear = [setup] + [g for g in (gear or [a.text() for a in self.gear_actions]) if g != setup]
         self._send("frame", "frame", target=name, night=self._night_iso(), gear=gear,
-                   angle=self.f_angle_box.value(), panels=self.f_panels.currentText().strip() or "1x1",
+                   angle=self.f_angle_box.value(), panels=self._panels(),
                    overlap=self.f_overlap.value(), survey=self.f_survey.currentData(),
                    offline=self.offline.isChecked())
+
+    def _panels(self) -> str:
+        """The mosaic as the tool takes it ("2x1"); the list shows "2 × 1"."""
+        return self.f_panels.currentText().replace("×", "x").replace(" ", "").strip() or "1x1"
 
     def _frame_busy(self, on: bool) -> None:
         """Show (or hide) the moving bar under Frame, and grey the button while a framing is made."""
@@ -735,7 +793,7 @@ class PlannerPanel(QWidget):
             return
         n = int(time.monotonic() - self.f_busy_started)
         more = " (downloading the sky image; up to a minute when CDS is down)" if n >= 5 else ""
-        self.f_busy_lab.setText(f"Framing … {n} s{more}")
+        self.f_busy_lab.setText(f"Framing… {n} s{more}")
 
     def _frame_changed(self, *_):
         if self.f_target.text().strip():
@@ -801,12 +859,12 @@ class PlannerPanel(QWidget):
     # ------------------------------------------------------------------ answers
     def _on_message(self, msg: dict) -> None:
         if msg.get("event") == "ready":
-            self.status.setText(f"Planner ready ({self.tool.name} {msg.get('version', '')})")
+            self._say(f"Planner ready ({self.tool.name} {msg.get('version', '')})")
             self._send("hello", "hello")
             return
         if msg.get("event") == "error":
             self._frame_busy(False)
-            self.status.setText(f"The planner couldn't start: {msg.get('message')}")
+            self._say(f"The planner couldn't start: {msg.get('message')}", "error")
             return
         rid = msg.get("id")
         kind = self.pending.pop(rid, None)
@@ -816,18 +874,18 @@ class PlannerPanel(QWidget):
             self._frame_busy(False)                  # the newest framing is back (drawn, or an error)
         warnings = [m["message"] for m in msg.get("messages") or [] if m.get("level") == "warning"]
         if not msg.get("ok"):
-            self.status.setText(f"{kind}: {msg.get('error')}")
+            self._say(f"{KIND_TEXT.get(kind, kind.capitalize())} didn't work: {msg.get('error')}", "error")
             return
         res = msg.get("result") or {}
         getattr(self, f"_show_{kind}")(res)
         if warnings:
-            self.status.setText(warnings[-1])
+            self._say(warnings[-1], "warning")
         elif kind != "names":
-            self.status.setText("Ready")
+            self._say("Ready")
 
     def _on_exit(self, code: int, err: str) -> None:
         tail = err.strip().splitlines()[-1] if err.strip() else ""
-        self.status.setText(f"The planner stopped (exit {code}){': ' + tail if tail else ''}. Click Restart.")
+        self._say(f"The planner stopped (exit {code}){': ' + tail if tail else ''}. Press Restart.", "error")
         self.client = None
         self._frame_busy(False)
 
@@ -840,7 +898,7 @@ class PlannerPanel(QWidget):
             a = QAction(g["name"], self.gear_menu)
             a.setCheckable(True)
             a.setChecked(not use or g["name"] in use)
-            a.setToolTip(f"{g['camera']}, {g['focal_mm']:.0f} mm: field {g['field_deg'][0]:.2f} x {g['field_deg'][1]:.2f}°")
+            a.setToolTip(f"{g['camera']}, {g['focal_mm']:.0f} mm: field {g['field_deg'][0]:.2f}° × {g['field_deg'][1]:.2f}°")
             a.toggled.connect(self._gear_toggled)
             self.gear_menu.addAction(a)
             self.gear_actions.append(a)
@@ -865,7 +923,7 @@ class PlannerPanel(QWidget):
         self.f_angle.setValue(self.f_angle_box.value())
         self.f_angle.blockSignals(False)
         if res.get("gear_error"):
-            self.status.setText(f"<span style='color:#e0a040'>{res['gear_error']}</span>")
+            self._say(res["gear_error"], "warning")
         sky = res.get("sky") or {}
         for k, cb in self.kind_boxes.items():
             cb.blockSignals(True)
@@ -884,10 +942,10 @@ class PlannerPanel(QWidget):
         site = res.get("site") or {}
         self._apply_site(site.get("latitude") is not None)
         if self.no_site:
-            self.status.setText("Set your site in the Site tab (or site.latitude / site.longitude in astroplan's "
+            self._say("Set your site in the Site tab (or site.latitude / site.longitude in astroplan's "
                                 "settings), then Restart.")
             return
-        self.sky_note.setText(f"Site {site['latitude']:.2f}, {site['longitude']:.2f}. Orbit lists: " + "; ".join(parts))
+        self.sky_note.setText(f"Site {_deg(site['latitude'])}, {_deg(site['longitude'])}. Orbit lists: " + "; ".join(parts))
         self._request_sky()
         if self.views.currentIndex() == 2:
             self._request_eclipses()
@@ -947,26 +1005,35 @@ class PlannerPanel(QWidget):
         at = res.get("time") is not None
         self.sky_table.horizontalHeaderItem(5).setText("Now" if at else "Hours")
         rows = []
+        star = look.icon("star")
+        watched = []
         for i, t in enumerate(res.get("targets") or [], 1):
             tg = t["target"]
+            if t.get("watch"):
+                watched.append(i - 1)
             size = ""
             if tg.get("maj_arcmin"):
                 size = _f(tg["maj_arcmin"], "{:.0f}'")
             elif (t.get("night") or {}).get("ang_diam"):
                 d = t["night"]["ang_diam"]
                 size = _f(d / 60, "{:.0f}'") if tg["kind"] == "moon" else _f(d, '{:.0f}"')
-            rows.append([i, ("★ " if t.get("watch") else "") + tg["name"], tg["kind"], _f(t.get("magnitude")), size,
+            rows.append([i, ("★ " if t.get("watch") and star is None else "") + tg["name"], tg["kind"], _f(t.get("magnitude")), size,
                          _f(t.get("now_alt"), "{:.0f}°") if at else _f(t.get("hours")),
                          _f(t.get("highest"), "{:.0f}°"), _hm(t.get("best_time")), _f(t.get("moon_sep"), "{:.0f}°"),
-                         _f(t.get("score"), "{:.0f}"), f"{t.get('best_setup')} ({_f((t.get('fit') or 0) * 100, '{:.0f}')}%)"])
+                         _f(t.get("score"), "{:.0f}"), f"{t.get('best_setup')} ({_f((t.get('fit') or 0) * 100, '{:.0f}')} %)"])
         lim = self.limit.value()
         _fill(self.sky_table, rows[:lim], (res.get("targets") or [])[:lim])
+        if star is not None:
+            for r in watched:
+                if r < lim and self.sky_table.item(r, 1) is not None:
+                    self.sky_table.item(r, 1).setIcon(star)
+                    self.sky_table.item(r, 1).setToolTip("On your watch list")
         imgs = res.get("images") or {}
         self.sky_map.show_file(imgs.get("sky_map"))
         self.tonight.show_file(imgs.get("tonight"))
         self.events.setPlainText(res.get("text", ""))
         n = len(res.get("targets") or [])
-        self.sky_note.setText(f"{n} targets up" + (f" at {res['time'][11:16]}" if at else " tonight") +
+        self.sky_note.setText(f"{n} target{'s' if n != 1 else ''} up" + (f" at {res['time'][11:16]}" if at else " tonight") +
                               f" (the best {min(n, lim)} listed). "
                               "Double-click one to plan it.")
 
@@ -974,6 +1041,7 @@ class PlannerPanel(QWidget):
         r = self.sky_table.currentRow()
         it = self.sky_table.item(r, 0) if r >= 0 else None
         t = it.data(Qt.ItemDataRole.UserRole) if it else None
+        set_applies(self.plan_sel_btn, bool(t), "Select a target in the list first.")
         if not t:
             return
         tg = t["target"]
@@ -1005,9 +1073,11 @@ class PlannerPanel(QWidget):
             nb = next((x for x in n.get("neighbours") or [] if x.get("kind") != "moon"), None)
             rows.append([n["date"], _f(n.get("hours")), f"{_hm(n.get('obs_from'))}-{_hm(n.get('obs_to'))}"
                          if n.get("obs_from") else "", _f(n.get("alt"), "{:.0f}°"), _compass(n.get("az")),
-                         _f(n.get("magnitude")), f"{_f((n.get('moon_illum') or 0) * 100, '{:.0f}')}% "
+                         _f(n.get("magnitude")), f"{_f((n.get('moon_illum') or 0) * 100, '{:.0f}')} % "
                          f"{_f(n.get('moon_sep'), '{:.0f}')}°", f"{nb['name']} {nb['sep_deg']:.1f}°" if nb else ""])
         _fill(self.nights_table, rows)
+        self.plan_empty.set_text("" if rows else "No nights in this time when the target is up in the dark. Try "
+                                 "more Nights, or another night to start from.")
         self.plan_text.setPlainText(res.get("text", ""))
         imgs = res.get("images") or {}
         self.best_night.show_file(imgs.get("best_night"))
@@ -1041,12 +1111,29 @@ class PlannerPanel(QWidget):
 
     def _show_eclipses(self, res: dict) -> None:
         self.ecl_list.clear()
-        for e in res.get("eclipses") or []:
-            it = QListWidgetItem(("✔ " if e.get("visible") else "   ") + e.get("text", ""))
+        found = res.get("eclipses") or []
+        unconfirmed = [e for e in found if e.get("confirmed") is False]
+        if unconfirmed:
+            # said once here, not after every line
+            note = QListWidgetItem("Offline: these are possible eclipses, not yet confirmed. With the internet, "
+                                   "AstroProc works out which happen and what you see from your site.")
+            note.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            warn = look.icon("info")
+            if warn is not None:
+                note.setIcon(warn)
+            self.ecl_list.addItem(note)
+        for e in found:
+            ok = look.icon("check")
+            text = e.get("text", "")
+            if e.get("confirmed") is False:
+                text = re.sub(r";\s*needs internet to work out\)", ")", text)
+            it = QListWidgetItem((("✔ " if e.get("visible") else "   ") if ok is None else "") + text)
+            if ok is not None and e.get("visible"):
+                it.setIcon(ok)
+                it.setToolTip("Visible from your site")
             it.setData(Qt.ItemDataRole.UserRole, e)
             self.ecl_list.addItem(it)
-        if not (res.get("eclipses")):
-            self.ecl_list.addItem("No eclipses in this time.")
+        self.ecl_empty.set_text("" if found else NO_ECLIPSES)
         self.ecl_image.show_file(None)
 
     def _eclipse_selected(self, item, _prev=None) -> None:
@@ -1080,13 +1167,13 @@ class PlannerPanel(QWidget):
                     "--kind": kinds if len(kinds) < len(self.kind_boxes) else [], "--gear": gear,
                     "--min-alt": str(self.min_alt.value()), "--limit": str(self.limit.value()),
                     "--offline": True if self.offline.isChecked() else None}
-            title = f"{self.tool.name}: what's up {night}" + (f" {t:%H:%M}" if t else "")
+            title = f"What's up {night}" + (f" {t:%H:%M}" if t else "")
         elif what == "plan":
             name = self.target.text().strip()
             if not name:
                 return
             opts = {"--target": [name], "--start": night, "--days": str(self.days.value()), "--gear": gear}
-            title = f"{self.tool.name}: plan {name}"
+            title = f"Plan {name}"
         elif what == "frame":
             name = self.f_target.text().strip()
             if not name:
@@ -1094,22 +1181,28 @@ class PlannerPanel(QWidget):
             setup = self.f_setup.currentData()
             fgear = ([setup] + [g for g in gear if g != setup]) if setup else gear
             opts = {"--target": [name], "--start": night, "--gear": fgear, "--angle": str(self.f_angle_box.value()),
-                    "--panels": self.f_panels.currentText().strip() or "1x1", "--overlap": str(self.f_overlap.value()),
+                    "--panels": self._panels(), "--overlap": str(self.f_overlap.value()),
                     "--survey": self.f_survey.currentData(), "--offline": True if self.offline.isChecked() else None}
-            title = f"{self.tool.name}: frame {name}"
+            title = f"Frame {name}"
         else:
             opts = {"--start": night, "--months": str(self.months.value())}
-            title = f"{self.tool.name}: eclipses from {night}"
+            title = f"Eclipses from {night}"
         job = Job(tool=self.tool.name, command=what, root=self.library, options=opts, profile=label, config=cfg,
-                  title=title)
+                  title_of_command=title)          # named by describe(): "Target planning: Plan Jupiter · …"
         self.run_requested.emit(job, True)
-        self.status.setText(f"Saving: {title} (see the progress below and Results)")
+        self._say(f"Saving “{title}” to the library: its progress is below, the result in Results")
 
     @staticmethod
     def _tonight() -> QDate:
         now = dt.datetime.now()
         d = (now - dt.timedelta(days=1)).date() if now.hour < 12 else now.date()
         return QDate(d.year, d.month, d.day)
+
+
+def _deg(v) -> str:
+    """A latitude or longitude to 2 decimals, without "-0.00"."""
+    t = f"{float(v):.2f}"
+    return "0.00" if t == "-0.00" else t
 
 
 def _compass(az) -> str:

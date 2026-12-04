@@ -80,7 +80,7 @@ check("<settings.json>" in rp.cmd.text(), "preview shows --config")
 bad = sp._editors["finish.looks"]
 bad.setText("[oops")
 bad.editingFinished.emit()
-check(any("finish.looks" in p for p in sp.config_for(w.tools["fakeproc"])[3]), "bad value reported")
+check(any("Finish: Looks" in p for p in sp.config_for(w.tools["fakeproc"])[3]), "bad value reported, by the setting's name")
 bad.setText('["natural", "hdr"]')
 bad.editingFinished.emit()
 check(not sp.config_for(w.tools["fakeproc"])[3], "fixed value accepted")
@@ -132,7 +132,8 @@ rp.root.setText("")
 n_before = len(q.jobs)
 rp.run_btn.click()
 check(wait(lambda: len(q.jobs) > n_before and q.jobs[-1].status == "done"), "plan ran without a folder")
-check(q.jobs[-1].describe() == "fakeproc: Plan a night", f"queue shows the plan ({q.jobs[-1].describe()})")
+check(q.jobs[-1].describe() == "Fake processing: Plan a night",
+      f"queue shows the plan, named by the tool's title ({q.jobs[-1].describe()})")
 rp.root.setText(str(lib))
 check(sp._items["stack.method"].text(3) == "how frames are combined", "settings show what each one does")
 sp.filter.setText("combined")
@@ -150,7 +151,9 @@ rp.queue_btn.click()
 check(len(q.queued()) == 2, "two jobs queued")
 qp = w.queue_panel
 qp.refresh()
-check(qp.tree.topLevelItemCount() == len(q.jobs), "queue list shows every job")
+rows = sum(1 + qp.tree.topLevelItem(i).childCount() for i in range(qp.tree.topLevelItemCount()))
+check(rows == len(q.jobs) and qp.tree.topLevelItemCount() == len([j for j in q.jobs if not any(k.continues == j.id for k in q.jobs)]),
+      "queue list shows every job, a continued run's earlier part folded under it")
 qp.start_btn.click()
 check(wait(lambda: not q.queued() and q.running_job is None and not q.auto), "queue ran to the end")
 last2 = q.jobs[-2:]
@@ -202,7 +205,7 @@ check(sp.config_for(w.tools["fakeproc"])[1] == {"stack": {"sigma": 2.5}, "finish
 sp.only_changed.setChecked(True)
 sp.filter.setText("sigma")
 sp._apply_filter()
-sec_hidden = {sp.tree.topLevelItem(i).text(0): sp.tree.topLevelItem(i).isHidden() for i in range(sp.tree.topLevelItemCount())}
+sec_hidden = {key: item.isHidden() for key, item in sp.sections.items()}
 check(sec_hidden.get("stack") is False and sec_hidden.get("site") is True, f"filter ({sec_hidden})")
 sp.delete_profile()
 check(not prof.exists() and sp.config_for(w.tools["fakeproc"])[1] is None, "profile deleted, back to defaults")

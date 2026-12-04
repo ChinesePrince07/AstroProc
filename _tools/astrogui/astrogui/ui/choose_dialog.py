@@ -1,12 +1,14 @@
 """Choose... : tick what to process from the list the tool makes of the folder (its list command)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QProgressBar,
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLineEdit, QProgressBar,
                                QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
 from ..core.choose import ListRun, children_of, collapse, default_ticks, expand, leaves, summary
-from .common import adjustable_columns, muted
+from .common import STATUS_COLOUR, FlowLayout, WrapLabel, adjustable_columns, muted, tool_title
+
+ERROR = STATUS_COLOUR["failed"]
 
 ID_ROLE = Qt.ItemDataRole.UserRole
 
@@ -23,7 +25,7 @@ class ChooseDialog(QDialog):
     def __init__(self, tool, spec: dict, root: str, config: dict | None, current: list[str] | None = None,
                  parent=None):
         super().__init__(parent)
-        self.setWindowTitle(spec.get("title") or f"Choose what {tool.name} processes")
+        self.setWindowTitle(spec.get("title") or f"Choose what {tool_title(tool)} processes")
         self.resize(760, 560)
         self.tool, self.spec, self.root = tool, spec, root
         self.current = list(current or [])
@@ -37,21 +39,23 @@ class ChooseDialog(QDialog):
         lay.addWidget(muted(spec.get("help") or "Tick what to process."))
         self.where = muted(f"In {root}")
         lay.addWidget(self.where)
-        self.status = QLabel(f"Finding what {tool.name} would process…")
-        self.status.setWordWrap(True)
+        self.status = WrapLabel(f"Finding what {tool_title(tool)} would process…")
         lay.addWidget(self.status)
         self.busy = QProgressBar()
         self.busy.setRange(0, 0)
         lay.addWidget(self.busy)
 
-        frow = QHBoxLayout()
+        frow = FlowLayout()
         self.filter = QLineEdit()
+        self.filter.setMinimumWidth(160)
         self.filter.setPlaceholderText("Filter (part of a name)")
         self.filter.textChanged.connect(self._apply_filter)
+        self.filter.installEventFilter(self)       # Enter goes to the list (it pressed OK and closed the dialog)
         frow.addWidget(self.filter, 1)
         for text, fn in (("Tick all", self._tick_all), ("Tick none", self._tick_none),
                          ("Tick not done", self._tick_not_done)):
             b = QPushButton(text)
+            b.setAutoDefault(False)                # only OK answers Enter
             b.clicked.connect(fn)
             frow.addWidget(b)
         lay.addLayout(frow)
@@ -90,11 +94,13 @@ class ChooseDialog(QDialog):
         self.busy.hide()
         if error or items is None:
             self.error = error or "nothing listed"
-            self.status.setText(f"<span style='color:#ef5350'>{self.error}</span>")
+            self.status.setText(f"<span style='color:{ERROR}'>⚠ The list couldn't be made: {self.error}</span> "
+                                "Check the folder, or Cancel and run the whole folder.")
             return
         self.items = items
         if not items:
-            self.status.setText(f"{self.tool.name} found nothing to process in this folder.")
+            self.status.setText(f"{tool_title(self.tool)} found nothing to process in this folder. Cancel and pick "
+                                "another folder.")
             return
         self.status.setText("Tick what to process. A parent stands for everything under it.")
         self._fill(expand(items, self.current) if self.current else default_ticks(items))
@@ -199,7 +205,7 @@ class ChooseDialog(QDialog):
 
     def _accept(self) -> None:
         if self.items and not self.ticked():
-            self.status.setText("<span style='color:#ef5350'>Tick at least one item (or Cancel).</span>")
+            self.status.setText(f"<span style='color:{ERROR}'>⚠ Tick at least one item (or Cancel).</span>")
             return
         self.chosen = self.result_ids()
         self.accept()
@@ -207,3 +213,10 @@ class ChooseDialog(QDialog):
     def done(self, r) -> None:          # closing in any way stops a list that is still running
         self.run.cancel()
         super().done(r)
+
+    def eventFilter(self, obj, ev) -> bool:      # noqa: N802 (Qt name)
+        if obj is self.filter and ev.type() == QEvent.Type.KeyPress and ev.key() in (Qt.Key.Key_Return,
+                                                                                     Qt.Key.Key_Enter):
+            self.tree.setFocus()
+            return True
+        return super().eventFilter(obj, ev)

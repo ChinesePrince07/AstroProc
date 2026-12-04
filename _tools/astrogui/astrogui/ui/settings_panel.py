@@ -1,6 +1,7 @@
 """Settings tab: a form built from the tool's `info` settings, saved as reusable profiles."""
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 
@@ -12,8 +13,32 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QHBoxLayout, Q
 
 from ..core import profiles as P
 from ..core.discovery import Tool
-from .common import (FlowLayout, adjustable_columns, empty_state, muted, relax_combo, set_applies,
-                     show_in_folder, tool_title)
+from ..core.helpparse import LABEL_WORDS
+from .common import (STATUS_COLOUR, EmptyOverlay, FlowLayout, adjustable_columns, empty_state, muted, relax_combo,
+                     set_applies, show_in_folder, tool_title)
+
+# a setting's unit, the last word of its key ("max_gap_s"), shown after its name
+UNITS = {"s": "s", "sec": "s", "min": "min", "h": "h", "hours": "h", "deg": "°", "px": "px", "mm": "mm",
+         "um": "µm", "pct": "%", "percent": "%", "arcsec": "\"", "arcmin": "'", "m": "m", "km": "km", "mb": "MB",
+         "gb": "GB", "c": "°C", "kb": "KB"}
+
+
+def setting_label(name: str) -> str:
+    """A setting's key as the Settings tab shows it: "max_gap_s" -> "Maximum gap (s)", "use_horizons" ->
+    "Use horizons", a section "general" -> "General". The key itself stays in the tooltip and the filter."""
+    parts = [w for w in name.replace("-", "_").split("_") if w]
+    unit = UNITS.get(parts[-1].lower()) if len(parts) > 1 else None
+    if unit:
+        parts = parts[:-1]
+    text = " ".join(LABEL_WORDS.get(w.lower(), w) for w in parts) or name
+    return text[:1].upper() + text[1:] + (f" ({unit})" if unit else "")
+
+
+def default_text(value, typ: str = "") -> str:
+    """A setting's default as the Value column would show it: Yes/No for a true/false setting."""
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    return P.format_value(value, typ)
 
 
 class _State:
@@ -48,8 +73,10 @@ class SettingsPanel(QWidget):
         self.profile_box.activated.connect(self._profile_chosen)
         top.addWidget(self.profile_box)
         self.save_btn = QPushButton("Save")
+        self.save_btn.setToolTip("Save the changes into this profile")
         self.save_btn.clicked.connect(self.save)
         self.saveas_btn = QPushButton("Save as…")
+        self.saveas_btn.setToolTip("Keep these settings as a new profile, under a name you choose")
         self.saveas_btn.clicked.connect(self.save_as)
         self.revert_btn = QPushButton("Revert")
         self.revert_btn.setToolTip("Throw away unsaved changes")
@@ -58,11 +85,14 @@ class SettingsPanel(QWidget):
         self.reset_btn.setToolTip("Set every setting back to the tool's default (not saved until you Save)")
         self.reset_btn.clicked.connect(self.reset_defaults)
         self.import_btn = QPushButton("Import…")
-        self.import_btn.setToolTip("Copy a config JSON file (e.g. one written by init-config) into a new profile")
+        self.import_btn.setToolTip("Make a profile from a settings file (JSON), for example one the tool wrote for you "
+                                   "or one from another computer")
         self.import_btn.clicked.connect(self.import_file)
         self.delete_btn = QPushButton("Delete")
+        self.delete_btn.setToolTip("Delete this profile (you are asked first)")
         self.delete_btn.clicked.connect(self.delete_profile)
         self.folder_btn = QPushButton("Show file")
+        self.folder_btn.setToolTip("Show this profile's file in your file manager")
         self.folder_btn.clicked.connect(self.show_file)
         for b in (self.save_btn, self.saveas_btn, self.revert_btn, self.reset_btn, self.import_btn,
                   self.delete_btn, self.folder_btn):
@@ -82,6 +112,7 @@ class SettingsPanel(QWidget):
         lay.addLayout(flt)
 
         self.note = muted()
+        self.note.setTextFormat(Qt.TextFormat.RichText)
         lay.addWidget(self.note)
 
         self.empty = empty_state()
@@ -94,6 +125,12 @@ class SettingsPanel(QWidget):
         self.tree.setUniformRowHeights(False)
         self.columns = adjustable_columns(self.tree, "settings", [300, 280, 140, None])
         lay.addWidget(self.tree, 1)
+        self.no_match = EmptyOverlay(self.tree)          # the filter matched nothing
+        # the selected setting in full: a long About was cut with "…" in its column, whole only on hover
+        self.about = muted("Pick a setting to read all about it here.")
+        self.about.setTextFormat(Qt.TextFormat.RichText)
+        lay.addWidget(self.about)
+        self.tree.currentItemChanged.connect(self._show_about)
         self._items: dict[str, QTreeWidgetItem] = {}
         self._editors: dict[str, QWidget] = {}
         self._set_enabled(False)
@@ -145,16 +182,24 @@ class SettingsPanel(QWidget):
         st = self.states.get(tool.name) or self._new_state(tool)
         cfg = P.build_config(st.values, tool.settings, st.comments)
         cfg_real = {k: v for k, v in cfg.items() if not k.startswith("_")}
-        problems = [f"{k}: {e}" for k, e in st.errors.items()]
+        problems = [f"{self._name_of(tool, k)}: {e}" for k, e in st.errors.items()]
         if st.unknown:
             problems.append("left out (the tool doesn't know them any more): " + ", ".join(st.unknown))
-        label = st.profile.name + (" (unsaved changes)" if st.dirty else "")
+        label = st.profile.display + (" (unsaved changes)" if st.dirty else "")
         return label, (cfg if cfg_real else None), st.dirty, problems
+
+    @staticmethod
+    def _name_of(tool: Tool, key: str) -> str:
+        """A setting as the tab names it ("Stack: Sigma" for stack.sigma)."""
+        spec = next((s for s in tool.settings if s["key"] == key), {})
+        sec, name = P.split_key(key)
+        label = spec.get("title") or setting_label(name or key)
+        return f"{setting_label(sec)}: {label}" if sec else label
 
     def summary(self, tool: Tool) -> str:
         st = self.states.get(tool.name) or self._new_state(tool)
         n = len(P.overrides_only(st.values, tool.settings))
-        return f"{st.profile.name}{' *' if st.dirty else ''}: {n} setting{'s' if n != 1 else ''} changed from default"
+        return f"{st.profile.display}{' *' if st.dirty else ''}: {n} setting{'s' if n != 1 else ''} changed from default"
 
     # ---------------------------------------------------------------- state
     def _new_state(self, tool: Tool) -> _State:
@@ -181,7 +226,7 @@ class SettingsPanel(QWidget):
                     st.values[k] = v
             st.comments, st.unknown = lp.comments, lp.unknown
         except (OSError, ValueError) as e:
-            QMessageBox.warning(self, "Profile", f"Couldn't read {prof.path}:\n{e}")
+            QMessageBox.warning(self, "Open profile", f"Couldn't read {prof.path}:\n{e}")
         st.dirty = False
         self.app_settings.tool_state(st.tool.name)["profile"] = str(prof.path) if prof.path else P.DEFAULTS_NAME
 
@@ -221,7 +266,13 @@ class SettingsPanel(QWidget):
             bits.append("Unsaved changes (used by the next run as they are).")
         if st.unknown:
             bits.append("Not used any more by the tool (left out of runs): " + ", ".join(st.unknown))
-        self.note.setText("  ".join(bits))
+        text = html.escape("  ".join(bits))
+        if st.errors:
+            # in words, not only the red border (principle 5), and what happens and what to do (principle 4)
+            text += (f"<br><span style='color:{STATUS_COLOUR['failed']}'>⚠ Can't use: "
+                     + "; ".join(html.escape(f"{self._name_of(st.tool, k)} ({e})") for k, e in st.errors.items())
+                     + ". A run keeps the old value until you fix it (the field in red).</span>")
+        self.note.setText(text)
 
     # ---------------------------------------------------------------- tree
     def _build_tree(self, st: _State) -> None:
@@ -237,17 +288,19 @@ class SettingsPanel(QWidget):
             sec, name = P.split_key(key)
             parent = sections.get(sec)
             if parent is None:
-                parent = QTreeWidgetItem([sec, "", "", ""])
+                parent = QTreeWidgetItem([setting_label(sec) if sec else "", "", "", ""])
+                parent.setToolTip(0, sec)
                 parent.setFirstColumnSpanned(True)
                 parent.setFont(0, bold)
                 self.tree.addTopLevelItem(parent)
                 sections[sec] = parent
             tip = s.get("help") or s.get("description") or ""
-            item = QTreeWidgetItem([name or key, "", P.format_value(s.get("default")), tip])
+            label = s.get("title") or setting_label(name or key)
+            item = QTreeWidgetItem([label, "", default_text(s.get("default"), s.get("type") or ""), tip])
             if tip:
                 item.setToolTip(3, tip)
             item.setToolTip(0, f"{key}  ({s.get('type', '')})" + (f"\n{tip}" if tip else ""))
-            item.setToolTip(2, P.format_value(s.get("default")))
+            item.setToolTip(2, default_text(s.get("default"), s.get("type") or ""))
             item.setData(0, Qt.ItemDataRole.UserRole, key)
             parent.addChild(item)
             self._items[key] = item
@@ -255,17 +308,29 @@ class SettingsPanel(QWidget):
             self.tree.setItemWidget(item, 1, ed)
             self._editors[key] = ed
             self._style_item(st, key)
+        self.sections = sections                  # by key ("general"): their rows show readable names
         self.tree.expandAll()
         self._loading = False
         self._apply_filter()
+
+    def _show_about(self, item, _prev=None) -> None:
+        key = item.data(0, Qt.ItemDataRole.UserRole) if item is not None else None
+        spec = next((x for x in (self.tool.settings if self.tool else []) if x["key"] == key), None)
+        if spec is None:
+            self.about.setText("Pick a setting to read all about it here.")
+            return
+        about = spec.get("help") or spec.get("description") or "No description from the tool."
+        about = about[:1].upper() + about[1:] + ("" if about.rstrip()[-1:] in ".!?" else ".")
+        self.about.setText(f"<b>{html.escape(item.text(0))}</b> ({html.escape(key)}): {html.escape(about)} "
+                           f"Default: {html.escape(default_text(spec.get('default'), spec.get('type') or '') or '(none)')}.")
 
     def _editor(self, s: dict, value) -> QWidget:
         key, typ = s["key"], (s.get("type") or "")
         choices = s.get("choices")
         if typ == "bool":
-            cb = QCheckBox()
+            cb = QCheckBox("Yes" if value else "No")       # says it in words, like the Default column
             cb.setChecked(bool(value))
-            cb.toggled.connect(lambda v, k=key: self._edited(k, v))
+            cb.toggled.connect(lambda v, k=key, c=cb: (c.setText("Yes" if v else "No"), self._edited(k, v)))
             return cb
         if choices:
             box = QComboBox()
@@ -280,6 +345,9 @@ class SettingsPanel(QWidget):
             box.currentIndexChanged.connect(lambda i, k=key, b=box: self._edited(k, b.itemData(i)))
             return box
         le = QLineEdit(P.format_value(value, typ))
+        # a long value (a list of targets) shows from its start, not its end, and whole in the tooltip
+        le.setCursorPosition(0)
+        le.setToolTip(le.text() if len(le.text()) > 30 else "")
         if "null" in typ or s.get("default") is None:
             le.setPlaceholderText("(none)")
         le.editingFinished.connect(lambda k=key, w=le: self._text_edited(k, w))
@@ -294,13 +362,16 @@ class SettingsPanel(QWidget):
             v = P.parse_value(w.text(), spec.get("type", ""), spec.get("default"))
         except ValueError as e:
             st.errors[key] = str(e)
-            w.setStyleSheet("border: 1px solid #ef5350;")
+            w.setStyleSheet(f"border: 1px solid {STATUS_COLOUR['failed']};")
             w.setToolTip(str(e))
+            self._update_note(st)
             self.changed.emit(st.tool.name)
             return
-        st.errors.pop(key, None)
+        had = st.errors.pop(key, None)
+        if had:
+            self._update_note(st)
         w.setStyleSheet("")
-        w.setToolTip("")
+        w.setToolTip(w.text() if len(w.text()) > 30 else "")
         if v != st.values.get(key) or type(v) is not type(st.values.get(key)):
             self._edited(key, v)
 
@@ -327,17 +398,26 @@ class SettingsPanel(QWidget):
         only = self.only_changed.isChecked()
         st = self.states.get(self.tool.name) if self.tool else None
         changed = set(P.overrides_only(st.values, st.tool.settings)) if st else set()
+        shown = 0
         for i in range(self.tree.topLevelItemCount()):
             sec = self.tree.topLevelItem(i)
             visible = 0
             for j in range(sec.childCount()):
                 it = sec.child(j)
                 key = it.data(0, Qt.ItemDataRole.UserRole)
-                show = (not text or text in key.lower() or text in (it.text(3) or "").lower()) \
-                    and (not only or key in changed)
+                show = (not text or text in key.lower() or text in it.text(0).lower()
+                        or text in (it.text(3) or "").lower()) and (not only or key in changed)
                 it.setHidden(not show)
                 visible += show
             sec.setHidden(visible == 0)
+            shown += visible
+        if text and not shown:
+            self.no_match.set_text(f"No setting matches “{self.filter.text().strip()}”. Try part of its name or "
+                                   f"of what it does, or clear the filter.")
+        elif only and not shown and self.tree.topLevelItemCount():
+            self.no_match.set_text("No setting is changed from its default in this profile.")
+        else:
+            self.no_match.set_text("")
 
     def _set_enabled(self, on: bool, why: str = "Pick a tool on the left.") -> None:
         for w in (self.profile_box, self.save_btn, self.saveas_btn, self.revert_btn, self.reset_btn,
@@ -352,8 +432,8 @@ class SettingsPanel(QWidget):
     def _confirm_discard(self, st: _State) -> bool:
         if not st.dirty:
             return True
-        r = QMessageBox.question(self, "Unsaved changes",
-                                 f"Discard the unsaved changes to '{st.profile.name}'?",
+        r = QMessageBox.question(self, "Change profile",
+                                 f"Discard the unsaved changes to “{st.profile.display}”?",
                                  QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel)
         return r == QMessageBox.StandardButton.Discard
 
@@ -373,8 +453,8 @@ class SettingsPanel(QWidget):
 
     def _check_errors(self, st: _State) -> bool:
         if st.errors:
-            QMessageBox.warning(self, "Settings", "Fix these first:\n" +
-                                "\n".join(f"{k}: {e}" for k, e in st.errors.items()))
+            QMessageBox.warning(self, "Save profile", "Fix these first (their fields are in red):\n" +
+                                "\n".join(f"{self._name_of(st.tool, k)}: {e}" for k, e in st.errors.items()))
             return False
         return True
 
@@ -388,7 +468,7 @@ class SettingsPanel(QWidget):
         try:
             P.save_profile(st.profile.path, st.values, st.tool.settings, st.comments)
         except OSError as e:
-            QMessageBox.warning(self, "Save", f"Couldn't save {st.profile.path}:\n{e}")
+            QMessageBox.warning(self, "Save profile", f"Couldn't save {st.profile.path}:\n{e}")
             return
         st.dirty = False
         st.unknown = []
@@ -399,17 +479,17 @@ class SettingsPanel(QWidget):
         st = self._st()
         if not st or not self._check_errors(st):
             return
-        name, ok = QInputDialog.getText(self, "Save profile", f"Name for this {st.tool.name} profile:")
+        name, ok = QInputDialog.getText(self, "Save profile", f"Name for this {tool_title(st.tool)} profile:")
         if not ok or not name.strip():
             return
         path = P.user_profile_dir(st.tool.name) / f"{P.safe_name(name.strip())}.json"
-        if path.exists() and QMessageBox.question(self, "Save profile", f"Replace the profile '{path.stem}'?") \
+        if path.exists() and QMessageBox.question(self, "Save profile", f"Replace the profile “{path.stem}”?") \
                 != QMessageBox.StandardButton.Yes:
             return
         try:
             P.save_profile(path, st.values, st.tool.settings, st.comments)
         except OSError as e:
-            QMessageBox.warning(self, "Save", f"Couldn't save {path}:\n{e}")
+            QMessageBox.warning(self, "Save profile", f"Couldn't save {path}:\n{e}")
             return
         st.profile = P.Profile(path.stem, path, "user")
         st.dirty = False
@@ -450,9 +530,13 @@ class SettingsPanel(QWidget):
             if not isinstance(cfg, dict):
                 raise ValueError("not a JSON object")
         except (OSError, ValueError) as e:
-            QMessageBox.warning(self, "Import", f"Couldn't read {fn}:\n{e}")
+            QMessageBox.warning(self, "Import profile", f"Couldn't read {fn}:\n{e}")
             return
         dest = P.user_profile_dir(st.tool.name) / f"{P.safe_name(Path(fn).stem)}.json"
+        if dest.exists() and QMessageBox.question(
+                self, "Import profile", f"There is already a profile called “{dest.stem}”. Replace it with the "
+                                        f"imported settings?") != QMessageBox.StandardButton.Yes:
+            return                     # Save as… asks; Import replaced a saved profile without a word
         flat, comments = P.flatten(cfg)
         values = dict(st.defaults)
         unknown = []
@@ -461,27 +545,33 @@ class SettingsPanel(QWidget):
                 values[k] = v
             else:
                 unknown.append(k)
-        P.save_profile(dest, values, st.tool.settings, comments)
+        try:
+            P.save_profile(dest, values, st.tool.settings, comments)
+        except OSError as e:
+            QMessageBox.warning(self, "Import profile", f"Couldn't save the profile {dest}:\n{e}\n\nCheck that you "
+                                "can write to AstroProc's data folder, then try again.")
+            return
         self._load_into(st, P.Profile(dest.stem, dest, "user"))
         self.app_settings.save()
         self._fill_profiles(st)
         self._build_tree(st)
         self.changed.emit(st.tool.name)
         if unknown:
-            QMessageBox.information(self, "Import", "These keys aren't settings of the tool and were left out:\n"
+            QMessageBox.information(self, "Import profile", "These keys aren't settings of the tool and were left out:\n"
                                     + "\n".join(unknown))
 
     def delete_profile(self) -> None:
         st = self._st()
         if not st or st.profile.kind != "user" or not st.profile.path:
             return
-        if QMessageBox.question(self, "Delete profile", f"Delete the profile '{st.profile.name}'?") \
+        if QMessageBox.question(self, "Delete profile", f"Delete the profile “{st.profile.display}”?") \
                 != QMessageBox.StandardButton.Yes:
             return
         try:
             Path(st.profile.path).unlink()
         except OSError as e:
-            QMessageBox.warning(self, "Delete", str(e))
+            QMessageBox.warning(self, "Delete profile", f"Couldn't delete {st.profile.path}:\n{e}\n\nClose any program "
+                                "that has it open, then try again (Show file finds it).")
             return
         self._load_into(st, P.Profile(P.DEFAULTS_NAME, None, "defaults"))
         self.app_settings.save()

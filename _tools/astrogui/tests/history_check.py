@@ -92,8 +92,10 @@ if REAL:
     app = QApplication.instance() or QApplication([])
     dlg = HistoryDialog(TOOLS, proc)
     items = [dlg.setup_cb.itemText(i) for i in range(dlg.setup_cb.count())]
-    check(len(items) == 2 and any(t.startswith("⚠ Mak / 20D  (5 nights)") for t in items),
-          f"the setups listed, the drifting one marked ({items})")
+    marked = [dlg.setup_cb.itemText(i) for i in range(dlg.setup_cb.count()) if not dlg.setup_cb.itemIcon(i).isNull()]
+    check(len(items) == 2 and (marked == ["Mak / 20D  (5 nights)"]
+                               or any(t.startswith("⚠ Mak / 20D  (5 nights)") for t in items)),
+          f"the setups listed, the drifting one marked with the warning icon ({items}, marked {marked})")
     dlg.setup_cb.setCurrentIndex(next(i for i, t in enumerate(items) if "Mak" in t))
     app.processEvents()
     check("star size up" in dlg.findings.text() and "#f0b429" in dlg.findings.text(), "the warning shown above the chart")

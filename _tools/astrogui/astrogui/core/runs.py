@@ -34,6 +34,14 @@ class Run:
         again = f" (run {self.n})" if self.n > 1 else ""
         return f"{self.obj}  ·  {what + '  ·  ' if what else ''}{self.when:%Y-%m-%d %H:%M}{again}  ·  v{self.version}"
 
+    @property
+    def short_label(self) -> str:
+        """Two short lines for the Latest runs list: what, then when and the version."""
+        what = self.base if self.base and self.base != self.obj else ""
+        again = f" (run {self.n})" if self.n > 1 else ""
+        return (f"{self.obj}" + (f" · {what}" if what else "")
+                + f"\n{self.when:%Y-%m-%d %H:%M}{again} · v{self.version}")
+
 
 @dataclass
 class Summary:

@@ -153,8 +153,11 @@ check(set(w.tools) >= {"fakeproc", "cometproc"}, f"both tools found ({sorted(w.t
 texts = {w.tool_list.item(i).data(Qt.ItemDataRole.UserRole): w.tool_list.item(i).text()
          for i in range(w.tool_list.count())}
 ct = texts.get("cometproc", "")
-check(ct.startswith("⚠") and "Comet processing" in ct and "cometproc" not in ct,
-      f"a tool that can't run shows its proper name once, with a warning ({ct!r})")
+c_item = next(w.tool_list.item(i) for i in range(w.tool_list.count())
+              if w.tool_list.item(i).data(Qt.ItemDataRole.UserRole) == "cometproc")
+check(ct.startswith("Comet processing") and ct.count("Comet processing") == 1 and "cometproc" not in ct
+      and not c_item.icon().isNull(),
+      f"a tool that can't run shows its proper name once, with the attention icon ({ct!r})")
 check(w.tool_list.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff,
       "a long tool name is shortened, not scrolled sideways")
 note = w.tools_note.text()

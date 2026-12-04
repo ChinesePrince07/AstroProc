@@ -94,6 +94,8 @@ SUITES = [
                               ("Framing picture resizes (real Qt)", ["tests/framing_resize_check.py"], False, False),
                               ("UI polish: fits, idle panel, UI scale (real Qt)", ["tests/polish_check.py"], False,
                                False),
+                              ("icons and empty views (real Qt)", ["tests/look_check.py"], False, False),
+                              ("GUI audit fixes (real Qt)", ["tests/audit_check.py"], False, False),
                               ("greyed out: what doesn't apply (real Qt)", ["tests/grey_check.py"], False, False)]),
 ]
 # suites whose tests rely on fork(): they run on Linux/macOS (and on GitHub), not on Windows.

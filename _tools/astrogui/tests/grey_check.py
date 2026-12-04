@@ -120,8 +120,8 @@ check(greyed(rp.start_box, "All stages"), "one stage: no start stage")
 check(not rp.build_job().review, "a greyed tick doesn't reach the run")
 
 rp.other_radio.setChecked(True)             # plan: no gear, site, workers, overwrite or Choose
-check(greyed(rp.gear_row, "plan", "gear setup") and greyed(rp.gear_box, "gear setup"), "plan takes no gear setup")
-check(greyed(rp.site_row, "plan", "site") and greyed(rp.workers, "workers") and greyed(rp.overwrite_cb, "overwrite"),
+check(greyed(rp.gear_row, "Plan a night", "gear setup") and greyed(rp.gear_box, "gear setup"), "plan takes no gear setup")
+check(greyed(rp.site_row, "Plan a night", "site") and greyed(rp.workers, "workers") and greyed(rp.overwrite_cb, "overwrite"),
       "plan takes no site, workers or overwrite")
 check(greyed(rp.choose_btn, "nothing to tick"), "plan has nothing to choose")
 check(not rp.build_job().gear_setup and not rp.build_job().site_name, "greyed gear and site aren't sent")
@@ -154,7 +154,7 @@ if bare is not None:
     rp.set_tool(bare)
     sp.set_tool(bare)
     app.processEvents()
-    check(greyed(rp.other_row, "no commands outside"), "no extra commands: Other greyed")
+    check(greyed(rp.other_row, "nothing to run outside"), "no extra commands: Other greyed")
     check(greyed(rp.one_radio, "single stage"), "no stage commands: One stage greyed")
     check(greyed(rp.review_cb, "no review points"), "no --review: the tick greyed")
     check(greyed(rp.edit_btn, "no settings"), "no settings: Edit settings greyed")

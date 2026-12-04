@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- A possible eclipse (found offline) gives the Moon's distance from the ecliptic in degrees as "°", not "deg",
+  in `eclipses.txt` and the Planner's Eclipses list. Nothing else changes.
+
 ## 1.0.0
 
 - **1.0**: The first public release. Needs astrocore 1.0; its own number readers (`catalogs._num`, `discs._num`) are astrocore's `values`. No change in any result.

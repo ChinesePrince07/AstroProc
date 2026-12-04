@@ -104,7 +104,7 @@ for k in ("latitude", "longitude"):
     p.edits[k].setText("")
 check(p.save() and json.loads(f.read_text(encoding="utf-8"))["sites"][0]["latitude"] is None,
       "a cleared site saves as no site")
-check(p.status.text().startswith("no site set"), "status: no site set")
+check(p.status.text().startswith("No site set"), "status: no site set")
 
 # several sites, one locked
 p.revert()

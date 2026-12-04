@@ -57,6 +57,7 @@ class Job:
     config_path: str | None = None
     argv: list[str] = field(default_factory=list)  # the command actually run (filled at start)
     review_message: str = ""
+    continues: str = ""                   # the id of the paused run this one continues
     resume_from: str | None = None
     resume_review: bool = False
     resume_gear_confirmed: bool = False
@@ -75,22 +76,42 @@ class Job:
     def from_dict(cls, d: dict) -> "Job":
         return cls(**{k: d[k] for k in cls.__dataclass_fields__ if k in d})
 
-    def describe(self) -> str:
+    def describe(self, long: bool = False) -> str:
+        """The run's name in the window: the tool's title (TOOL_TITLES, else its folder name), what it does
+        when that isn't a plain run, where a continued run starts, and the folder. Long: the full folder and
+        whether it pauses for review, for a tooltip."""
         if self.title:
             return self.title
+        name = TOOL_TITLES.get(self.tool) or self.tool
         if self.command == "setup":
-            return f"{self.tool}: set up environment"
-        what = self.title_of_command or self.command
-        if self.command == "run":
-            what = f"run from {self.start_stage}" if self.start_stage else "run"
-            if self.review:
-                what += " (review)"
+            return f"{name}: set up environment"
+        head = name if self.command == "run" else f"{name}: {self.title_of_command or self.command}"
+        if self.command == "run" and self.start_stage:
+            head += f", from {self.start_stage}"
+        if long:
+            bits = [head, f"({self.tool})" if name != self.tool else ""]
+            if self.command == "run":
+                bits.append("pausing at review points" if self.review else "")
+            if self.root:
+                bits.append(f"in {self.root}")
+            return " ".join(b for b in bits if b)
         target = Path(self.root).name if self.root else ""
-        return f"{self.tool}: {what}" + (f" - {target}" if target else "")
+        return head + (f" · {target}" if target else "")
+
+    # what a run is, as opposed to what happened when it ran: Run again copies these (it dropped the gear setup,
+    # the site and an extra command's title, so a run that failed was run again with other gear)
+    RESULT_FIELDS = ("id", "status", "exit_code", "created", "started", "finished", "log_path", "config_path",
+                     "argv", "review_message", "continues", "resume_from", "resume_review", "resume_gear_confirmed",
+                     "error", "sessions", "outputs", "images", "warnings", "parent")
+
+    def again(self) -> "Job":
+        """The same run again, as a new queued job: every choice it was made with, nothing of how it went."""
+        d = {k: v for k, v in self.to_dict().items() if k not in self.RESULT_FIELDS}
+        return Job.from_dict(json.loads(json.dumps(d)))          # a deep copy: options and config are its own
 
     def continuation(self) -> "Job":
         """The job that continues this one after a review."""
-        nxt = Job(tool=self.tool, command="run", root=self.root, start_stage=self.resume_from,
+        nxt = Job(tool=self.tool, command="run", root=self.root, start_stage=self.resume_from, continues=self.id,
                   review=self.resume_review, overwrite=self.overwrite, workers=self.workers,
                   gear_setup=self.gear_setup, site_name=self.site_name, gear_confirmed=self.gear_confirmed or self.resume_gear_confirmed,
                   options=dict(self.options), extra=self.extra, profile=self.profile,
@@ -169,8 +190,50 @@ def quote_cmd(argv: list[str]) -> str:
     return " ".join(q(a) for a in argv)
 
 
+# A tool's title by folder name ("planetproc" -> "Planetary processing"), filled in by the window when it finds
+# the tools, so a run is named the way the tool list names it.
+TOOL_TITLES: dict[str, str] = {}
+
+
 # --------------------------------------------------------------------------- events
 _FROM = re.compile(r"--from\s+(\"[^\"]+\"|\S+)")
+_RESUME = re.compile(r"[;,.]?\s*(?:then\s+)?(?:resume|continue)\s+with:\s*", re.IGNORECASE)
+_TOKEN = re.compile(r'"[^"]*"|\S+')
+SWITCHES = {"--review", "--gear-confirmed", "--overwrite", "--json", "--offline"}
+
+
+def _command_end(text: str) -> int:
+    """Where the command line at the start of `text` ends: the tool's name and command, then its flags and their values (a
+    flag's value may be quoted); a bare "--", a word after a value or a switch, or the end stops it."""
+    pos, prev = 0, None
+    for i, m in enumerate(_TOKEN.finditer(text)):
+        tok = m.group(0)
+        if i <= 1 or (tok.startswith("--") and tok != "--") or (
+                prev is not None and prev.startswith("--") and prev not in SWITCHES and not tok.startswith("--")):
+            pos, prev = m.end(), tok if i > 1 else None
+            continue
+        break
+    return pos
+
+
+def review_text(message: str) -> str:
+    """A review_needed message for the window: without its command line ("then resume with: deepskyproc run
+    --root ... --from calibrate", a gear check's "continue with: … --gear-confirmed"), which the window's Continue
+    does instead, keeping what the tool says after it (deepskyproc's calibration check), with a capital."""
+    t = (message or "").strip()
+    m = _RESUME.search(t)
+    if m:
+        head, rest = t[:m.start()].rstrip(), t[m.end():]
+        tail = rest[_command_end(rest):].strip().lstrip("-").strip()
+        if head.lower().endswith("anyway"):               # a gear check: "to use this gear anyway, continue with: …"
+            head += ", press Continue"
+        t = head.rstrip(";,: ")
+        if tail:
+            t = (t + ("" if t[-1:] in ".!?" else ".") + " " if t else "") + tail[:1].upper() + tail[1:]
+    t = t.replace("another --gear-setup", "another gear setup").strip().rstrip(";,: ")
+    if t and t[-1] not in ".!?)":
+        t += "."
+    return t[:1].upper() + t[1:]
 
 
 def parse_resume(message: str, stage: str | None, stages: list[str], review_points: list[str]):

@@ -15,11 +15,12 @@ import json
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QFormLayout, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton,
+from PySide6.QtWidgets import (QFormLayout, QLineEdit, QListWidget, QMessageBox, QPushButton,
                                QVBoxLayout, QWidget)
 
 from ..core import sitelib
-from .common import (FlowLayout, breakable, muted, open_path, set_applies)
+from . import look
+from .common import (STATUS_COLOUR, FlowLayout, WrapLabel, breakable, muted, open_path, set_applies)
 
 # key, label, placeholder
 FIELDS = [
@@ -56,16 +57,18 @@ class SitePanel(QWidget):
         self.locked: int | None = None       # index of the locked site
 
         head = FlowLayout()
-        self.title = QLabel("<b>Site</b>")
-        self.title.setWordWrap(True)
+        self.title = WrapLabel("<b>Site</b>")
         self.title.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.status = muted()
         head.addWidget(self.status, 1)
         self.save_btn = QPushButton("Save")
+        self.save_btn.setToolTip("Write your sites to the site file every tool reads")
         self.save_btn.clicked.connect(self.save)
         self.revert_btn = QPushButton("Revert")
+        self.revert_btn.setToolTip("Throw away the changes since the last save")
         self.revert_btn.clicked.connect(self.revert)
         self.folder_btn = QPushButton("Open folder")
+        self.folder_btn.setToolTip("Open the folder that holds the site file")
         self.folder_btn.clicked.connect(lambda: open_path(self.path.parent, self) if self.path else None)
         for b in (self.save_btn, self.revert_btn, self.folder_btn):
             head.addWidget(b)
@@ -75,15 +78,20 @@ class SitePanel(QWidget):
         self.list.currentRowChanged.connect(self._select)
         side = FlowLayout()
         self.add_btn = QPushButton("Add site")
+        self.add_btn.setToolTip("Add another place you observe from")
         self.add_btn.clicked.connect(self.add_site)
         self.remove_btn = QPushButton("Remove site")
+        self.remove_btn.setToolTip("Take the shown site off the list (not saved until you press Save)")
         self.remove_btn.clicked.connect(self.remove_site)
         self.lock_btn = QPushButton("Lock to this site")
+        self.lock_btn.setToolTip("Make every tool use this site, whatever the frames' GPS or the list's order say")
         self.lock_btn.clicked.connect(self.toggle_lock)
-        self.up_btn = QPushButton("▲")
+        self.up_btn = QPushButton()
+        look.decorate(self.up_btn, "up", glyph="▲")
         self.up_btn.setToolTip("Move this site up: the first site is the one tools use when nothing says where you were")
         self.up_btn.clicked.connect(lambda: self.move_site(-1))
-        self.down_btn = QPushButton("▼")
+        self.down_btn = QPushButton()
+        look.decorate(self.down_btn, "down", glyph="▼")
         self.down_btn.setToolTip("Move this site down")
         self.down_btn.clicked.connect(lambda: self.move_site(1))
         for b in (self.add_btn, self.remove_btn, self.lock_btn, self.up_btn, self.down_btn):
@@ -98,12 +106,10 @@ class SitePanel(QWidget):
             e.setPlaceholderText(hint)
             e.textChanged.connect(self._changed)
             self.edits[key] = e
-            form.addRow(label, e)
-        self.problems = QLabel()
-        self.problems.setWordWrap(True)
-        self.problems.setStyleSheet("color: #e0a040")
+            form.addRow(label + ":", e)
+        self.problems = WrapLabel()
+        self.problems.setStyleSheet(f"color: {STATUS_COLOUR['paused']}")      # the warning colour
         self.placeholder = muted()
-        self.placeholder.setWordWrap(True)
 
         lay = QVBoxLayout(self)
         lay.addWidget(self.title)           # the file's path wraps on its own line
@@ -142,7 +148,7 @@ class SitePanel(QWidget):
         self.placeholder.setVisible(not on)
         for b in (self.save_btn, self.revert_btn, self.add_btn, self.remove_btn, self.lock_btn, self.up_btn,
                   self.down_btn):
-            b.setEnabled(on)
+            set_applies(b, on, "The site editor can't start: see the message above.")
 
     def values(self) -> dict:
         """What the form holds, as the file would store it (raw text where a number doesn't parse)."""
@@ -192,7 +198,7 @@ class SitePanel(QWidget):
             data = self.mod.load_all(self.path)
             note = "" if self.path.is_file() else " (new: nothing saved yet)"
         except ValueError as e:
-            QMessageBox.warning(self, "Site", f"The site file could not be read, so an empty one is shown "
+            QMessageBox.warning(self, "Read the site file", f"The site file could not be read, so an empty one is shown "
                                               f"(Save would replace it):\n{e}")
             data = {"sites": [self.mod.empty()], "locked": None}
             note = " (unreadable)"
@@ -283,7 +289,7 @@ class SitePanel(QWidget):
         elif mine is not None and mine.get("latitude") is not None and not [p for p in probs if "latitude" in p]:
             self.status.setText(self.mod.describe(mine) + lock + unsaved)
         else:
-            self.status.setText("no site set" + unsaved)
+            self.status.setText("No site set yet: fill in the form below" + unsaved)
         self.lock_btn.setText("Unlock" if self.locked == self.cur else "Lock to this site")
         on = self.mod is not None
         named = bool((self.sites[self.cur].get("name") or "").strip())
@@ -295,7 +301,7 @@ class SitePanel(QWidget):
             set_applies(b, True)
             if not ok:
                 set_applies(b, False, why)
-        self.problems.setText(("To fix before saving: " + "; ".join(probs)) if probs else "")
+        self.problems.setText(("⚠ To fix before saving: " + "; ".join(probs)) if probs else "")
 
     # ---------------------------------------------------------------- save
     def save(self) -> bool:
@@ -303,12 +309,12 @@ class SitePanel(QWidget):
             return False
         sites, probs = self._parsed()
         if probs or sites is None:
-            QMessageBox.warning(self, "Site", "Not saved. Fix these first:\n\n• " + "\n• ".join(probs))
+            QMessageBox.warning(self, "Save site", "Not saved. Fix these first:\n\n• " + "\n• ".join(probs))
             return False
         try:
             p = self.mod.save_all(sites, self._locked_name(sites), self.path)
         except (OSError, ValueError) as e:
-            QMessageBox.warning(self, "Site", f"Could not save {self.path}:\n{e}")
+            QMessageBox.warning(self, "Save site", f"Could not save {self.path}:\n{e}")
             return False
         self.load()
         self.saved.emit(str(p))
@@ -321,7 +327,7 @@ class SitePanel(QWidget):
         """Before the window closes: offer to save unsaved changes. False = don't close."""
         if not self.dirty or self.mod is None:
             return True
-        r = QMessageBox.question(self, "Site", "Save the changes to your site?",
+        r = QMessageBox.question(self, "Save site", "Save the changes to your site?",
                                  QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
                                  | QMessageBox.StandardButton.Cancel)
         if r == QMessageBox.StandardButton.Save:

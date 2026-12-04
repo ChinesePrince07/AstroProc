@@ -26,6 +26,7 @@ SUITE_DOCS: list[tuple[str, str]] = [
     ("Tool interface spec", "astro-pipeline-interface.md"),
     ("Roadmap", "ROADMAP.md"),
     ("Contributing", "CONTRIBUTING.md"),
+    ("UI style guide", "docs/UI-STYLE-GUIDE.md"),
     ("Data credits", "DATA-CREDITS.md"),
 ]
 # Suite documents kept at the top of the AstroProc folder (the repository's root, one level above

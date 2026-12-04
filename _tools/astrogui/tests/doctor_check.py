@@ -88,7 +88,12 @@ check(doctor.check_tools([], tools)[0].status == "fail", "no tools at all fails"
 real = doctor.run
 doctor.run = lambda *a, **k: (0, json.dumps({"python": [3, 12, 1], "missing": ["pytest"], "broken": {}}), "")
 one = doctor.check_tool(doctor.ToolEnv("x", tools / "bareproc", ["py"]))
-check([c.status for c in one] == ["ok", "warn"] and "pytest" in one[1].name, "missing pytest is only a warning")
+check([c.status for c in one] == ["ok", "ok"] and "pytest" in one[1].name and "Not needed to process" in one[1].detail,
+      "missing pytest is not counted as a problem or a warning (processing doesn't need it)")
+two = doctor._one_pytest_line([doctor.Check("Tools", n, "ok", "ready") for n in ("aproc", "bproc")]
+                              + [doctor.Check("Tools", f"{n}: pytest", "ok", "not installed", "setup") for n in ("aproc", "bproc")])
+check(len(two) == 3 and two[2].status == "ok" and "aproc, bproc" in two[2].detail and "process" in two[2].detail,
+      f"tools missing pytest are one line, not one each ({[c.name for c in two]})")
 doctor.run = lambda *a, **k: (0, json.dumps({"python": [3, 14, 0], "missing": [], "broken": {}}), "")
 check(doctor.check_tool(doctor.ToolEnv("x", tools / "bareproc", ["py"]))[0].status == "warn",
       "a Python setup doesn't support is a warning")

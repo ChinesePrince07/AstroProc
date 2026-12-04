@@ -65,9 +65,20 @@ def format_value(value, typ: str = "") -> str:
         return ""
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, list) and all(_plain(v) for v in value):
+        return ", ".join(str(v) for v in value)            # natural, eye: not ["natural", "eye"]
     if isinstance(value, (list, dict)):
         return json.dumps(value)
     return str(value)
+
+
+def _plain(v) -> bool:
+    """A list item the Settings tab can show bare: a number, or text with no comma or bracket in it."""
+    if isinstance(v, bool) or v is None:
+        return False
+    if isinstance(v, (int, float)):
+        return True
+    return isinstance(v, str) and bool(v.strip()) and not any(c in v for c in ',[]{}"') and v == v.strip()
 
 
 def parse_value(text: str, typ: str, default=None):
@@ -96,6 +107,17 @@ def parse_value(text: str, typ: str, default=None):
             return float(s)
         except ValueError:
             raise ValueError("expected a number") from None
+    if t == "list" and not s.startswith("["):              # natural, eye (as the tab shows a list)
+        out = []
+        for part in (x.strip() for x in s.split(",")):
+            if not part:
+                continue
+            try:
+                v = json.loads(part)
+                out.append(v if isinstance(v, (int, float)) and not isinstance(v, bool) else part)
+            except ValueError:
+                out.append(part)
+        return out
     if t in ("list", "dict"):
         try:
             v = json.loads(s)
@@ -116,6 +138,9 @@ def parse_value(text: str, typ: str, default=None):
 
 
 # --------------------------------------------------------------------------- profiles
+TOOL_FOLDER_NAME = "Tool folder settings"
+
+
 @dataclass
 class Profile:
     name: str
@@ -123,9 +148,16 @@ class Profile:
     kind: str                  # defaults | tool | user
 
     @property
+    def display(self) -> str:
+        """The profile's name in the window, and in the Queue's Settings column: a settings file in the tool's
+        folder is "Tool folder settings", not its file name ("lunarproc_settings")."""
+        return TOOL_FOLDER_NAME if self.kind == "tool" else self.name
+
+    @property
     def label(self) -> str:
+        """Its entry in the Profile list (the file's name too, for a settings file in the tool's folder)."""
         if self.kind == "tool":
-            return f"{self.name}  (tool folder)"
+            return f"{TOOL_FOLDER_NAME} ({self.path.name if self.path else self.name + '.json'})"
         return self.name
 
 

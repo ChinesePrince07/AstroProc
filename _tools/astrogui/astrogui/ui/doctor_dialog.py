@@ -10,10 +10,12 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QPlainTextEdit,
 
 from .. import __version__
 from ..core.doctor import STATUS_TEXT, DoctorRun, DoctorUnavailable, command, report_text
-from .common import WrapLabel, adjustable_columns, fit_to_screen, flow_row, muted
+from .common import STATUS_COLOUR, WrapLabel, adjustable_columns, fit_to_screen, flow_row, muted
 
 CHECK_ROLE = Qt.ItemDataRole.UserRole
-COLOURS = {"ok": "#a5d6a7", "warn": "#ffcc80", "fail": "#ef9a9a", "skip": "#9e9e9e"}
+# a check's result in the status colours (UI style guide: Meaning): OK green, warning amber, problem red
+COLOURS = {"ok": STATUS_COLOUR["done"], "warn": STATUS_COLOUR["paused"], "fail": STATUS_COLOUR["failed"],
+           "skip": STATUS_COLOUR["queued"]}
 
 
 class _Bridge(QObject):
@@ -79,6 +81,9 @@ class DoctorDialog(QDialog):
         self._bridge = _Bridge()
         self._bridge.event.connect(self._event)
         self._bridge.done.connect(self._done)
+        # its own size first: a dialog with a parent starts at about 100 x 30, which fit_to_screen kept, so
+        # Check setup opened 200 px wide (the smallest its contents allow)
+        self.resize(900, 640)
         fit_to_screen(self, 900, 640)
 
     # ---------------------------------------------------------------- running
@@ -143,7 +148,7 @@ class DoctorDialog(QDialog):
         status = str(c.get("status") or "")
         item = QTreeWidgetItem([str(c.get("name") or ""), STATUS_TEXT.get(status, status),
                                 str(c.get("detail") or "")])
-        item.setForeground(1, QColor(COLOURS.get(status, "#9e9e9e")))
+        item.setForeground(1, QColor(COLOURS.get(status, STATUS_COLOUR["queued"])))
         item.setToolTip(2, str(c.get("detail") or ""))
         item.setData(0, CHECK_ROLE, c)
         top.addChild(item)

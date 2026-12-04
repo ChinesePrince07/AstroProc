@@ -7,21 +7,26 @@ import re
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QFont, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextOption
+from PySide6.QtGui import QColor, QFont, QPalette, QTextBlockFormat, QTextCharFormat, QTextCursor, QTextOption
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy, QTextEdit,
                                QVBoxLayout, QWidget)
 
-from ..core.jobs import EXIT_TEXT, STATUS_PAUSED, STATUS_RUNNING, WARN_ITEM, EventTracker, Job
-from .common import (BUG_REPORT_TIP, STATUS_TEXT, ChipStrip, ElidedLabel, FlowLayout, WrapLabel, open_path,
-                     scaled_font, show_in_folder, status_html, set_applies)
+from ..core.jobs import (EXIT_TEXT, STATUS_FAILED, STATUS_NOTHING, STATUS_PAUSED, STATUS_RUNNING, WARN_ITEM, EventTracker, Job,
+                         review_text)
+from .common import (BUG_REPORT_TIP, DISABLED_TEXT, LOG_COLOUR, MUTED, NAVY, STATUS_COLOUR, SURFACE, STATUS_TEXT, ChipStrip, ElidedLabel,
+                     FlowLayout, WrapLabel, open_path, scaled_font, set_applies, show_in_folder, status_html)
 
-CHIP = {"pending": ("#3a4150", "#aab3bf"), "running": ("#2f6fd0", "#ffffff"), "done": ("#2e7d55", "#ffffff"),
-        "skipped": ("#2a2f38", "#6b7380"), "failed": ("#a33a3a", "#ffffff")}
+# a stage chip's background and text, in the status colours (UI style guide: Progress and stages)
+CHIP = {"pending": (SURFACE["hover"], MUTED), "running": (STATUS_COLOUR["running"], NAVY),
+        "done": (STATUS_COLOUR["done"], NAVY), "skipped": (SURFACE["window"], DISABLED_TEXT),
+        "failed": (STATUS_COLOUR["failed"], NAVY), "cancelled": (STATUS_COLOUR["cancelled"], NAVY)}
+CHIP_TIP = {"pending": "Not run (yet)", "running": "Running", "done": "Done", "skipped": "Skipped",
+            "failed": "Failed here", "cancelled": "Cancelled here"}
 LOG_MAX_LINES = 20000
 IDLE_TITLE = "No run yet"
 IDLE_HINT = "Pick a tool and press Run now: its stages, progress and log show here (earlier runs: Queue tab)."
 
-WARN_COLOUR = "#f0b429"
+WARN_COLOUR = STATUS_COLOUR["paused"]
 WARN_PREFIX = re.compile(r"^WARNING:?\s*")
 WARN_BULLET = "\u2022 "                 # the bullet and its space: the width the wrapped lines are indented by
 ITEM_BULLET = "\u25e6 "                 # a warning's items, one level in under it
@@ -52,6 +57,7 @@ class ProgressPanel(QWidget):
     cancel_requested = Signal()
     show_results = Signal(str)                       # folder
     report_requested = Signal(object)                # Job: make its bug-report bundle
+    retry_requested = Signal(object)                 # Job: run it again (the failed run's banner)
     idle_changed = Signal(bool)                      # True: no run shown, the panel is one line
 
     def __init__(self, parent=None):
@@ -78,13 +84,16 @@ class ProgressPanel(QWidget):
         self.status_more.setObjectName("muted")
         top.addWidget(self.status_more)
         self.results_btn = QPushButton("Show results")
+        self.results_btn.setToolTip("What this run wrote, in the Results tab")
         self.results_btn.clicked.connect(self._show_results)
         self.log_btn = QPushButton("Open log file")
+        self.log_btn.setToolTip("The whole log of this run, in your text editor")
         self.log_btn.clicked.connect(lambda: self.job and self.job.log_path and open_path(self.job.log_path, self))
         self.report_btn = QPushButton("Bug report")
         self.report_btn.setToolTip(BUG_REPORT_TIP)
         self.report_btn.clicked.connect(lambda: self.job and self.report_requested.emit(self.job))
         self.cancel_btn = QPushButton("Cancel run")
+        self.cancel_btn.setToolTip("Stop this run now (you are asked first)")
         self.cancel_btn.clicked.connect(self.cancel_requested.emit)
         for b in (self.results_btn, self.log_btn, self.report_btn, self.cancel_btn):
             top.addWidget(b)
@@ -114,8 +123,10 @@ class ProgressPanel(QWidget):
         bl.addWidget(self.banner_lab)
         bb = FlowLayout()
         self.review_open = QPushButton("Open review folder")
+        self.review_open.setToolTip("The folder with what to check, in your file manager")
         self.review_open.clicked.connect(self._open_review)
         self.review_show = QPushButton("Look at it in Results")
+        self.review_show.setToolTip("The pictures and files so far, in the Results tab")
         self.review_show.clicked.connect(self._show_results)
         bb.addWidget(self.review_open)
         bb.addWidget(self.review_show)
@@ -132,6 +143,34 @@ class ProgressPanel(QWidget):
         lay.addWidget(self.banner)
         self.banner.hide()
 
+        # a failed run says what to do next (UI style guide, principle 4), with Run again beside it
+        self.fail_banner = QFrame()
+        self.fail_banner.setObjectName("errorbanner")
+        fbl = QVBoxLayout(self.fail_banner)
+        self.fail_lab = WrapLabel()
+        self.fail_lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        fbl.addWidget(self.fail_lab)
+        fb = FlowLayout()
+        self.retry_btn = QPushButton("Run again")
+        self.retry_btn.setToolTip("Queue this run again, with the same folder and settings, and start it")
+        self.retry_btn.clicked.connect(lambda: self.job and self.retry_requested.emit(self.job))
+        fb.addWidget(self.retry_btn)
+        fb.addStretch(1)
+        fbl.addLayout(fb)
+        lay.addWidget(self.fail_banner)
+        self.fail_banner.hide()
+
+        # a run that found nothing to process says where it looked and what to do (principle 4)
+        self.nothing_banner = QFrame()
+        self.nothing_banner.setObjectName("banner")
+        nbl = QVBoxLayout(self.nothing_banner)
+        self.nothing_lab = WrapLabel()
+        self.nothing_lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        nbl.addWidget(self.nothing_lab)
+        lay.addWidget(self.nothing_banner)
+        self.nothing_banner.hide()
+        self.input_hints: dict[str, tuple[str, str]] = {}      # tool -> (title, what it looks for): the main window
+
         # A rich-text box, not a plain-text one: a warning is a bullet with a hanging indent and a little space
         # around it, and a plain-text box ignores both. Lines wrap at the window's edge (anywhere inside a long
         # path with no spaces), so nothing needs the horizontal scroll bar.
@@ -141,12 +180,15 @@ class ProgressPanel(QWidget):
         self.log.setFont(scaled_font(mono=True, rel=0.9))
         self.log.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
         self.log.setWordWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        self.log.setMinimumHeight(self.log.fontMetrics().height() * 3 + 8)     # three lines; the panel scrolls
         lay.addWidget(self.log, 1)
+        self._loaded_lines = 0           # lines of the shown run's log file read when it was shown
+        self._log_states: dict[str, str] = {}      # its stages as the log tells them (no live tracker)
         self.idle_hint = ElidedLabel(IDLE_HINT, min_width=40)      # one line, so the idle panel stays one line
         self.idle_hint.setObjectName("muted")
         lay.addWidget(self.idle_hint)
         self._busy_parts = (self.chip_strip, self.bar, self.msg, self.session_lab, self.log, self.results_btn,
-                            self.log_btn, self.report_btn)
+                            self.log_btn, self.report_btn, self.cancel_btn)
         self._refresh_buttons()
         self._set_idle(True)
 
@@ -166,6 +208,8 @@ class ProgressPanel(QWidget):
             self.status.setText("")
             self.status_more.setText("")
             self.banner.hide()
+            self.fail_banner.hide()
+            self.nothing_banner.hide()
         self.setSizePolicy(QSizePolicy.Policy.Preferred,
                            QSizePolicy.Policy.Maximum if idle else QSizePolicy.Policy.Expanding)
         self.updateGeometry()
@@ -180,23 +224,39 @@ class ProgressPanel(QWidget):
         if was_idle:
             self._set_idle(False)
         self.title.setText(job.describe())
-        self._build_chips(tracker.stages if tracker else (stages or []))
+        self.title.setToolTip(job.describe(long=True))
+        chip_stages = tracker.stages if tracker else (stages or [])
         self.log.clear()
+        self._loaded_lines, self._log_states = 0, {}
         # A live job is reloaded from its log file too: clearing without it left a running job's log blank
         # whenever the job was shown again (clicked in the Queue tab), with only new lines appearing.
         if job.log_path and Path(job.log_path).exists():
-            self._load_log(Path(job.log_path))
+            self._load_log(Path(job.log_path), chip_stages)
+        self._build_chips(chip_stages)
         self.update_job()
 
-    def _load_log(self, path: Path) -> None:
+    def append_live(self, text: str, err: bool, n: int = 0) -> None:
+        """A line from the running job. `n` is the log file's line count with it: a line the file already
+        had when the run was shown was loaded from it, and isn't added twice (the command line was, when the
+        run's thread wrote it just before the window read the file)."""
+        if n and n <= self._loaded_lines:
+            return
+        self.append(text, err)
+
+    def _load_log(self, path: Path, stages: list[str] | None = None) -> None:
         try:
-            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[-LOG_MAX_LINES:]
+            all_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             return
+        self._loaded_lines = len(all_lines)
+        lines = all_lines[-LOG_MAX_LINES:]
         # The log file keeps the tools' events as raw "@ {json}" lines and nothing else of them, so their
         # readable lines (stages, warnings and their items, the pause) are made again here, by a tracker of
-        # its own: the job's counts and state are left alone.
-        scratch = EventTracker(Job(tool=self.job.tool, command=self.job.command), [], [])
+        # its own: the job's counts and state are left alone. Its stage states colour the chips of a run that
+        # isn't live (one clicked in the Queue tab), which otherwise all looked as if nothing had run.
+        scratch = EventTracker(Job(tool=self.job.tool, command=self.job.command, start_stage=self.job.start_stage),
+                               list(stages or []), [])
+        self._log_states = scratch.stage_state
         for ln in lines:
             if ln.startswith("@ "):
                 try:
@@ -231,14 +291,14 @@ class ProgressPanel(QWidget):
         self._paint_chips()
 
     def _paint_chips(self) -> None:
-        states = self.tracker.stage_state if self.tracker else {}
+        states = self.tracker.stage_state if self.tracker else self._log_states
         for s, lab in self._chips.items():
             st = states.get(s, "done" if self.job and self.job.status == "done" else "pending")
-            if self.job and self.job.status == "failed" and st == "running":
-                st = "failed"
+            if self.job and self.job.status in ("failed", "cancelled") and st == "running":
+                st = self.job.status           # the stage it stopped in, not still "running"
             bg, fg = CHIP.get(st, CHIP["pending"])
             lab.setStyleSheet(f"background:{bg}; color:{fg}; border-radius:9px; padding:2px 10px;")
-            lab.setToolTip(st)
+            lab.setToolTip(CHIP_TIP.get(st, st))
 
     def update_job(self) -> None:
         job = self.job
@@ -246,12 +306,15 @@ class ProgressPanel(QWidget):
             return
         txt = status_html(job.status)
         if job.warnings:
-            txt += f"  <span style='color:#f0b429'>{job.warnings} warning{'s' if job.warnings != 1 else ''}</span>"
+            txt += (f"&nbsp;&nbsp;·&nbsp;&nbsp;<span style='color:{WARN_COLOUR}'>"
+                    f"{job.warnings} warning{'s' if job.warnings != 1 else ''}</span>")
         self.status.setText(txt)
-        more = ""
-        if job.exit_code not in (None, 0, 3) and job.status != "cancelled":
-            more = f"(exit {job.exit_code}: {EXIT_TEXT.get(job.exit_code, 'error')})"
-        self.status_more.setText(more)
+        # the exit code is the command line's word for the status beside it: a tooltip, and on screen only when
+        # it is one the window has no word for
+        code = job.exit_code
+        self.status.setToolTip(f"Exit code {code}: {EXIT_TEXT.get(code, 'error')}" if code not in (None, 0) else "")
+        self.status_more.setText(f"(exit {code})" if code is not None and code not in EXIT_TEXT
+                                 and job.status != "cancelled" else "")
         t = self.tracker
         if t and job.status == STATUS_RUNNING:
             frac = t.fraction
@@ -265,28 +328,73 @@ class ProgressPanel(QWidget):
             self.session_lab.setText(t.session or "")
         else:
             self.bar.setRange(0, 1000)
-            self.bar.setValue(1000 if job.status in ("done", "paused", "resumed") else 0)
+            self.bar.setValue(1000 if job.status in ("done", "paused", "resumed", "failed") else 0)
             self.bar.setFormat(STATUS_TEXT.get(job.status, job.status))
-            self.msg.setText(job.error[:200] if job.error else "")
+            # a failed run's reason is in its banner; beside the bar it said the same again
+            self.msg.setText(job.error[:200] if job.error and job.status != STATUS_FAILED else "")
             self.session_lab.setText("  ".join(f"{k} → {v}" for k, v in list(job.sessions.items())[:3]))
+        self._colour_bar(job.status)
         self._paint_chips()
         if job.status == STATUS_PAUSED:
-            nxt = job.resume_from or "?"
+            nxt = job.resume_from or "the next stage"
+            again = ", and pauses again at the next review point" if job.resume_review else ""
+            if "gear check" in (job.review_message or "").lower():
+                # the frames don't match the gear setup: nothing to edit in a list, a choice to make
+                what = (f"Press <b>Continue</b> to use this gear anyway (the run goes on from <b>{_breakable(nxt)}"
+                        f"</b>{again}), or fix the setup in the Gear tab, or pick another one in the Run tab, and run "
+                        f"it again.")
+            else:
+                what = (f"Look at what it found (<b>Open review folder</b>, or <b>Look at it in Results</b>), change "
+                        f"its list if you need to, then press <b>Continue</b>: the run goes on from "
+                        f"<b>{_breakable(nxt)}</b>{again}.")
             self.banner_lab.setText(
-                f"<b>Paused for review.</b> {_breakable(job.review_message)}<br><br>"
-                f"Check the files, edit <i>manifest.csv</i> / <i>calibration_plan.csv</i> etc. if needed, then "
-                f"<b>Continue</b> (runs from <b>{_breakable(nxt)}</b>"
-                f"{', pausing again at the next review point' if job.resume_review else ''}).")
-            self.cont_nopause.setVisible(job.resume_review)
+                f"<b>Paused for review.</b> {_breakable(review_text(job.review_message))}<br><br>{what}")
+            set_applies(self.cont_nopause, job.resume_review,
+                        "There are no later review points: Continue already runs to the end.")
             self.banner.show()
         else:
             self.banner.hide()
+        if job.status == STATUS_FAILED:
+            where = next((s for s, st in self._stage_states().items() if st in ("failed", "running")), "")
+            why = html.escape(job.error.strip()) if job.error else ""
+            self.fail_lab.setText(
+                f"<b>The run failed{' in ' + html.escape(where) if where else ''}.</b>"
+                f"{' ' + _breakable(why) if why else ''}<br><br>"
+                "The log below says what went wrong (<b>Open log file</b> has all of it). Fix what it points to, "
+                "such as a missing file or a setting, then press <b>Run again</b>. If it looks like a fault in "
+                "the tool, <b>Bug report</b> collects what is needed to report it.")
+            self.fail_banner.show()
+        else:
+            self.fail_banner.hide()
+        if job.status == STATUS_NOTHING:
+            title, looks = self.input_hints.get(job.tool, (job.tool, ""))
+            where = f" in <b>{_breakable(job.root)}</b>" if job.root else ""
+            self.nothing_lab.setText(
+                f"<b>{html.escape(title)} found nothing to process</b>{where}."
+                + (f" It looks for: {_breakable(looks)}." if looks else "")
+                + "<br><br>Check the folder in the Run tab (<b>Browse…</b>, or <b>Whole library</b>) and that the "
+                "files are where the tool's README says, then run it again.")
+            self.nothing_banner.show()
+        else:
+            self.nothing_banner.hide()
         self._refresh_buttons()
+
+    def _stage_states(self) -> dict:
+        return dict(self.tracker.stage_state) if self.tracker else dict(self._log_states)
+
+    def _colour_bar(self, status: str) -> None:
+        """The bar in its run's status colour (running blue, paused amber, done green, failed red), not the
+        selection's indigo: the colour means the same as the status beside it."""
+        pal = self.bar.palette()
+        col = STATUS_COLOUR.get(status, STATUS_COLOUR["running"])
+        pal.setColor(QPalette.ColorRole.Highlight, QColor(col))
+        pal.setColor(QPalette.ColorRole.HighlightedText, QColor(NAVY))
+        self.bar.setPalette(pal)
 
     def _refresh_buttons(self) -> None:
         j = self.job
-        self.cancel_btn.setVisible(bool(j and j.status == STATUS_RUNNING))
-        for b, ok, why in ((self.results_btn, bool(j and self._result_folder()), "This run has written no results yet."),
+        for b, ok, why in ((self.cancel_btn, bool(j and j.status == STATUS_RUNNING), "This run isn't going."),
+                           (self.results_btn, bool(j and self._result_folder()), "This run has written no results yet."),
                            (self.log_btn, bool(j and j.log_path), "This run has no log yet."),
                            (self.report_btn, bool(j and j.log_path), "This run has no log yet.")):
             set_applies(b, True)
@@ -330,15 +438,15 @@ class ProgressPanel(QWidget):
             parts = [(WARN_BULLET, True), (WARN_PREFIX.sub("", text), False)]
         else:
             if err or text.startswith("ERROR"):
-                chars.setForeground(QColor("#ff8a80"))
+                chars.setForeground(QColor(LOG_COLOUR["error"]))
             elif text.startswith(("PAUSED", "Run finished", "Finished:")):
-                chars.setForeground(QColor("#7cc4ff"))
+                chars.setForeground(QColor(LOG_COLOUR["milestone"]))
                 chars.setFontWeight(QFont.Weight.Bold)
             elif text.startswith(("###", "==")):
-                chars.setForeground(QColor("#c5cee0"))
+                chars.setForeground(QColor(LOG_COLOUR["heading"]))
                 chars.setFontWeight(QFont.Weight.Bold)
             elif text.startswith("> "):
-                chars.setForeground(QColor("#8f9bb3"))
+                chars.setForeground(QColor(LOG_COLOUR["command"]))
             parts = [(text, False)]
         doc = self.log.document()
         cur = QTextCursor(doc)

@@ -11,12 +11,13 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QFont, QImage, QTextCursor
-from PySide6.QtWidgets import (QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
+from PySide6.QtWidgets import (QLineEdit, QListWidget, QListWidgetItem,
                                QPushButton, QSplitter, QTextBrowser, QVBoxLayout, QWidget)
 
 from ..core import helpdocs
 from ..core.helpdocs import Doc
-from .common import FlowLayout, muted, open_path, open_url, scaled_font
+from . import look
+from .common import FlowLayout, muted, open_path, open_url, scaled_font, set_applies, tool_title
 
 START_DOC = "docs/USER-GUIDE.md"
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp")
@@ -38,6 +39,10 @@ class DocBrowser(QTextBrowser):
         return res
 
 
+BACK_WHY = "No page before this one yet: follow a link first."
+FWD_WHY = "No page after this one: Back first, then Forward returns."
+
+
 class HelpPanel(QWidget):
     def __init__(self):
         super().__init__()
@@ -48,15 +53,24 @@ class HelpPanel(QWidget):
 
         self.list = QListWidget()
         self.list.setMinimumWidth(200)
+        # a long name ends in "…" (whole in its tooltip) instead of the list scrolling sideways
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.list.currentItemChanged.connect(self._item_selected)
 
-        self.back_btn = QPushButton("◀ Back")
-        self.fwd_btn = QPushButton("Forward ▶")
+        self.back_btn = QPushButton()
+        self.fwd_btn = QPushButton()
+        look.decorate(self.back_btn, "left", "Back", "◀")
+        if not look.decorate(self.fwd_btn, "right", "Forward"):
+            self.fwd_btn.setText("Forward ▶")
+        self.fwd_btn.setLayoutDirection(Qt.LayoutDirection.RightToLeft)       # the arrow after the word
         self.start_btn = QPushButton("User guide")
+        self.start_btn.setToolTip("Back to the start of the user guide")
         self.find_edit = QLineEdit()
         self.find_edit.setPlaceholderText("Find in this page")
         self.find_edit.setClearButtonEnabled(True)
         self.find_btn = QPushButton("Find next")
+        self.find_btn.setToolTip("The next place on this page with the text (Enter in the box does the same)")
         self.note = muted()
 
         self.browser = DocBrowser()
@@ -64,13 +78,15 @@ class HelpPanel(QWidget):
         self.browser.setOpenExternalLinks(False)
         self.browser.setFont(scaled_font(self.browser.font(), rel=1.1))      # reading text, a little larger
 
-        self.back_btn.setEnabled(False)
-        self.fwd_btn.setEnabled(False)
+        self.back_btn.setToolTip("The page before this one")
+        self.fwd_btn.setToolTip("The page after this one")
+        set_applies(self.back_btn, False, BACK_WHY)
+        set_applies(self.fwd_btn, False, FWD_WHY)
         self.back_btn.clicked.connect(lambda *_: self.browser.backward())
         self.fwd_btn.clicked.connect(lambda *_: self.browser.forward())
         self.start_btn.clicked.connect(lambda *_: self.show_rel(START_DOC))
-        self.browser.backwardAvailable.connect(self.back_btn.setEnabled)
-        self.browser.forwardAvailable.connect(self.fwd_btn.setEnabled)
+        self.browser.backwardAvailable.connect(lambda on: set_applies(self.back_btn, on, BACK_WHY))
+        self.browser.forwardAvailable.connect(lambda on: set_applies(self.fwd_btn, on, FWD_WHY))
         self.browser.sourceChanged.connect(self._source_changed)
         self.browser.anchorClicked.connect(self._link_clicked)
         self.find_edit.returnPressed.connect(self.find_next)
@@ -106,13 +122,13 @@ class HelpPanel(QWidget):
         self.docs = {}
         self.list.blockSignals(True)
         self.list.clear()
-        self._header("AstroProc")
+        self._header("AstroProc", look.app_icon())
         for d in helpdocs.suite_docs(self.tools_dir):
             self._entry(d, d.title)
         for name, t in tools.items():
             found = helpdocs.tool_docs(name, t.folder)
             if found:
-                self._header(f"{getattr(t, 'title', name)}")
+                self._header(tool_title(t), look.tool_icon(t))          # as the tool list names it
                 for d in found:
                     self._entry(d, d.title)
         self.list.blockSignals(False)
@@ -121,12 +137,16 @@ class HelpPanel(QWidget):
         elif self._current is None and START_DOC in self.docs:
             self.show_rel(START_DOC)
 
-    def _header(self, text: str) -> None:
+    def _header(self, text: str, icon=None) -> None:
         it = QListWidgetItem(text)
+        if icon is not None:
+            it.setIcon(icon)
         f = QFont()
         f.setBold(True)
         it.setFont(f)
-        it.setFlags(Qt.ItemFlag.NoItemFlags)
+        # enabled but not selectable: with no flags at all the heading and its icon were drawn greyed out
+        it.setFlags(Qt.ItemFlag.ItemIsEnabled)
+        it.setToolTip(text)
         self.list.addItem(it)
 
     def _entry(self, d: Doc, label: str) -> None:
@@ -160,7 +180,8 @@ class HelpPanel(QWidget):
         d = self.docs.get(rel)
         path = d.path if d else helpdocs.find_doc(rel, self.tools_dir)
         if path is None:
-            self.note.setText(f"No {rel} was found.")
+            self.note.setText(f"There is no {rel} in the tools folder. If the tool is new or was moved, press "
+                              f"Reload tools (F5).")
             return False
         self._show(path, self._root_of(path))
         return True
@@ -168,7 +189,9 @@ class HelpPanel(QWidget):
     def show_tool_readme(self, tool, parent=None) -> None:
         """The Run tab's README button: the tool's README, here."""
         if not self.show_rel(f"{tool.name}/README.md"):
-            QMessageBox.warning(parent or self, "No README", f"{tool.title} has no README.md in\n{tool.folder}")
+            # said once, in the Help tab's own line (a message box said it a second time)
+            self.note.setText(f"{tool_title(tool)} has no README.md in {tool.folder}. Its folder (Tool folder, in the "
+                              f"Run tab) may have other notes; Check setup says whether the tool is complete.")
 
     def _root_of(self, path: Path) -> Path | None:
         bases = [self.tools_dir, helpdocs.bundled_dir()]
@@ -214,7 +237,8 @@ class HelpPanel(QWidget):
             return
         target = helpdocs.resolve_link(self._current, self._root, path, self.tools_dir)
         if target is None:
-            self.note.setText(f"Not found: {path}")
+            self.note.setText(f"That link points to {path}, which isn't there. The other documents in the list still "
+                              f"work.")
         elif helpdocs.is_markdown(target):
             self._show(target, self._root_of(target) or self._root)
             if frag:

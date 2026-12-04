@@ -141,7 +141,7 @@ yellow banner appears with the tool's message:
 - Runs go one at a time, in order. **Start queue** runs them all.
 - A run that pauses for review stays *Paused* until you **Continue** it, and the queue moves
   on to the next run.
-- **Run selected next**, ▲/▼ to reorder, **Run again**, **Log**.
+- **Run selected next**, the up and down arrows to reorder, **Run again**, **Log**.
 - Click any run to see its log below.
 
 **Results tab.**
@@ -205,7 +205,7 @@ yellow banner appears with the tool's message:
 
 **Gear tab.** Your gear, in one file every tool reads: `_tools\astro_gear.json`.
 
-- **Cameras, Telescopes and lenses, Accessories, Filters, Mounts**: pick a model from the built-in list (the
+- **Cameras, Optics (telescopes and lenses), Accessories, Filters, Mounts**: pick a model from the built-in list (the
   drop-down searches as you type: about 150 cameras — DSLR, mirrorless, ZWO, QHY, Player One — and
   popular telescopes, lenses, reducers, Barlows and mounts) and press **Add**, or **Add custom**
   and type the numbers in. Each built-in entry shows the spec page its numbers came from; entries
@@ -221,7 +221,7 @@ yellow banner appears with the tool's message:
   **Lock to this camera** on one telescope setup per camera to force it for that camera's frames with no
   lens focal length in EXIF (a telescope on a T-ring), whatever the scale says. Frames with a lens focal length are matched to your lens setups (a zoom: any focal
   length in its range).
-  **▲ Move up / ▼ Move down** (Alt+Up, Alt+Down) put the selected setup where you want it in the list.
+  **Move up / Move down** (Alt+Up, Alt+Down) put the selected setup where you want it in the list.
   The order is saved in the gear file and is the order of the setup pick lists in the Run tab and the
   Planner. It also decides between two lens setups that fit a frame equally well.
   Each setup also lists the **filters in the light path** and the **filter wheel** (the ones a frame's FILTER
@@ -234,7 +234,7 @@ yellow banner appears with the tool's message:
 
 **Site tab.** Where you observe from, in one file every tool reads: `_tools\astro_site.json`
 (not part of the repository; `astro_site.example.json` shows the format). Keep as many sites as you
-observe from: *Add site*, *Remove site*, and ▲/▼ to reorder. eclipseproc matches the frames' GPS to the nearest one (within
+observe from: *Add site*, *Remove site*, and the up and down arrows to reorder. eclipseproc matches the frames' GPS to the nearest one (within
 25 km); every other tool uses the first in the list, so put your main site first. *Lock to this
 site* makes every tool use that one and skips the GPS matching, as a camera's locked gear setup does.
 Each site has a name, latitude and
@@ -297,6 +297,9 @@ ASTAP as the tools do with their own settings files; an `astap_path` set only in
 profile isn't seen. AstroProc doesn't contain the checks: they are in `_tools\doctor.py`, so they
 update with the tools.
 
+**About AstroProc** (the arrow beside the toolbar's **Help**): the version, each tool's version, the
+licence, and links to this guide and the data credits.
+
 **AstroProc settings** (toolbar):
 
 - photo library;
@@ -306,6 +309,11 @@ update with the tools.
   together), for a high-resolution screen or to fit more on a small one. It applies when AstroProc starts
   again; AstroProc offers to restart (not while a run is going). A `QT_SCALE_FACTOR` you set yourself is
   multiplied by it.
+
+**Keyboard.** **Ctrl+Enter** runs the Run tab's run now and **Ctrl+Shift+Enter** adds it to the queue,
+from any tab; **Ctrl+1** to **Ctrl+8** go to the tabs; **F5** reloads the tools, **Ctrl+,** opens
+AstroProc settings and **F1** the Help tab. The full list is in the
+[UI style guide](../docs/UI-STYLE-GUIDE.md#keyboard-and-accessibility).
 
 ## How AstroProc finds and runs tools
 
@@ -330,6 +338,12 @@ For a tool to work fully in AstroProc it follows `astro-pipeline-interface.md`. 
 - options use argparse, so `--help` lists them, with "(repeatable)" in the help of
   repeatable ones;
 - `review_needed`'s message names the resume stage (`--from X`).
+
+## Changing the window
+
+The [UI style guide](../docs/UI-STYLE-GUIDE.md) (also in the Help tab) has the window's colours, text,
+layout helpers, icons and empty states, and a checklist for a change. Its pictures are in
+[`astrogui/ui/art`](astrogui/ui/art/README.md).
 
 ## Tests
 

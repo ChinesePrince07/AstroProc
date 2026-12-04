@@ -45,6 +45,12 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication(argv)
     app.setApplicationName("AstroProc")
     app.setOrganizationName("Astrophotography")
+    # Wayland and Linux docks find the menu entry setup writes (astroproc.desktop), and with it the icon
+    app.setDesktopFileName("astroproc")
+    from .look import app_icon
+    icon = app_icon()
+    if icon is not None:
+        app.setWindowIcon(icon)              # every window: title bar, taskbar, Alt-Tab, the dock
     from .common import apply_dark_theme, install_wheel_guard
     apply_dark_theme(app)
     install_wheel_guard(app)

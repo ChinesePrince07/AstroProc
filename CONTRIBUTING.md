@@ -57,7 +57,9 @@ Then, in a branch of your fork:
 7. **Bump the tool's version and add a `CHANGELOG.md` entry** for the tool you changed. Versions are
    in the tool's `__init__.py`; the changelog says what a user will notice. [Version numbers](#version-numbers)
    says which part to raise.
-8. **Update the docs**: the tool's README, and [`ROADMAP.md`](_tools/ROADMAP.md) if you change a planned
+8. **Changing the AstroProc window?** Follow the [UI style guide](_tools/docs/UI-STYLE-GUIDE.md): its
+   colours, layout helpers, icons and wording, and its checklist (screenshots before and after).
+9. **Update the docs**: the tool's README, and [`ROADMAP.md`](_tools/ROADMAP.md) if you change a planned
    item. Take a finished item out of `ROADMAP.md` (the changelog says it is done), leaving anything still
    open there under *Later*.
 

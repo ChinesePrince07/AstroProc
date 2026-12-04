@@ -12,7 +12,7 @@ from ..core.state import QueueStore
 class _Bridge(QObject):
     """Carries callbacks from the job's reader threads into the GUI thread."""
     event = Signal(str, object)
-    text = Signal(str, str, bool)
+    text = Signal(str, str, bool, int)       # job id, line, is_error, the log file's line count with it
     done = Signal(str)
 
 
@@ -20,7 +20,7 @@ class QueueController(QObject):
     changed = Signal()
     job_started = Signal(object)            # Job
     job_event = Signal(object, object)      # Job, event dict
-    job_text = Signal(object, str, bool)    # Job, line, is_error
+    job_text = Signal(object, str, bool, int)    # Job, line, is_error, the log file's line count with it
     job_finished = Signal(object)           # Job
     queue_state = Signal(bool)              # running the queue?
 
@@ -100,13 +100,20 @@ class QueueController(QObject):
             self._save()
 
     def clear_finished(self) -> None:
-        self.jobs = [j for j in self.jobs if j.status not in FINISHED]
+        """Take finished runs off the list, except a run paused for review (it is waiting for Continue) and the
+        earlier parts of the runs that stay."""
+        keep = {j.id for j in self.jobs if j.status not in FINISHED or j.status == STATUS_PAUSED}
+        by_id = {j.id: j for j in self.jobs}
+        for jid in list(keep):
+            part = by_id.get(by_id[jid].continues)
+            while part is not None and part.id not in keep:
+                keep.add(part.id)
+                part = by_id.get(part.continues)
+        self.jobs = [j for j in self.jobs if j.id in keep]
         self._save()
 
     def retry(self, job: Job, start: bool = True) -> Job:
-        new = Job.from_dict({k: v for k, v in job.to_dict().items()
-                             if k in ("tool", "command", "root", "start_stage", "review", "overwrite", "workers",
-                                      "options", "extra", "profile", "config", "title")})
+        new = job.again()             # every choice: gear setup, site, extra command's title (they were dropped)
         self.add(new, front=True, start=start)
         return new
 
@@ -153,7 +160,7 @@ class QueueController(QObject):
         b = self._bridge
         self.current = JobProcess(job, tool,
                                   on_event=lambda ev: b.event.emit(jid, ev),
-                                  on_text=lambda s, err: b.text.emit(jid, s, err),
+                                  on_line=lambda s, err, n: b.text.emit(jid, s, err, n),
                                   on_done=lambda j: b.done.emit(jid))
         self.current.start()
         self._save()
@@ -167,10 +174,10 @@ class QueueController(QObject):
         if j:
             self.job_event.emit(j, ev)
 
-    def _on_text(self, job_id: str, text: str, err: bool) -> None:
+    def _on_text(self, job_id: str, text: str, err: bool, n: int = 0) -> None:
         j = self.job(job_id)
         if j:
-            self.job_text.emit(j, text, err)
+            self.job_text.emit(j, text, err, n)
 
     def _on_done(self, job_id: str) -> None:
         j = self.job(job_id)

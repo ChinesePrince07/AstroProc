@@ -16,14 +16,26 @@ from .jobs import (STATUS_RUNNING, EventTracker, Job, build_args, now_iso, quote
 from .paths import CREATE_NO_WINDOW, IS_WINDOWS, sub_dir
 
 
-class JobProcess:
-    """on_event(dict), on_text(str, is_error), on_done(job) are called from background threads."""
+def _count_lines(path) -> int:
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return sum(1 for _ in f)
+    except OSError:
+        return 0
 
-    def __init__(self, job: Job, tool: Tool, on_event=None, on_text=None, on_done=None):
+
+class JobProcess:
+    """on_event(dict), on_text(str, is_error), on_done(job) are called from background threads.
+    on_line(str, is_error, n), when given, is called instead of on_text: n is how many lines the log file
+    holds once this line is written, so a window that has just read the file can skip a line it already has."""
+
+    def __init__(self, job: Job, tool: Tool, on_event=None, on_text=None, on_done=None, on_line=None):
         self.job = job
         self.tool = tool
         self.on_event = on_event or (lambda ev: None)
         self.on_text = on_text or (lambda s, err: None)
+        self.on_line = on_line
+        self._lines = 0                      # lines in the log file so far
         self.on_done = on_done or (lambda job: None)
         self.tracker = EventTracker(job, tool.stages, tool.review_points)
         self.proc: subprocess.Popen | None = None
@@ -67,11 +79,20 @@ class JobProcess:
         return bool(self._thread) and not self._finished
 
     # ---------------------------------------------------------------- internals
-    def _write_log(self, text: str) -> None:
+    def _write_log(self, text: str) -> int:
+        """Write a line to the log file; the file's line count after it."""
         with self._lock:
             if self._log:
                 self._log.write(text + "\n")
                 self._log.flush()
+                self._lines += text.count("\n") + 1
+            return self._lines
+
+    def _show(self, text: str, err: bool, n: int) -> None:
+        if self.on_line is not None:
+            self._safe(self.on_line, text, err, n)
+        else:
+            self._safe(self.on_text, text, err)
 
     def _safe(self, fn, *args) -> None:
         """A problem in the GUI's display code must never stop a processing run."""
@@ -81,8 +102,7 @@ class JobProcess:
             self._write_log(f"! (AstroProc display error: {type(e).__name__}: {e})")
 
     def _text(self, text: str, err: bool) -> None:
-        self._write_log(("! " if err else "") + text)
-        self._safe(self.on_text, text, err)
+        self._show(text, err, self._write_log(("! " if err else "") + text))
 
     def _main(self) -> None:
         job = self.job
@@ -93,6 +113,7 @@ class JobProcess:
         job.started = now_iso()
         code: int | None = None
         try:
+            self._lines = _count_lines(job.log_path)
             self._log = open(job.log_path, "a", encoding="utf-8")
             if job.command == "setup":
                 steps = setup_steps(self.tool)
@@ -150,14 +171,14 @@ class JobProcess:
                 except ValueError:
                     ev = None
             if isinstance(ev, dict) and "event" in ev:
-                self._write_log("@ " + line)
+                n = self._write_log("@ " + line)
                 try:
                     text = self.tracker.handle(ev)
                 except Exception as e:   # noqa: BLE001
                     text = f"(AstroProc couldn't read this event: {type(e).__name__}: {e})"
                 self._safe(self.on_event, ev)
                 if text:
-                    self._safe(self.on_text, text, ev.get("event") == "error")
+                    self._show(text, ev.get("event") == "error", n)
             else:
                 self._text(line, False)
         code = self.proc.wait()

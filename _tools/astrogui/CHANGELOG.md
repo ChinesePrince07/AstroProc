@@ -2,6 +2,90 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.2.0
+
+- UI polish: pictures in the app icon's style, and the window's rough edges.
+  - **Icons.** Each tool has its own round badge in the tool list (32 px, beside both lines), the Run tab's
+    title and the Help list, in place of the emoji (which looked different on every system, and 🪐 was missing
+    from older fonts); a tool that can't run gets an amber "!" badge. The toolbar, the main tabs, the Gear tabs,
+    the Planner's tabs and the queue's statuses have small icons; the ▲ ▼ ◀ ▶ buttons and the ★ ✔ ⚠ marks are
+    drawn icons now. Pictures are in `astrogui/ui/art` (see its README), loaded by `ui/look.py`; a missing one
+    falls back to the old character.
+  - **The window has the app icon** (title bar, taskbar, Alt-Tab) also when AstroProc runs from its `.venv`, and
+    on Linux the window is tied to the menu entry (`astroproc.desktop`, `StartupWMClass=AstroProc`).
+  - **Empty views say what to do**: an empty queue, the Results tab before the first run (no more tree showing
+    only "/"), an empty Gear list; the tool list says "Finding tools…" while it waits.
+  - **About AstroProc** (the Help button's menu): the icon, the version, each tool's version, the licence, links
+    to the user guide and the data credits.
+  - The selection and the main button take the icon's indigo; links its periwinkle.
+  - The Run tab shows two lines of a tool's description with More…, so the form starts higher.
+  - The Gear tab's "Telescopes and lenses" tab is "Optics" (the full name in its tooltip), so the tabs fit.
+  - A long setting value (a list of targets) shows from its start, all of it in its tooltip.
+- **Fix**: Check setup opened about 200 px wide (a dialog with a parent starts at 100 x 30, which the fit to the
+  screen kept); it opens at 900 x 640.
+- **Fix**: AstroProc settings squeezed its "Python per tool" rows (text cut off) once there were seven tools; the
+  dialog is as tall as its contents.
+- **Fix**: the Planner's picture panes lost their hint ("… appears here") and stayed blank when there was no
+  picture.
+- A UI style guide for anyone changing the window: `_tools/docs/UI-STYLE-GUIDE.md` (also in the Help tab):
+  colours, text, layout helpers, icons, empty states and a checklist.
+- Second pass of the polish (the GUI audit of 4 December), brought in line with the style guide:
+  - **Running.** Each log line shows once (the live output no longer repeats what the log file already had).
+    A paused or stopped run shown from its log has its stage chips right. The review message says what to
+    check without the tool's command line or another tool's file names. A failed run has a red message that
+    says what failed and what to do, with **Run again**. The bar takes the run's status colour. In a short
+    window the run panel scrolls and the tabs keep their room.
+  - **Words, not command-line names.** Option labels are in sentence case ("Output folder"), with placeholders
+    taken from the help. Settings show readable names with units ("Maximum gap (s)"), Yes/No defaults and the
+    key in the tooltip; a filter that matches nothing says so. Runs in the queue are named by the tool's title,
+    and a continued run is one row with its paused part folded under it. The settings file in a tool's folder
+    is "Tool folder settings". Gear choices are words ("Filter wheel", "DSLR") and counts agree with their
+    number.
+  - **Results**: the summary says whether it covers one run, a target or everything so far; Latest runs are two
+    short lines; picture captions are file names. **Planner**: the status line drops the tool's prefix and is
+    coloured for warnings; the eclipse list says once that it is offline. **Gear**: the Folders tab has an
+    empty state.
+  - **Keyboard**: Ctrl+Enter runs, Ctrl+Shift+Enter queues, Ctrl+1 to Ctrl+8 change tabs, F5 reloads the tools,
+    Ctrl+, opens AstroProc settings. Icon-only buttons have names a screen reader can say. Enter in Choose…'s
+    filter goes to the list instead of closing the dialog. Help's headings are no longer greyed.
+  - Open results folder with no library (or no results yet) says why. Message boxes have titles and curly
+    quotes; Browse… buttons show their word. Check setup groups pytest's warnings into one line.
+  - The style guide gains progress, logs, charts, names, numbers, tool text, message boxes and keyboard
+    sections; colours in the code all come from it (checked by `tests/look_check.py`).
+- Third pass (the GUI audit's re-check): every earlier fix verified, and what it found fixed.
+  - **Fix: Run again** (the failed run's banner, the Queue) dropped the run's gear setup, site and gear
+    confirmation, so a failed run was run again with Auto gear and the usual site. It now repeats every choice
+    (`Job.again()`).
+  - **Fix: Clear finished** also removed runs paused for review, which then couldn't be continued. They stay.
+  - **Fix: Import…** in the Settings tab replaced a saved profile of the same name without asking. It asks, as
+    Save as… does.
+  - **Fix**: with no photo library chosen, the Planner kept its orbit lists in the planning tool's own folder;
+    they go in AstroProc's data folder until there is a library.
+  - Pause messages lose their command line however the tool words it ("continue with: …" in every gear check
+    and in cometproc's reviews), and keep what comes after it (deepskyproc's calibration check). A gear check
+    says what **Continue** does.
+  - A run that found nothing to process says where it looked, what the tool looks for and what to do. A
+    cancelled run's stage chip says "Cancelled here" (it stayed blue). The exit code is in a tooltip.
+  - The first start without a library: the Run tab says so with **Choose library…**; Results says so instead of
+    showing the disk's root folder, and greys what needs a library.
+  - Tool descriptions end at a sentence or a clause break, not mid-phrase ("…then per…"); the blank band under
+    the Folder row is gone. Option placeholders say what the option is for (not "ID"); "ISO", "Filter ND",
+    "F-ratio", "Results folder".
+  - Settings: a value that won't parse is said in words in the tab ("Stack: Sigma: expected a number"), messages
+    name settings that way, the selected setting's whole description shows under the list (a long About was
+    cut), a list reads "natural, eye".
+  - Gear: Save is greyed while there are problems to fix, Revert and Folders' Remove say why they are greyed,
+    "×" in sizes. Planner: a long warning no longer pushes the buttons onto a new line, "85 %", "2 × 1",
+    "Site: Auto (your usual site)" as in the Run tab, an empty Eclipses list says what to do, Plan the selected
+    target is greyed until one is selected. Planner and set-up runs are named by the tool's title.
+  - AstroProc settings: no Windows-only examples on other systems, tools by title, and a folder that doesn't
+    exist is said before OK takes it. Check setup no longer counts missing pytest (only the tests use it) as a
+    warning. Optics history, the picture viewer and many buttons got tooltips, greyed reasons and the right
+    units; form labels end with a colon everywhere; message boxes say what you were doing.
+- `AstroProc --selftest` also checks that the pictures were bundled and draw. New checks `tests/look_check.py`
+  (also: no colour written as a hex outside `common.py`) and `tests/audit_check.py`.
+  Run setup again after the update so the program is rebuilt.
+
 ## 1.1.1
 
 - The icon reads better at small sizes: the aperture blades are pale periwinkle round a near-black

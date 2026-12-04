@@ -242,9 +242,25 @@ def check_tool(env: ToolEnv) -> list[Check]:
             what = "Python set in AstroProc settings" if env.custom else ".venv"
             out_checks.append(Check(g, name, OK, f"{what} ready (Python {version})."))
     if "pytest" in info["missing"]:
-        out_checks.append(Check(g, f"{name}: pytest", WARN, "not installed: run_all_tests skips its tests "
-                                "and reports a failure. Processing is not affected.", run_setup()))
+        # OK, not a warning: only AstroProc's own tests use it, so it was counted as a problem that wasn't one
+        out_checks.append(Check(g, f"{name}: pytest", OK, "not installed. Not needed to process: only AstroProc's own "
+                                "tests (run_all_tests) use it.", run_setup()))
     return out_checks
+
+
+def _one_pytest_line(checks: list[Check]) -> list[Check]:
+    """The tools that miss pytest as one line, not one per tool (seven for a setup without tests): only
+    AstroProc's own tests need it."""
+    missing = [c for c in checks if c.name.endswith(": pytest")]
+    if len(missing) < 2:
+        return checks
+    names = ", ".join(c.name[:-len(": pytest")] for c in missing)
+    first = checks.index(missing[0])
+    rest = [c for c in checks if c not in missing]
+    rest.insert(first, Check(missing[0].group, "pytest (AstroProc's own tests)", OK,
+                             f"not installed for {names}. Not needed to process: only running AstroProc's own "
+                             "tests needs it.", missing[0].fix))
+    return rest
 
 
 def check_tools(envs: list[ToolEnv], tools_dir: Path) -> list[Check]:
@@ -252,7 +268,7 @@ def check_tools(envs: list[ToolEnv], tools_dir: Path) -> list[Check]:
         return [Check("Tools", "tools folder", FAIL, f"no tools found in {tools_dir}.",
                       "Set the tools folder (_tools in the AstroProc folder) in AstroProc settings.")]
     with ThreadPoolExecutor(max_workers=len(envs)) as ex:
-        return [c for checks in ex.map(check_tool, envs) for c in checks]
+        return _one_pytest_line([c for checks in ex.map(check_tool, envs) for c in checks])
 
 
 def python_for(envs: list[ToolEnv], *names: str) -> tuple[str, list[str], bool]:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import os
+import re
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
@@ -14,9 +15,11 @@ from ..core.choose import choose_spec
 from ..core.discovery import Tool
 from ..core.helpparse import MANAGED, OptionSpec
 from ..core.jobs import Job, build_args, quote_cmd
-from .common import (CATEGORY_ICON, ElidedLabel, FlowLayout, breakable, muted, open_path, relax_combo,
-                     scaled_font, set_applies, tool_title,
-                     WrapCheckBox)
+from . import look
+from .common import (BASE_POINT_SIZE, MUTED, STATUS_COLOUR, ElidedLabel, FlowLayout, WrapLabel, breakable, muted, open_path,
+                     relax_combo, scaled_font, set_applies, tool_glyph, tool_title, WrapCheckBox)
+
+PICK_TOOL = "Pick a tool on the left first."
 
 
 def _folder_key(path: str) -> str:
@@ -33,6 +36,7 @@ class RunPanel(QWidget):
     setup_requested = Signal(object)            # Tool
     edit_settings = Signal()
     readme_requested = Signal(object)           # Tool: show its README in the Help tab
+    library_requested = Signal()                # the first run's Choose library… (the main window asks for it)
 
     def __init__(self, app_settings, config_provider, parent=None):
         super().__init__(parent)
@@ -68,10 +72,14 @@ class RunPanel(QWidget):
     def _build_header(self, lay):
         """The header: the tool's title, its buttons and the error box."""
         # -- header
-        self.title = QLabel("Pick a tool on the left")
+        self.title = WrapLabel("Pick a tool on the left")
         self.title.setObjectName("title")
-        self.title.setWordWrap(True)
-        lay.addWidget(self.title)
+        self.title_icon = QLabel()            # the tool's icon (look.tool_icon), beside its name
+        self.title_icon.hide()
+        title_row = QHBoxLayout()
+        title_row.addWidget(self.title_icon, 0, Qt.AlignmentFlag.AlignVCenter)
+        title_row.addWidget(self.title, 1)
+        lay.addLayout(title_row)
         head = FlowLayout()
         self.launcher_lab = ElidedLabel(min_width=60, hint_cap=360)
         self.launcher_lab.setObjectName("muted")
@@ -82,24 +90,42 @@ class RunPanel(QWidget):
         self.setup_btn.clicked.connect(lambda: self.tool and self.setup_requested.emit(self.tool))
         head.addWidget(self.setup_btn)
         self.folder_btn = QPushButton("Tool folder")
+        self.folder_btn.setToolTip("Open the tool's own folder in your file manager")
         self.folder_btn.clicked.connect(lambda: self.tool and open_path(self.tool.folder, self))
         head.addWidget(self.folder_btn)
         self.readme_btn = QPushButton("README")
+        self.readme_btn.setToolTip("Read the tool's README in the Help tab: what it needs, its stages and settings")
         self.readme_btn.clicked.connect(self._open_readme)
         head.addWidget(self.readme_btn)
         lay.addLayout(head)
         self.desc = muted()
+        self.desc.setTextFormat(Qt.TextFormat.RichText)
+        self.desc.linkActivated.connect(self._desc_link)
+        self._desc_full, self._desc_open = "", False
         lay.addWidget(self.desc)
 
         self.error_box = QFrame()
         self.error_box.setObjectName("errorbanner")
         eb = QVBoxLayout(self.error_box)
-        self.error_lab = QLabel()
-        self.error_lab.setWordWrap(True)
+        self.error_lab = WrapLabel()
         self.error_lab.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         eb.addWidget(self.error_lab)
         lay.addWidget(self.error_box)
         self.error_box.hide()
+
+        # the first start without a photo library: say so where you would run something, with the way to fix it
+        self.lib_box = QFrame()
+        self.lib_box.setObjectName("banner")
+        lb = FlowLayout(self.lib_box)
+        lb.setContentsMargins(8, 6, 8, 6)
+        lb.addWidget(WrapLabel("<b>No photo library chosen yet.</b> Nothing can run until you choose the folder "
+                               "that holds your photos."), 1)
+        choose_lib = QPushButton("Choose library…")
+        choose_lib.setToolTip("Pick your photo library: results go into one _processed folder inside it")
+        choose_lib.clicked.connect(self.library_requested.emit)
+        lb.addWidget(choose_lib)
+        lay.addWidget(self.lib_box)
+        self.lib_box.hide()
 
     def _build_source(self, lay):
         """What to process: the folder, and the session chooser."""
@@ -110,8 +136,10 @@ class RunPanel(QWidget):
         lay.addWidget(self.form_box)
 
         g1 = QGroupBox("What to process")
-        g1l = QFormLayout(g1)
+        g1v = QVBoxLayout(g1)
+        g1l = QFormLayout()
         g1l.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        g1v.addLayout(g1l)
         row = FlowLayout()
         self.root = QLineEdit()
         self.root.setMinimumWidth(160)
@@ -119,6 +147,7 @@ class RunPanel(QWidget):
         self.root.textChanged.connect(self._changed)
         row.addWidget(self.root, 1)
         b = QPushButton("Browse…")
+        b.setToolTip("Choose the folder to process")
         b.clicked.connect(self._browse_root)
         row.addWidget(b)
         lib = QPushButton("Whole library")
@@ -131,8 +160,11 @@ class RunPanel(QWidget):
         row.addWidget(self.choose_btn)
         self.choose_dialog = None
         g1l.addRow("Folder:", row)
+        # under the form, not a row of it: as a form row it was given the height of a narrower label and centred
+        # in it, which left a blank band under the Folder row
         self.input_hint = muted()
-        g1l.addRow("", self.input_hint)
+        self.input_hint.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        g1v.addWidget(self.input_hint)
         fl.addWidget(g1)
         return fl
 
@@ -176,7 +208,6 @@ class RunPanel(QWidget):
         self.other_row.setLayout(r2b)
         g2l.addWidget(self.other_row)
         self.other_desc = muted()
-        self.other_desc.setWordWrap(True)
         g2l.addWidget(self.other_desc)
         self.other_radio.toggled.connect(self._command_changed)
         self.all_radio.toggled.connect(self._command_changed)
@@ -186,7 +217,7 @@ class RunPanel(QWidget):
         r3.addWidget(QLabel("Workers:"))
         self.workers = QSpinBox()
         self.workers.setRange(0, 64)
-        self.workers.setSpecialValueText("tool default")
+        self.workers.setSpecialValueText("Tool default")
         self.workers.setToolTip("Parallel processes. Each deep-sky stacking worker needs about 1.2 GB of memory.")
         self.workers.valueChanged.connect(self._changed)
         r3.addWidget(self.workers)
@@ -200,7 +231,7 @@ class RunPanel(QWidget):
         g2l.addLayout(r3)
         r4 = FlowLayout()
         r4.addWidget(QLabel("Gear setup:"))
-        self.gear_box = relax_combo(QComboBox(), 16)
+        self.gear_box = relax_combo(QComboBox(), 22)
         self.gear_box.setToolTip("Your gear from the Gear tab. Auto matches each night's frames to a setup by camera, "
                                  "lens focal length and folder. The run pauses for you to confirm when the frames' "
                                  "EXIF or the measured image scale disagree with the setup.")
@@ -214,11 +245,11 @@ class RunPanel(QWidget):
         g2l.addWidget(self.gear_row)
         r5 = FlowLayout()
         r5.addWidget(QLabel("Site:"))
-        self.site_box = relax_combo(QComboBox(), 16)
+        self.site_box = relax_combo(QComboBox(), 22)       # room for its Auto entry
         self.site_box.setToolTip("Your sites from the Site tab. Auto uses the locked site if there is one; eclipseproc "
                                  "otherwise picks the saved site nearest the frames' GPS, and the other tools the first "
                                  "in the list. A site picked here is used for this run whatever is locked.")
-        self.site_box.addItem("Auto (locked, GPS match, or first)", "auto")
+        self.site_box.addItem("Auto (your usual site)", "auto")
         self.site_box.currentIndexChanged.connect(self._changed)
         r5.addWidget(self.site_box)
         self.site_note = muted()
@@ -246,8 +277,7 @@ class RunPanel(QWidget):
         # -- settings
         g5 = QGroupBox("Settings")
         g5l = QHBoxLayout(g5)
-        self.settings_lab = QLabel()
-        self.settings_lab.setWordWrap(True)
+        self.settings_lab = WrapLabel()
         g5l.addWidget(self.settings_lab, 1)
         eb2 = self.edit_btn = QPushButton("Edit settings…")
         eb2.clicked.connect(self.edit_settings.emit)
@@ -255,18 +285,19 @@ class RunPanel(QWidget):
         fl.addWidget(g5)
 
         # -- command preview and buttons
-        self.cmd = QLabel()
-        self.cmd.setWordWrap(True)
+        self.cmd = WrapLabel()
         self.cmd.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.cmd.setFont(scaled_font(mono=True, rel=0.9))
         self.cmd.setObjectName("muted")
         fl.addWidget(self.cmd)
-        btns = QHBoxLayout()
+        btns = FlowLayout(right=True)  # at the right edge; wraps at a large UI scale instead of widening
         btns.addStretch(1)
         self.queue_btn = QPushButton("Add to queue")
+        self.queue_btn.setToolTip("Put this run at the end of the queue (Ctrl+Shift+Enter)")
         self.queue_btn.clicked.connect(lambda: self._request(False))
         btns.addWidget(self.queue_btn)
         self.run_btn = QPushButton("Run now")
+        self.run_btn.setToolTip("Start this run now (Ctrl+Enter)")
         self.run_btn.setObjectName("primary")
         self.run_btn.clicked.connect(lambda: self._request(True))
         btns.addWidget(self.run_btn)
@@ -297,7 +328,7 @@ class RunPanel(QWidget):
             cur = self.app_settings.tool_state(self.tool.name).get("site_name") or cur
         self.site_box.blockSignals(True)
         self.site_box.clear()
-        self.site_box.addItem("Auto (locked, GPS match, or first)", "auto")
+        self.site_box.addItem("Auto (your usual site)", "auto")
         for n in names:
             self.site_box.addItem(n, n)
         if cur not in ("auto", *names):
@@ -317,6 +348,7 @@ class RunPanel(QWidget):
         else:
             stale = set()
         self.library = library
+        self.lib_box.setVisible(not library)
         if stale:
             for st in self.app_settings.data.get("tools", {}).values():
                 if st.get("root") and _folder_key(st["root"]) in stale:
@@ -325,25 +357,74 @@ class RunPanel(QWidget):
         if not cur or _folder_key(cur) in stale:
             self.root.setText(library)
 
+    # the tool's description: two or three lines, with More… for the rest (it used to push the form down)
+    DESC_SHORT = 170
+
+    @classmethod
+    def short_desc(cls, text: str) -> str:
+        """The start of a description shown before More…: the sentences (or clauses ending in ";") that fit in
+        about 260 characters, else the whole first sentence when it ends by 400, else up to a clause break (a comma
+        or colon outside brackets) with "…". It
+        used to stop mid-phrase ("…then per… More…") in five of the six tools."""
+        ends = [m.end() for m in re.finditer(r"[.;](?=\s|$)", text)]
+        fit = [e for e in ends if 60 <= e <= cls.DESC_SHORT + 90]
+        first = next((e for e in ends if e >= 60), None)
+        if fit:
+            cut = fit[-1]
+        elif first is not None and first <= cls.DESC_SHORT + 230:
+            cut = first
+        else:
+            # no sentence ends soon enough: stop at the last clause break (", " or ": " outside brackets)
+            depth, cut = 0, -1
+            for i, ch in enumerate(text[:cls.DESC_SHORT + 90]):
+                depth += (ch == "(") - (ch == ")")
+                if depth == 0 and ch in ",:" and text[i + 1:i + 2] == " " and i >= 60:
+                    cut = i
+            if cut < 0:
+                cut = text.rfind(" ", 0, cls.DESC_SHORT)
+            return text[:cut if cut > 60 else cls.DESC_SHORT].rstrip(" ,;:(") + "…"
+        return text[:cut].rstrip(";").rstrip() + ("." if text[cut - 1] == ";" else "")
+
+    def _set_desc(self, text: str, open_: bool = False) -> None:
+        self._desc_full, self._desc_open = text, open_
+        short = self.short_desc(text) if text else ""
+        if not text or short.rstrip(".…") == text.rstrip(".") or len(text) <= len(short) + 30 or open_:
+            more = " <a href='less'>Less</a>" if open_ and short.rstrip(".…") != text.rstrip(".") else ""
+            self.desc.setText(html.escape(text) + more)
+            return
+        self.desc.setText(html.escape(short) + " <a href='more'>More…</a>")
+
+    def _desc_link(self, href: str) -> None:
+        self._set_desc(self._desc_full, href == "more")
+
     def set_tool(self, tool: Tool | None) -> None:
         if self.tool is not None and not self._restoring:
             self._remember()
         self.tool = tool
-        for w in (self.setup_btn, self.folder_btn, self.readme_btn):
-            w.setVisible(tool is not None)
+        for w in (self.folder_btn, self.readme_btn):          # greyed with the reason, not hidden (principle 2)
+            set_applies(w, tool is not None, PICK_TOOL)
         if tool is None:
+            set_applies(self.setup_btn, False, PICK_TOOL)
             self.title.setText("Pick a tool on the left")
-            self.desc.setText("")
+            self.title_icon.hide()
+            self._set_desc("")
             self.launcher_lab.setText("")
             self._blank_form("Pick a tool on the left.")
             self.error_box.hide()
             return
-        icon = CATEGORY_ICON.get(tool.category, "✨")
-        if not tool.ok:
-            icon = "⚠"
-        self.title.setText(f"{icon}  {html.escape(tool_title(tool))}  <span style='font-size:10pt;color:#9aa5b1'>"
-                           f"{html.escape(f'{tool.name} {tool.version}'.strip())}</span>")
-        self.desc.setText(tool.description)
+        pm = look.pixmap(look.tool_icon(tool), 32, self)
+        if pm is not None:
+            self.title_icon.setPixmap(pm)
+            prefix = ""
+        else:
+            prefix = tool_glyph(tool) + "  "
+        self.title_icon.setVisible(pm is not None)
+        sub = f"{tool.name} {tool.version}".strip()
+        sub = "" if sub == tool_title(tool) else sub           # a broken tool's title is its name: once is enough
+        self.title.setText(f"{prefix}{html.escape(tool_title(tool))}"
+                           + (f"  <span style='font-size:{BASE_POINT_SIZE}pt; color:{MUTED}'>"     # the base size beside the title
+                              f"{html.escape(sub)}</span>" if sub else ""))
+        self._set_desc(tool.description or "")
         lab = tool.launcher.label if tool.launcher else "no Python found"
         self.launcher_lab.setText(f"runs with: {lab}")
         self.launcher_lab.setToolTip(" ".join(tool.launcher.argv) if tool.launcher else "")
@@ -353,8 +434,9 @@ class RunPanel(QWidget):
                                    + ("<b>What to do:</b> click <b>Set up environment…</b> above (needs internet, "
                                       "a few minutes), or run setup in the AstroProc folder for every tool at once. "
                                       "Then click <b>Reload tools</b>." if self._needs_setup()
-                                      else "<b>What to do:</b> fix the problem above, then click <b>Reload tools</b>. "
-                                      "The tool's README (button above) says what it needs."))
+                                      else "<b>What to do:</b> fix the problem above (an old tool: update it to the "
+                                      "version that came with this AstroProc), then click <b>Reload tools</b>. The "
+                                      "tool's README (button above) says what it needs."))
             self.error_box.show()
         else:
             self.error_box.hide()
@@ -364,21 +446,27 @@ class RunPanel(QWidget):
             return
         set_applies(self.form_box, True)
         self._apply_run_buttons()
-        set_applies(self.edit_btn, bool(tool.settings), f"{tool.name} has no settings to edit.")
+        title = tool_title(tool)
+        set_applies(self.edit_btn, bool(tool.settings), f"{title} has no settings to edit.")
         contains = ((tool.info or {}).get("input") or {}).get("contains", "")
-        self.input_hint.setText(f"{tool.name} looks for: {contains}" if contains else "")
+        contains = contains.replace("\\", os.sep)          # the tools write Windows paths ("Cameras\\")
+        if contains.lower().startswith("nothing is read"):
+            hint = contains[:1].upper() + contains[1:]       # astroplan: "Nothing is read: …", not "looks for: nothing"
+        else:
+            hint = f"{tool_title(tool)} looks for: {contains}" if contains else ""
+        self.input_hint.setText(hint)
         self._restoring = True
         self.start_box.clear()
         self.start_box.addItems(tool.stages)
         self.stage_box.clear()
         self.stage_box.addItems(tool.stage_commands)
         for w in (self.one_radio, self.stage_box):
-            set_applies(w, bool(tool.stage_commands), f"{tool.name} has no commands for a single stage.")
+            set_applies(w, bool(tool.stage_commands), f"{title} can't run a single stage on its own.")
         self.other_box.clear()
         for d in tool.extra_commands:
             self.other_box.addItem(d.get("title") or d["name"], d["name"])
         set_applies(self.other_row, bool(tool.extra_commands),
-                    f"{tool.name} has no commands outside its processing stages.")
+                    f"{title} has nothing to run outside its processing stages.")
         self.other_desc.setVisible(False)
         self._restore()
         self._restoring = False
@@ -414,9 +502,9 @@ class RunPanel(QWidget):
             return
         why = ""
         if t.package is None:
-            why = f"There is nothing to set up: no Python package was found in {t.name}'s folder."
+            why = f"There is nothing to set up: no Python package was found in {tool_title(t)}'s folder."
         elif not self._needs_setup():
-            why = f"{t.name} already runs with its own .venv."
+            why = f"{tool_title(t)} already runs with its own environment (.venv)."
         elif self._busy:
             why = "A run is going: set up the environment when it has finished."
         set_applies(self.setup_btn, not why, why)
@@ -429,7 +517,8 @@ class RunPanel(QWidget):
             _, _, _, problems = self.config_provider(self.tool)
             txt = self.summary_provider(self.tool)
             if problems:
-                txt += "<br><span style='color:#ef5350'>" + "<br>".join(problems) + "</span>"
+                txt += (f"<br><span style='color:{STATUS_COLOUR['failed']}'>Not used, fix in the Settings tab: "
+                        + "; ".join(html.escape(p) for p in problems) + "</span>")
             self.settings_lab.setText(txt)
         self._changed()
 
@@ -446,7 +535,8 @@ class RunPanel(QWidget):
             return
         cmd = self.command()
         is_run = cmd == "run"
-        name = self.tool.name
+        name = tool_title(self.tool)
+        what_cmd = self._cmd_words(cmd)
         has_from = self.tool.supports("run", "--from")
         set_applies(self.start_box, is_run and has_from,
                     "Choose All stages to pick where to start." if has_from
@@ -463,15 +553,16 @@ class RunPanel(QWidget):
                               (self.overwrite_cb, "--overwrite", "an overwrite option"),
                               (self.gear_row, "--gear-setup", "a gear setup"),
                               (self.site_row, "--site-name", "a site")):
-            set_applies(w, self.tool.supports(cmd, flag), f"{name} {cmd} doesn't take {what}.")
+            set_applies(w, self.tool.supports(cmd, flag), f"{name} doesn't take {what} for {what_cmd}.")
         spec = choose_spec(self.tool, cmd)
         set_applies(self.choose_btn, True)
         if spec is None:
-            set_applies(self.choose_btn, False, f"{name} {cmd} can't list what it would process, so there is "
-                                                "nothing to tick.")
+            set_applies(self.choose_btn, False, f"{name} can't list what it would process for {what_cmd}, so there "
+                                                "is nothing to tick.")
         else:
+            opt = next((f.spec.label for f in self._fields if spec["option"] in f.spec.flags), None)
             self.choose_btn.setToolTip((spec.get("title") or "Choose") + ": list what the tool finds in this folder "
-                                       f"and tick what to process (fills {spec['option']})")
+                                       "and tick what to process" + (f" (fills {opt})" if opt else ""))
         self.stages_lab.setText("Stages: " + " → ".join(self.tool.stages)
                                 + ("    Review points: " + ", ".join(rp) if rp else ""))
         ex = self.tool.extra(cmd)
@@ -487,6 +578,16 @@ class RunPanel(QWidget):
             self._remember()
         self._build_options(cmd)
         self._changed()
+
+    def _cmd_words(self, cmd: str) -> str:
+        """A command in words, for a greyed control's reason: "a whole run", "the stack stage on its own", or an
+        extra command's title ("Plan a night")."""
+        if cmd == "run":
+            return "a whole run"
+        ex = self.tool.extra(cmd) if self.tool else None
+        if ex is not None:
+            return f"“{ex.get('title') or cmd}”"
+        return f"the {cmd} stage on its own"
 
     def _clear_options(self) -> None:
         set_applies(self.opt_group, True)
@@ -513,19 +614,21 @@ class RunPanel(QWidget):
             self.opt_form.addRow(label, f.widget)
         if not specs:
             self.opt_form.addRow("", muted("None for this command."))
-            set_applies(self.opt_group, False, f"{self.tool.name} {cmd} has no options of its own.")
+            set_applies(self.opt_group, False, f"{tool_title(self.tool)} has no options of its own for "
+                                               f"{self._cmd_words(cmd)}.")
 
     def _field(self, spec: OptionSpec) -> _OptionField:
         tip = spec.help + (f"\n({spec.flag} {spec.metavar or ''})" if spec.flag else "")
         if spec.kind == "switch":
-            cb = WrapCheckBox(spec.help or spec.flag)
+            text = spec.help or spec.label
+            cb = WrapCheckBox(text[:1].upper() + text[1:])         # the tool's help as a label: sentence case
             cb.setToolTip(spec.flag)
             cb.toggled.connect(self._changed)
             return _OptionField(spec, cb, lambda: True if cb.isChecked() else None,
                                 lambda v: cb.setChecked(bool(v)))
         if spec.kind == "choice":
             box = relax_combo(QComboBox(), 12)
-            box.addItem("(tool default)", None)
+            box.addItem("(Tool default)", None)
             for c in spec.choices or []:
                 box.addItem(c, c)
             box.setToolTip(tip)
@@ -539,7 +642,7 @@ class RunPanel(QWidget):
         h = QHBoxLayout(w)
         h.setContentsMargins(0, 0, 0, 0)
         le = QLineEdit()
-        ph = spec.metavar or ""
+        ph = spec.hint
         if spec.repeatable:
             ph += "   (several: separate with ;)"
         le.setPlaceholderText(ph.strip())
@@ -547,8 +650,8 @@ class RunPanel(QWidget):
         le.textChanged.connect(self._changed)
         h.addWidget(le, 1)
         if spec.kind in ("dir", "file"):
-            bb = QPushButton("…")
-            bb.setFixedWidth(32)
+            bb = QPushButton("Browse…")       # its own width: at a fixed 32 px the padding left one dot
+            bb.setToolTip("Choose a folder" if spec.kind == "dir" else "Choose a file")
             bb.clicked.connect(lambda _=False, e=le, s=spec: self._browse_for(e, s))
             h.addWidget(bb)
 
@@ -579,7 +682,8 @@ class RunPanel(QWidget):
             return None
         root = self.root.text().strip() or self.library
         if not root or not Path(root).exists():
-            QMessageBox.warning(self, "Choose", "Choose an existing folder first.")
+            QMessageBox.warning(self, "Choose what to process", "Choose a folder that exists first: type it, or "
+                                "press Browse… or Whole library.")
             return None
         from .choose_dialog import ChooseDialog
         _, cfg, _, _ = self.config_provider(self.tool)
@@ -661,24 +765,28 @@ class RunPanel(QWidget):
         if job.start_stage == (self.tool.stages[0] if self.tool.stages else None):
             job.start_stage = None
         need_root = self.tool.root_required(job.command)
+        title = f"Run {tool_title(self.tool)}"
         if not job.root and need_root:
-            QMessageBox.warning(self, "Run", "Choose the folder to process first.")
+            QMessageBox.warning(self, title, "Choose the folder to process first: press Browse…, or Whole library.")
             return
         if job.root and not Path(job.root).exists():
-            QMessageBox.warning(self, "Run", f"The folder doesn't exist:\n{job.root}")
+            QMessageBox.warning(self, title, f"The folder to process doesn't exist:\n{job.root}\n\nChoose another with "
+                                "Browse…, or press Whole library.")
             return
         missing = [f.spec.label for f in self._fields if f.spec.required and f.get() in (None, "", [])]
         if missing:
-            QMessageBox.warning(self, "Run", "Fill in: " + ", ".join(missing))
+            QMessageBox.warning(self, title, f"Fill in {', '.join(missing)} under Tool options, then press "
+                                f"{'Run now' if now else 'Add to queue'} again.")
             return
         _, _, _, problems = self.config_provider(self.tool)
         if problems:
-            r = QMessageBox.question(self, "Settings", "Some settings have problems:\n\n" + "\n".join(problems)
-                                     + "\n\nRun anyway (those settings keep their previous value)?")
+            r = QMessageBox.question(self, title, "Some settings can't be used:\n\n" + "\n".join(problems)
+                                     + "\n\nRun anyway (those settings keep their previous value)? To fix them, press "
+                                     "No and see the Settings tab.")
             if r != QMessageBox.StandardButton.Yes:
                 return
         if job.overwrite and QMessageBox.question(
-                self, "Overwrite", "Write into the newest existing results folder, replacing what's there?") \
+                self, "Overwrite results", "Write into the newest existing results folder, replacing what's there?") \
                 != QMessageBox.StandardButton.Yes:
             return
         self._remember()

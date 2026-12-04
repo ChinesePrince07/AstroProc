@@ -276,7 +276,7 @@ def describe(e: dict, tzi) -> str:
     hm = sky.hm
     day = e["greatest"].astimezone(tzi).strftime("%Y-%m-%d")
     if not e["confirmed"]:
-        return f"{day}: possible {e['kind']} eclipse (the Moon {abs(e['beta']):.1f} deg from the ecliptic; needs " \
+        return f"{day}: possible {e['kind']} eclipse (the Moon {abs(e['beta']):.1f}° from the ecliptic; needs " \
                "internet to work out)"
     if e["kind"] == "lunar":
         t, loc = e["times"], e["local"]

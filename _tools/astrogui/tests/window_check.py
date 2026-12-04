@@ -243,7 +243,7 @@ check(hp.list.currentItem() is not None and hp.list.currentItem().data(Qt.ItemDa
 hp.follow("https://example.com/page")
 check("https://example.com/page" in ui_common.OPENED, "a web link goes to the browser")
 hp.follow("../no-such-file.md")
-check("Not found" in hp.note.text(), "a dead link says so")
+check("isn't there" in hp.note.text(), "a dead link says so")
 n = len(ui_common.OPENED)
 hp.follow("../sample_data")
 check(len(ui_common.OPENED) == n + 1, "a link to a folder opens the folder")

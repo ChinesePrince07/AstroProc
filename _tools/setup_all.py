@@ -237,7 +237,7 @@ def desktop_entry_text(root: Path = ROOT, program: Path | None = None) -> str:
     if program is not None:
         return ("[Desktop Entry]\nType=Application\nName=AstroProc\n"
                 "Comment=Astrophotography processing tools\n"
-                f"Icon={ICON_NAME}\n"
+                f"Icon={ICON_NAME}\nStartupWMClass=AstroProc\n"
                 f"Exec={_desktop_quote(str(program))}\n"
                 f"Path={root}\nTerminal=false\nCategories=Graphics;Science;\n")
     exe = str(gui / ".venv" / "bin" / "python")
@@ -245,7 +245,7 @@ def desktop_entry_text(root: Path = ROOT, program: Path | None = None) -> str:
     q = _desktop_quote
     return ("[Desktop Entry]\nType=Application\nName=AstroProc\n"
             "Comment=Astrophotography processing tools\n"
-            f"Icon={ICON_NAME}\n"
+            f"Icon={ICON_NAME}\nStartupWMClass=AstroProc\n"
             f"Exec={q(exe)} {q(str(gui / 'astrogui_main.py'))}\n"
             f"Path={gui}\nTerminal=false\nCategories=Graphics;Science;\n")
 
