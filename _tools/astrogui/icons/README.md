@@ -1,7 +1,7 @@
 # AstroProc's icon
 
-A telescope aperture (blades round a star field, one bright star) with an "AP" badge, in navy, violet
-and gold. The SVG files are the sources; the others are made from them.
+A telescope aperture (pale blades round a dark star field, one bright star) with an "AP" badge, in navy,
+periwinkle and gold. The light blades against the dark opening keep the lens readable at 16-32 px. The SVG files are the sources; the others are made from them.
 
 | File | Used by |
 | --- | --- |

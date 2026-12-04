@@ -2,6 +2,13 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.1.1
+
+- The icon reads better at small sizes: the aperture blades are pale periwinkle round a near-black
+  opening (they were mid-blues close to the opening's own colour, so at 16-32 px the lens blurred into one blue
+  disc), the inner violet ring is gone, and the blade gaps and the opening are larger. Same on Windows, macOS
+  and Linux. Run setup again after the update so the program is rebuilt with it. `icons/`.
+
 ## 1.1.0
 
 - AstroProc has an icon: a telescope aperture with an "AP" badge, in navy, violet and gold. It is built
