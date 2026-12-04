@@ -1,5 +1,7 @@
 # AstroProc
 
+[![Tests](https://github.com/mayersjd/AstroProc/actions/workflows/tests.yml/badge.svg)](https://github.com/mayersjd/AstroProc/actions/workflows/tests.yml)
+
 Hands-off processing tools for astrophotography. Point a tool at your photo library and it
 finds its own material, sorts and grades the frames, calibrates, stacks and finishes them,
 and writes the results into one shared `_processed` folder. Your original files are only
@@ -123,8 +125,9 @@ Linux note: AstroProc's window needs the usual Qt system libraries (on Debian/Ub
 `sudo apt install libegl1 libxcb-cursor0 libxkbcommon-x11-0`), and building the program needs `binutils`
 (`sudo apt install binutils`).
 
-macOS note: the setup, the program build and the tools are written for macOS too, but they have not been
-tested on a Mac yet. Reports of what works and what doesn't are welcome (see
+macOS note: the one-click setup and the program build are checked on macOS by the *Build AstroProc*
+workflow (the setup runs, `AstroProc.app` is built and its window opens), but the tools have not been
+used on a Mac with real photos yet. Reports of what works and what doesn't are welcome (see
 [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
 Each tool's README covers its stages, settings and outputs in detail.
@@ -134,7 +137,7 @@ Each tool's README covers its stages, settings and outputs in detail.
 `_tools\run_all_tests.bat` (or `run_all_tests.sh`, or `python run_all_tests.py --quick` in `_tools`) runs every
 tool's tests, each with its own Python, and writes logs to `_tools\_test_logs\`. The tests build
 synthetic data with known answers, so no photos are needed. They run on Windows and Linux
-(macOS is untested).
+(the tests themselves haven't been run on macOS yet).
 
 `pytest` (or `python -m pytest`) from `_tools` also works, in one Python with every
 tool's requirements installed: it runs the pytest-style tests of every tool together (astrocore,
