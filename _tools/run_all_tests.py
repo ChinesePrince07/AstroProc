@@ -57,6 +57,7 @@ SUITES = [
                                     ("interface", ["tests/interface_check.py"], False, False),
                                     ("calibration", ["tests/calibration_check.py"], False, False),
                                     ("phase composite", ["tests/composite_check.py"], False, False),
+                                    ("phase groups", ["tests/phase_groups_check.py"], False, False),
                                     ("solar sessions by date", ["tests/solar_date_check.py"], False, False),
                                     ("HDR corona", ["tests/hdr_check.py"], False, True),
                                     ("timelapse", ["tests/timelapse_check.py"], False, True),

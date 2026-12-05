@@ -546,8 +546,13 @@ def _target_groups(cs, etype, partial, rep, seg_after, seg_before):
             widened += 1
         win = dt.timedelta(seconds=win_s / 2)
         g = [r for r in near if abs(r["_cam"] - t) <= win][:nmax]
-        if len(g) < 2:                                          # nothing in the window: nearest few frames
-            g = near[:3]
+        if len(g) < 2:
+            # too few frames in the window: the nearest few, but only those within twice the window
+            # of the nearest one (a burst, or one frame shot alone), never frames minutes apart,
+            # whose Moons differ (stacked, the crescent smears and the Moon's edge isn't found)
+            g = [r for r in near[:3] if abs(r["_cam"] - near[0]["_cam"]) <= 2 * win]
+        if any({r["path"] for r in g} == {r["path"] for r in h} for h in groups):
+            g = []                                              # the same burst as an earlier phase: once only
         groups.append(g)
     if partial_centre:                       # a phase from the same frames as the centre is left out
         centre_set = {r["path"] for r in groups[-1]}
