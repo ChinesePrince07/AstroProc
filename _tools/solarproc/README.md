@@ -17,7 +17,7 @@ capture.
 
 Run `setup.bat` (`setup.command` or `./setup.sh` on macOS and Linux) in the AstroProc folder, or use
 AstroProc's **Set up environment…** for this tool alone. solarproc also needs
-**astrocore 1.0 or newer** next to it in `_tools` (`_tools\astrocore`): the Sun and Moon pipeline
+**astrocore 1.1.1 or newer** next to it in `_tools` (`_tools\astrocore`): the Sun and Moon pipeline
 (shared with lunarproc, settings included), the stacker, the frame readers, the gear file, the Sun's ephemeris, disc
 finding and mosaics are astrocore's, shared with planetproc and lunarproc.
 
@@ -74,10 +74,15 @@ A mosaic is turned to north only with `finish.camera_pa_deg` (close-ups have no 
 
 ## Eclipses
 
-A capture taken during a solar eclipse (with a site set, in AstroProc's **Site** tab or as
-`general.site_lat`/`site_lon`: between first and
-last contact there; without: within a few hours of greatest eclipse anywhere) is **left to
-eclipseproc**, which makes the phase composite, timelapse and corona: solarproc says so in a warning
+A capture taken during a solar eclipse is **left to eclipseproc**. Where it was taken: the frames' own
+GPS when they recorded one (a phone, a camera with GPS), else the site set in AstroProc's **Site** tab
+or as `general.site_lat`/`site_lon`; the capture counts between first and last contact there (with no
+site at all: within a few hours of greatest eclipse anywhere). Two more cases count, for an eclipse
+seen on a trip: frames whose GPS puts them where an eclipse was seen within 17 h (the camera's clock
+may be in another zone than the computer's), and a capture in a folder named for an eclipse
+("Total Solar Eclipse", "Eclipse 2026"; not "Lunar") within 17 h of one anywhere. An ordinary Sun
+capture on an eclipse's day, with no such GPS or folder name, goes by your site only. These captures go
+to eclipseproc, which makes the phase composite, timelapse and corona: solarproc says so in a warning
 (log, `report.json`, AstroProc) and the capture's status is `handoff`. Set
 `general.eclipse_frames = process` to stack it here anyway: the Moon's disc is then left out of the
 stack and the limb fit.

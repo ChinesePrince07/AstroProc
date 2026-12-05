@@ -894,3 +894,35 @@ def eclipse_at(body: str, t, site: dict | None = None, pad_s: float = ECLIPSE_PA
     if e is None or e["start"] is None or e["end"] is None:
         return None
     return dict(e) if e["start"] - pad <= tu <= e["end"] + pad else None
+
+
+NEAR_ECLIPSE_H = 17.0          # eclipse_near: hours either side of greatest eclipse (eclipseproc's window)
+_NEAR_CACHE: dict = {}
+
+
+def eclipse_near(body: str, t, hours: float = NEAR_ECLIPSE_H) -> dict | None:
+    """An eclipse of `body` ("sun": solar, "moon": lunar) whose greatest eclipse, seen anywhere on
+    Earth, lies within `hours` of t (UTC), or None. For a capture already known to be of an eclipse
+    (its folder says so) whose camera clock or place may be off: the window is wide on purpose, as
+    eclipseproc's (a camera's zone can be up to 14 h off and an eclipse lasts hours). Returns the
+    same keys as eclipse_at, with "start"/"end" the window."""
+    tu = _utc(t)
+    body = body.lower()
+    key = (body, tu.date().isoformat())
+    if key not in _NEAR_CACHE:
+        start = dt.datetime(tu.year, tu.month, tu.day, tzinfo=dt.timezone.utc) - dt.timedelta(hours=20)
+        if body == "moon":
+            e = lunar_eclipse(start, hours=64)
+            _NEAR_CACHE[key] = None if not e.get("type") else (e["type"], e["max"], e.get("umbral_magnitude"))
+        else:
+            e = solar_eclipse(start, hours=64)
+            _NEAR_CACHE[key] = None if not e.get("type") else ("solar", e["max"], None)
+    found = _NEAR_CACHE[key]
+    if found is None:
+        return None
+    typ, mx, mag = found
+    half = dt.timedelta(hours=hours)
+    if abs((tu - mx).total_seconds()) > hours * 3600:
+        return None
+    return {"body": body, "type": typ, "start": mx - half, "end": mx + half, "max": mx, "magnitude": mag,
+            "how": f"within {hours:g} h of greatest eclipse somewhere on Earth"}

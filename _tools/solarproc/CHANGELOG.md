@@ -1,5 +1,9 @@
 # solarproc changelog
 
+## 0.2.7
+
+- **Fix** ([#13](https://github.com/mayersjd/AstroProc/issues/13)): eclipse frames taken away from your saved site go to eclipseproc. A capture counts as an eclipse by where its frames' GPS puts them (over the saved site), by an eclipse seen there within 17 h when the camera's clock is in another zone than the computer's, or by a folder named for an eclipse ("Total Solar Eclipse"; not "Lunar") within 17 h of one anywhere. Before, only the saved site counted, so a trip's eclipse was stacked as ordinary Sun captures and the gear check paused on the corona. An ordinary Sun capture on an eclipse's day with no such GPS or folder name still goes by the saved site. Warnings no longer say "solar solar eclipse". Needs astrocore 1.1.1.
+
 ## 0.2.6
 
 - **Fix**: no SyntaxWarning for an invalid escape in `cli.py`'s docstring on Python 3.12+ (`--help` unchanged).

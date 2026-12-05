@@ -1,5 +1,9 @@
 # lunarproc changelog
 
+## 0.2.7
+
+- **Fix** ([#13](https://github.com/mayersjd/AstroProc/issues/13)): a capture in a folder named for an eclipse ("Lunar Eclipse"; not "Solar") within 17 h of a lunar eclipse goes to eclipseproc, as eclipseproc claims such folders, even when its time falls outside the penumbral contacts (a camera clock in another zone). Needs astrocore 1.1.1.
+
 ## 0.2.6
 
 - **Fix**: no SyntaxWarning for an invalid escape in `cli.py`'s docstring on Python 3.12+ (`--help` unchanged).

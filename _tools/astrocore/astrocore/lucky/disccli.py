@@ -314,7 +314,7 @@ def cmd_file(T: D.DiscTool, args, cfg, rep) -> int:
     except Exception as e:  # noqa: BLE001
         rec["probe_error"] = str(e)
     e = D.eclipse_of(T, rec, cfg)
-    rec["eclipse"] = f"{e['type']} {T.eclipse_label}" if e else ""
+    rec["eclipse"] = D.eclipse_name(T, e) if e else ""
     base = Path(args.out) if args.out else first.parent / f"{T.tool}_{first.stem}"
     out, prev = runs.plan_run_folder(base, T.version, "overwrite" if args.overwrite else "reprocess",
                                      stamp_first=not args.out)

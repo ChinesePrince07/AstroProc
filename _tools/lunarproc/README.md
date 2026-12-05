@@ -15,7 +15,7 @@ capture.
 
 Run `setup.bat` (`setup.command` or `./setup.sh` on macOS and Linux) in the AstroProc folder, or use
 AstroProc's **Set up environment…** for this tool alone. lunarproc also needs
-**astrocore 1.0 or newer** next to it in `_tools` (`_tools\astrocore`): the Sun and Moon pipeline
+**astrocore 1.1.1 or newer** next to it in `_tools` (`_tools\astrocore`): the Sun and Moon pipeline
 it shares with solarproc (settings included), the stacker, the frame readers, the gear file, the Moon's ephemeris, disc
 finding, mosaics and colour are astrocore's.
 
@@ -93,7 +93,9 @@ A mosaic is turned to north from its lit side (or `finish.camera_pa_deg`).
 
 ## Lunar eclipses
 
-A capture taken during a lunar eclipse (between its penumbral contacts) is **left to eclipseproc**,
+A capture taken during a lunar eclipse (between its penumbral contacts, the same wherever the Moon is
+up), or in a folder named for an eclipse ("Lunar Eclipse"; not "Solar") within 17 h of one, is **left to
+eclipseproc**,
 which makes the composite of the Earth's shadow and the timelapse: lunarproc says so in a warning
 (log, `report.json`, AstroProc) and the capture's status is `handoff`. Set
 `general.eclipse_frames = process` to stack it here anyway.

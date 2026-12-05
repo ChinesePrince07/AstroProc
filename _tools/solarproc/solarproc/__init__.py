@@ -8,7 +8,7 @@ interface (info, --json events, list/--only, review/resume, archival run folders
 OpenCV, and astrocore 1.0 or newer next to it in _tools (the shared Sun and Moon pipeline, the stacker, the
 frame sources, the gear file, the Sun's ephemeris, discs and mosaics); `info` works without numpy and OpenCV.
 """
-__version__ = "0.2.6"
+__version__ = "0.2.7"
 
 
 def _find_astrocore() -> bool:
@@ -42,6 +42,6 @@ if not _find_astrocore():
 def need_astrocore():
     """astrocore, checked new enough for solarproc (ImportError saying what to do otherwise)."""
     import astrocore
-    astrocore.require("solarproc", "1.0")
+    astrocore.require("solarproc", "1.1.1")
     astrocore.set_program("solarproc")
     return astrocore

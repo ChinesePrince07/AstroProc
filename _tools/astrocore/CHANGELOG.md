@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- **Fix** ([#13](https://github.com/mayersjd/AstroProc/issues/13)): the Sun and Moon tools' eclipse handoff (`lucky.disctool.eclipse_of`) no longer goes by the saved site alone. The frames' EXIF GPS is the place when they recorded one (`gps_of`), and an eclipse seen there within 17 h also counts (a camera clock in another zone); a capture in a folder named for an eclipse of the tool's body (`named_for_eclipse`) counts within 17 h of one anywhere. New `sunmoon.eclipse_near` (an eclipse within some hours of a time, anywhere on Earth) and `disctool.eclipse_name`/`eclipse_window` (no more "solar solar eclipse"; a window over two days shows its dates). Results change only for captures taken during an eclipse.
+
 ## 1.1.0
 
 - **Stacks at different image scales combined** (`scales`): a disc's centre, size and angle (`disc`), resampling by the ratio of measured image scales (`scale_matrix`, `warp`), a small rotation and shift to line stacks up (`register`), brightness matching (`match_gain`), and combining detail size by detail size (`radial_power`, `frequency_weights`, `combine`): each spatial frequency of the result is a mean of the stacks' weighted by their own signal over noise there, with nothing finer than a stack's own pixels and a planet's rotation counted as a blur. planetproc's combining across Barlows uses it; deepskyproc's combining across focal lengths is meant to. Nothing else changes.

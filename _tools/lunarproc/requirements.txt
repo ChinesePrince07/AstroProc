@@ -3,5 +3,5 @@ opencv-python-headless>=4.8
 scipy>=1.10
 rawpy>=0.19
 exifread>=3.0
-# astrocore >= 0.37 is not installed from here: lunarproc finds it next to itself in _tools
+# astrocore >= 1.1.1 is not installed from here: lunarproc finds it next to itself in _tools
 # (..\astrocore), or in ASTROCORE_PATH. rawpy and exifread are astrocore's, for camera raw files.

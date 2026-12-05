@@ -220,6 +220,70 @@ def test_eclipse_windows():
     assert lunar and lunar["type"] == "total"
 
 
+def test_eclipse_near():
+    near = sunmoon.eclipse_near("sun", dt.datetime(2026, 8, 13, 6, 0, tzinfo=dt.timezone.utc))
+    assert near and near["type"] == "solar" and near["start"] < near["max"] < near["end"]
+    assert sunmoon.eclipse_near("sun", dt.datetime(2026, 8, 14, 6, 0, tzinfo=dt.timezone.utc)) is None
+    assert sunmoon.eclipse_near("sun", dt.datetime(2026, 5, 1, 14, tzinfo=dt.timezone.utc)) is None
+    moon = sunmoon.eclipse_near("moon", dt.datetime(2022, 5, 16, 18, 0, tzinfo=dt.timezone.utc))
+    assert moon and moon["type"] == "total"
+
+
+SAMPLE_ECLIPSE = Path(__file__).resolve().parents[2] / "sample_data" / "library" / "Total Eclipse" / "2026-08-12"
+
+
+def _sun_tool(site):
+    from astrocore.lucky import disctool as D
+    return D, D.DiscTool(tool="solarproc", version="0", body="sun", target="Sun", site_of=lambda cfg: site)
+
+
+def test_eclipse_handoff_away_from_the_saved_site():
+    """Issue #13: Sun frames of an eclipse seen away from the saved site still go to eclipseproc, by
+    the frames' GPS or by a folder named for the eclipse; ordinary Sun captures that day stay."""
+    greenwich = {"lat": 51.4769, "lon": -0.0005, "h": 46.0}
+    D, T = _sun_tool(greenwich)
+    before_c1_at_greenwich = "2026-08-12T16:55:00Z"        # Reykjavik's partial phase has begun, Greenwich's not
+    # no GPS, ordinary folder: the saved site decides, as before
+    rec = {"relpath": "Sun/2026-08-12/IMG_0001.DNG", "files": [], "start_utc": before_c1_at_greenwich}
+    assert D.eclipse_of(T, rec, {}) is None
+    # the folder is named for the eclipse: handed off whatever the site
+    named = dict(rec, relpath="Sun/Total Solar Eclipse/2026-08-12/IMG_0001.DNG")
+    e = D.eclipse_of(T, named, {})
+    assert e and "named for an eclipse" in e["how"]
+    assert D.eclipse_of(T, dict(rec, relpath="Sun/Total Eclipse 2026/IMG_0001.DNG"), {})
+    # a lunar eclipse's folder is not the Sun's eclipse; nor is a folder named so on another day
+    assert D.eclipse_of(T, dict(rec, relpath="Sun and Lunar Eclipse/IMG_0001.DNG"), {}) is None
+    assert D.eclipse_of(T, dict(named, start_utc="2026-05-01T14:00:00Z"), {}) is None
+    # one file processed on its own: its folder's name
+    assert D.named_for_eclipse(T, {"relpath": "IMG_0001.DNG", "files": ["D:/x/Solar Eclipse/IMG_0001.DNG"]})
+    # GPS at a place that saw no eclipse that day (Dallas): an ordinary Sun capture, even with the
+    # saved site elsewhere and the time hours off
+    real_gps = D.gps_of
+    try:
+        D.gps_of = lambda r: {"lat": 32.7767, "lon": -96.7970, "h": 131.0}
+        assert D.eclipse_of(T, dict(rec, start_utc="2026-08-12T21:49:36Z"), {}) is None
+    finally:
+        D.gps_of = real_gps
+    # the frames' GPS (the sample eclipse's DNGs say Reykjavik) wins over the saved site
+    if not (SAMPLE_ECLIPSE / "IMG_0001.DNG").exists():
+        pytest.skip("the sample eclipse is not here")
+    readers.install()
+    gps_rec = dict(rec, files=[str(SAMPLE_ECLIPSE / f"IMG_000{i}.DNG") for i in (1, 2, 3)])
+    g = D.gps_of(gps_rec)
+    if g is None:
+        pytest.skip("no EXIF GPS reader here (exifread)")
+    assert abs(g["lat"] - 64.14) < 0.05
+    e = D.eclipse_of(T, gps_rec, {})
+    assert e and e["type"] == "total" and "GPS" in e["how"]
+    assert D.eclipse_name(T, e) == "total solar eclipse" and D.eclipse_name(T, {"type": "solar"}) == "solar eclipse"
+    # the camera's clock read in another zone than its own (hours off): the GPS still places them
+    late = D.eclipse_of(T, dict(gps_rec, start_utc="2026-08-12T21:49:36Z"), {})
+    assert late and "GPS" in late["how"] and "zone" in late["how"]
+    # Moon tools never read GPS: a lunar eclipse is the same wherever the Moon is up
+    M = D.DiscTool(tool="lunarproc", version="0", body="moon", target="Moon", site_of=lambda cfg: greenwich)
+    assert D.eclipse_of(M, gps_rec, {}) is None
+
+
 def test_moon_mask_over_the_sun():
     yy, xx = np.mgrid[0:300, 0:300].astype(np.float32)
     sun_ = synthetic.sun(300, 300, 150, 150, 100, seed=7, spots=())

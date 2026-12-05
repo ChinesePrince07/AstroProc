@@ -125,12 +125,90 @@ def capture_time(rec) -> dt.datetime | None:
     return t + dt.timedelta(seconds=float(rec.get("duration_s") or 0) / 2)
 
 
+GPS_SAMPLE = 3                  # files of a capture whose EXIF GPS is read (first, middle, last)
+ECLIPSE_WORD = "eclipse"
+OTHER_ECLIPSE = {"sun": ("lunar",), "moon": ("solar",)}   # a folder named for the other body's eclipse
+_GPS_CACHE: dict = {}
+
+
+def gps_of(rec) -> dict | None:
+    """Where a capture's frames say they were taken ({"lat", "lon"[, "h"]}, from their EXIF GPS: a
+    phone, a camera with GPS), or None. Videos and FITS carry none."""
+    files = list(rec.get("files") or [])
+    if not files:
+        return None
+    pick = tuple(dict.fromkeys(files[int(i * (len(files) - 1) / max(GPS_SAMPLE - 1, 1))]
+                               for i in range(min(GPS_SAMPLE, len(files)))))
+    if pick not in _GPS_CACHE:
+        found = None
+        try:
+            from .. import frames as F
+            from .. import readers
+            readers.install()
+            for p in pick:
+                try:
+                    g = (F.read_exif(Path(p), gps=True) or {}).get("gps")
+                except Exception:  # noqa: BLE001 - an unreadable header: try the next file
+                    g = None
+                if g and g.get("lat") is not None and g.get("lon") is not None:
+                    found = {"lat": float(g["lat"]), "lon": float(g["lon"]), "h": float(g.get("h") or 0.0)}
+                    break
+        except Exception:  # noqa: BLE001 - no reader: no GPS
+            found = None
+        _GPS_CACHE[pick] = found
+    return _GPS_CACHE[pick]
+
+
+def named_for_eclipse(T: DiscTool, rec) -> bool:
+    """Does the capture's folder say it is of an eclipse of the tool's body ("Total Eclipse",
+    "Solar Eclipse 2024" for the Sun; not "Lunar Eclipse")?"""
+    rel = Path(rec.get("relpath") or rec.get("id") or "").parent
+    if not rel.parts and rec.get("files"):           # one file processed on its own: its folder's name
+        rel = Path(Path(rec["files"][0]).parent.name)
+    path = str(rel).lower()
+    return ECLIPSE_WORD in path and not any(w in path for w in OTHER_ECLIPSE.get(T.body, ()))
+
+
+def eclipse_name(T: DiscTool, e: dict) -> str:
+    """"total solar eclipse", "partial lunar eclipse"; "solar eclipse" when only that is known."""
+    typ = str(e.get("type") or "")
+    return T.eclipse_label if not typ or typ in T.eclipse_label else f"{typ} {T.eclipse_label}"
+
+
+def eclipse_window(e: dict) -> str:
+    """The eclipse's window in UTC, with dates when it spans more than one day."""
+    a, b = e["start"], e["end"]
+    return f"{a:%H:%M}-{b:%H:%M} UTC" if a.date() == b.date() else f"{a:%m-%d %H:%M} to {b:%m-%d %H:%M} UTC"
+
+
 def eclipse_of(T: DiscTool, rec, cfg) -> dict | None:
+    """The eclipse a capture was taken during (frames handed to eclipseproc), or None. Where: the
+    frames' own GPS when they recorded one, else the saved site. With GPS, an eclipse seen there
+    within 17 h also counts (the camera's clock may be in another zone than this computer's). A
+    capture whose folder is named for an eclipse counts when one happened anywhere within 17 h (a
+    trip with no GPS), as eclipseproc claims such folders. Ordinary Sun captures on an eclipse's day
+    with no GPS and no such folder name go by the saved site only."""
     t = capture_time(rec)
     if t is None:
         return None
     try:
-        return sunmoon.eclipse_at(T.body, t, T.site_of(cfg))
+        gps = gps_of(rec) if T.body == "sun" else None    # a lunar eclipse is the same wherever the Moon is up
+        e = sunmoon.eclipse_at(T.body, t, gps or T.site_of(cfg))
+        if e and gps:
+            e["how"] = e["how"].replace("at the site", "where the frames' GPS puts them")
+        if e is None and gps:
+            # the camera's clock may be in another zone than this computer (a trip): the eclipse seen
+            # where the frames were, within 17 h
+            near = sunmoon.eclipse_near(T.body, t)
+            local = near and sunmoon.eclipse_at(T.body, near["max"], gps, pad_s=sunmoon.GLOBAL_SOLAR_HALF_H * 3600)
+            if local:
+                e = dict(local, how="seen where the frames' GPS puts them, within 17 h as the camera clock's zone "
+                                    "is not known")
+        if e is None and named_for_eclipse(T, rec):
+            e = sunmoon.eclipse_near(T.body, t)
+            if e:
+                e["how"] = f"the folder is named for an eclipse, {e['how']}"
+        return e
     except Exception:  # noqa: BLE001 - the ephemeris must not stop the scan
         return None
 
@@ -166,7 +244,7 @@ def build_catalog(T: DiscTool, cfg, rep, only=None) -> dict:
     for c in sorted(cat["captures"], key=lambda c: c["id"]):
         c["output"] = _output_for(T, c, out_root, taken)
         e = eclipse_of(T, c, cfg)
-        c["eclipse"] = f"{e['type']} {T.eclipse_label}" if e else ""
+        c["eclipse"] = eclipse_name(T, e) if e else ""
     captures.apply_edits(cat, folder)
     cat["mosaics"] = []
     for c in cat["captures"]:
@@ -456,8 +534,8 @@ def process_capture(T: DiscTool, rec, cfg, calibration, prog, out, prev=None, ge
     ecl = eclipse_of(T, rec, cfg)
     if ecl:
         result["eclipse"] = {k: ecl[k] for k in ("type", "start", "end", "max", "how", "magnitude")}
-        say = (f"taken during the {ecl['type']} {T.eclipse_label} of {ecl['max']:%Y-%m-%d} "
-               f"({ecl['how']}, {ecl['start']:%H:%M}-{ecl['end']:%H:%M} UTC)")
+        say = (f"taken during the {eclipse_name(T, ecl)} of {ecl['max']:%Y-%m-%d} "
+               f"({ecl['how']}, {eclipse_window(ecl)})")
         if cfg["general"]["eclipse_frames"] != "process":
             result.update(status=HANDOFF, reason=f"{say}: {T.handoff_detail}; {T.tool} left them alone (set "
                                                  f"general.eclipse_frames = process to stack them here anyway)")

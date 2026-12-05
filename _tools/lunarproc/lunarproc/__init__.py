@@ -12,7 +12,7 @@ OpenCV, and astrocore 1.0 or newer next to it in _tools (the shared Sun and Moon
 the frame sources, the gear file, the Moon's ephemeris, discs, mosaics and colour); `info` works
 without numpy and OpenCV.
 """
-__version__ = "0.2.6"
+__version__ = "0.2.7"
 
 
 def _find_astrocore() -> bool:
@@ -46,6 +46,6 @@ if not _find_astrocore():
 def need_astrocore():
     """astrocore, checked new enough for lunarproc (ImportError saying what to do otherwise)."""
     import astrocore
-    astrocore.require("lunarproc", "1.0")
+    astrocore.require("lunarproc", "1.1.1")
     astrocore.set_program("lunarproc")
     return astrocore
