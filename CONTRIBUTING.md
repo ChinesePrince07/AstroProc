@@ -82,10 +82,46 @@ Every change in results is noted in the changelog, whatever the level.
 - **The suite's version is AstroProc's version.** At each suite release, AstroProc's version has
   risen since the last release by at least the largest step of any tool in it: if a tool had a
   minor change, the release is at least a minor one, and if a tool had a major change, it is a
-  major one.
+  major one. The release workflow checks this (see [Releases](#releases)).
 - **Tools still at 0.x** raise the minor number for breaking changes, features and intentional
   changes in results, and the patch number for everything else. A tool goes to 1.0 once it has been
   tested on real user data.
+
+### Releases
+
+A tool's version goes up in the pull request that changes it; that marks a change, not a release. A
+**release** is the whole suite at one commit: a `v<version>` tag, where the version is AstroProc's, with
+ready-made downloads for each system. Each release bundles everything merged since the one before.
+
+**When to release.** Not for every merged pull request:
+
+- **minor or major** (1.3.0, 2.0.0): when new features have built up and are worth announcing;
+- **patch** (1.3.1): when a fix matters to people using the downloads (a crash, wrong results, a broken
+  setup). They get fixes only through a release, while a clone gets them with `git pull`;
+- **no release** for documentation, refactors and small fixes alone: they go out with the next one.
+
+**How** (the maintainer):
+
+1. Merge what goes in. If AstroProc's version hasn't risen by at least the largest step of any tool since
+   the last release ([Version numbers](#version-numbers)), raise it in a pull request of its own, with a
+   CHANGELOG entry that says what the release brings. A new tool, or one going from 0.x to 1.0, counts as a
+   minor step. `python _tools/dev/release_notes.py --check` says whether the version is high enough, and
+   `python _tools/dev/release_notes.py` shows the notes the release will get.
+2. Tag `main` and push the tag: `git tag v1.3.0` and `git push origin v1.3.0`.
+3. The *Release downloads* workflow (`.github/workflows/release.yml`) checks the version rule (a tag that
+   breaks it makes no release), builds the program on Windows, macOS and Linux, packs each with the tagged
+   source, checks that it starts, and makes a **draft** release. Its notes are how to install, the changelogs
+   since the last release (AstroProc's and every tool's whose version moved, from `release_notes.py`), and
+   GitHub's list of the pull requests merged since then.
+4. Read the draft on the Releases page, edit the notes if needed, and **Publish** it.
+
+To try it first, run the workflow by hand (Actions → *Release downloads* → Run workflow): it builds the
+downloads as the run's artifacts, and shows the version check and the notes in the run's summary, without
+making a release. If a tag was wrong, delete it (`git push --delete origin v1.3.0`, `git tag -d v1.3.0`),
+fix it in a pull request and tag again; running again on the same tag replaces the draft's files.
+
+A tool can also be tagged `<tool>-v<version>` (for example `planetproc-v1.1.0`) to mark its own version.
+These tags are bookmarks only: they make no release.
 
 ### Running the checks
 

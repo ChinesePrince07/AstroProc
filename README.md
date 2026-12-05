@@ -71,6 +71,42 @@ produced, and **Show results** in the status bar takes you there when a run ends
 
 ## Getting started
 
+There are two ways to get AstroProc: a ready-made download, or the source with the one-click setup. Both end up
+with the same folder, and both need an internet connection the first time.
+
+### The download (no Git, no build)
+
+1. From the [latest release](https://github.com/mayersjd/AstroProc/releases/latest), download the file for your
+   system and unpack it where you want your AstroProc folder:
+
+   | System  | File | Start |
+   |---------|------|-------|
+   | Windows | `AstroProc-<version>-windows.zip` | `AstroProc.exe` |
+   | macOS (Apple silicon) | `AstroProc-<version>-macos.zip` | `AstroProc.app` (once, first: see below) |
+   | Linux   | `AstroProc-<version>-linux.tar.gz` | `./AstroProc` |
+
+2. Start AstroProc. On its first start it offers **Set up all tools**: say yes, and it gives every tool its own
+   Python environment, downloading [uv](https://docs.astral.sh/uv) and Python 3.13 for them (you don't need
+   Python installed). This takes a while; the log shows how it goes. It also makes a desktop shortcut (Windows)
+   or an application menu entry (Linux).
+3. Then choose your photo library, set up your gear and try a tool: steps 3 and 4 of the source below.
+
+The programs aren't signed, so the system warns the first time:
+
+- **Windows**: "Windows protected your PC". Click **More info**, then **Run anyway**.
+- **macOS**: an app downloaded from the internet carries a quarantine mark, and an unsigned one is then refused
+  ("can't be opened") or run from a hidden copy that can't see the `_tools` folder beside it. Clear the mark
+  once, in Terminal, on the unpacked folder:
+  `xattr -dr com.apple.quarantine ~/Downloads/AstroProc-<version>-macos` (your folder's path; you can drag
+  the folder into the Terminal window to type it). Then double-click `AstroProc.app`. The download is built for
+  Apple silicon; on an Intel Mac use the source and `setup.command`.
+
+To update, download the new release and unpack it beside the old one; copy your `_tools/astro_gear.json` and
+`_tools/astro_site.json` across (your photos, results and AstroProc's settings are elsewhere and stay as they
+are).
+
+### The source (Git and the one-click setup)
+
 1. Clone this repository where you want your AstroProc folder:
    `git clone https://github.com/mayersjd/AstroProc.git` (or download the ZIP and unpack it).
 2. Run the one-click setup for your system, in that folder. It installs [uv](https://docs.astral.sh/uv) (a small Python
@@ -86,7 +122,7 @@ produced, and **Show results** in the status bar takes you there when a run ends
 
    All three do the same thing through `_tools/setup_all.py`, which you can also run yourself
    (`--only cometproc,astrogui`, `--rebuild`, `--python 3.12`, `--no-launch`, `--no-shortcut`, `--no-tests`,
-   `--no-exe`, `--rebuild-exe`). It is safe to run again: tools that are ready are skipped. uv's installer comes from `astral.sh`; if you'd rather not pipe it
+   `--no-exe`, `--rebuild-exe`, `--keep-exe`). It is safe to run again: tools that are ready are skipped. uv's installer comes from `astral.sh`; if you'd rather not pipe it
    into a shell, install uv yourself first (any way you like) and the scripts will use it.
 3. In AstroProc, choose your photo library (**AstroProc settings…** → *Photo library*; your photos
    are not copied or moved), set up your gear in the **Gear** tab, then run a tool from the **Run** tab.
@@ -100,15 +136,15 @@ If something doesn't work, click **Check setup** in AstroProc (or run `_tools\do
 `./_tools/doctor.sh`): it checks the tools' environments, ASTAP, disk space, your gear and site files and
 the online services, and names the fix for each problem.
 
-Setup also builds AstroProc itself into a program for your system, at the top of the AstroProc folder:
+With the source, setup also builds AstroProc itself into a program for your system, at the top of the AstroProc folder:
 `AstroProc.exe` (Windows), `AstroProc.app` (macOS: double-click it in Finder) or `AstroProc` (Linux), and
 makes a shortcut to it: **AstroProc** on the Windows desktop, or in the application menu on Linux. Use
 those to start AstroProc later. The first build takes a few minutes and downloads
 [PyInstaller](https://pyinstaller.org); every system builds its own program (one built on Windows can't run
-on a Mac), which is why setup does it rather than the repository carrying it. There is no ready-made
-download of the program: AstroProc is released as source, with this one-click setup.
+on a Mac), which is why setup does it rather than the repository carrying it. The downloads on the releases
+page are this same build, made for each system by GitHub Actions (`.github/workflows/release.yml`).
 
-**After an update** (`git pull`), run setup again. It builds the program again only if AstroProc itself
+**After an update of the source** (`git pull`), run setup again. It builds the program again only if AstroProc itself
 changed; a tool's update never needs that, because the program runs the tools from their own folders.
 `--rebuild-exe` builds it again anyway. If the build can't be done (no internet, or `binutils` missing on
 Linux), setup says why and leaves a small launcher script instead (`AstroProc.bat`, `AstroProc.command`

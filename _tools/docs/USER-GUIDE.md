@@ -5,9 +5,10 @@ own photos. Each tool's own README has the full list of stages and settings.
 
 ## 1. Set up
 
-Follow *Getting started* in the [README](../../README.md): run the one-click setup for your system
-(`setup.bat`, `setup.command` or `setup.sh`, at the top of the AstroProc folder, the clone). It gives
-every tool its own environment and starts AstroProc, the window that runs them all. Your photos stay
+Follow *Getting started* in the [README](../../README.md): either unpack the download for your system and
+start AstroProc, which offers to set up the tools on its first start, or clone the source and run the
+one-click setup (`setup.bat`, `setup.command` or `setup.sh`, at the top of the AstroProc folder). Either way
+every tool gets its own environment, and AstroProc is the window that runs them all. Your photos stay
 where they are: you point AstroProc at them in section 5. You can also run any tool from the command line.
 
 This guide, and every tool's README, are also in AstroProc's **Help** tab (press F1), so you can read
