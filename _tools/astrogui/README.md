@@ -66,7 +66,14 @@ AstroProc takes the folder above `_tools` as the photo library only until you ch
 has one, made on Python 3.13 by the one-click setup. A tool without one, for example in a
 fresh copy of the repository, runs with `py -3.13`, which works only if that Python has the
 tool's packages. To fix that, select the tool and click **Set up environment…**: AstroProc
-creates the tool's `.venv` and installs its `requirements.txt`.
+creates the tool's `.venv` and installs its `requirements.txt`, with the one-click setup beside the tools
+folder (`setup.bat` or `setup.sh`, so no Python is needed on the computer; without one, with the computer's
+Python and pip).
+
+**A downloaded release** (since 1.3) comes with the program but no tool set up. When the program starts and some
+tools have no `.venv`, it offers **Set up all tools**: one run in the queue that runs the one-click setup with
+`--keep-exe --no-launch` (every tool's `.venv`, the desktop shortcut, and the program left as it is). It asks once
+per start; answer **Not now** to set tools up one by one later.
 
 ## Using it
 

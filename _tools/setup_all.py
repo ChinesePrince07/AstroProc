@@ -12,6 +12,8 @@ that uv downloads for you, so nothing needs to be installed beforehand.
     setup_all.py --no-shortcut   don't make the desktop shortcut / menu entry (see below)
     setup_all.py --rebuild-exe   build the AstroProc program again even if AstroProc hasn't changed
     setup_all.py --no-exe        don't build the program: leave a launcher script instead (see below)
+    setup_all.py --keep-exe      keep the program that is already there (a downloaded release's): don't build
+                                 it or set up astrogui's .venv; AstroProc's "Set up all tools" runs this
     setup_all.py --python 3.12   use another Python (3.10 - 3.13 work)
 
 This file lives in _tools, inside your AstroProc folder (the clone). When AstroProc's environment is
@@ -355,6 +357,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="don't build the AstroProc program (exe, app or binary): leave a launcher script instead")
     ap.add_argument("--rebuild-exe", action="store_true",
                     help="build the AstroProc program again even if AstroProc hasn't changed since the last build")
+    ap.add_argument("--keep-exe", action="store_true",
+                    help="keep the AstroProc program that is already there (a downloaded release's): don't build it, "
+                         "and don't set up astrogui's .venv, which only building needs")
     ap.add_argument("--no-tests", action="store_true",
                     help="don't install pytest (what run_all_tests.py needs) into the tools' .venv")
     ap.add_argument("--python", default="3.13", help="Python version uv should use (default 3.13)")
@@ -373,6 +378,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"unknown tool(s): {', '.join(sorted(unknown))}. Known: {', '.join(f.name for f in folders)}")
             return 2
         folders = [f for f in folders if f.name in only]
+    if args.keep_exe:
+        # the program carries its own Python: astrogui's .venv is only for building or running from source
+        folders = [f for f in folders if f.name != "astrogui"]
 
     print(f"Setting up {len(folders)} tool(s) with Python {args.python} (uv downloads it if needed).\n")
     failed = []
@@ -391,7 +399,13 @@ def main(argv: list[str] | None = None) -> int:
     print("Everything is set up.")
     gui_chosen = (not only or "astrogui" in only) and venv_python(HERE / "astrogui").exists()
     program = None
-    if gui_chosen and not args.no_exe:
+    if args.keep_exe:
+        program = ROOT / exe_name()
+        program = program if program.exists() else None
+        gui_chosen = program is not None and not only
+        if program is None:
+            print("No AstroProc program here to keep (--keep-exe); run setup without it to build one.")
+    elif gui_chosen and not args.no_exe:
         print("AstroProc program")
         program = build_program(uv, HERE / "astrogui", args.rebuild_exe)
         if program is None:

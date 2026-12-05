@@ -11,8 +11,8 @@ import subprocess
 import threading
 
 from .discovery import Tool, child_env
-from .jobs import (STATUS_RUNNING, EventTracker, Job, build_args, now_iso, quote_cmd, setup_steps,
-                   status_for_exit, write_config)
+from .jobs import (SETUP_ALL, STATUS_FAILED, STATUS_NOTHING, STATUS_RUNNING, EventTracker, Job, build_args, now_iso,
+                   quote_cmd, setup_all_steps, setup_steps, status_for_exit, write_config)
 from .paths import CREATE_NO_WINDOW, IS_WINDOWS, sub_dir
 
 
@@ -115,7 +115,9 @@ class JobProcess:
         try:
             self._lines = _count_lines(job.log_path)
             self._log = open(job.log_path, "a", encoding="utf-8")
-            if job.command == "setup":
+            if job.command == SETUP_ALL:
+                steps = setup_all_steps(self.tool.folder)
+            elif job.command == "setup":
                 steps = setup_steps(self.tool)
             else:
                 job.config_path = write_config(job, run_dir)
@@ -135,6 +137,8 @@ class JobProcess:
             code = -1
         job.exit_code = code
         job.status = status_for_exit(code, self.cancelled)
+        if job.command in ("setup", SETUP_ALL) and job.status == STATUS_NOTHING:
+            job.status = STATUS_FAILED     # setup's exit 1 is a failure (a tool didn't finish), not "nothing to do"
         if job.status == "failed" and not job.error and code not in (None, -1):
             job.error = f"exit code {code}"
         job.finished = now_iso()

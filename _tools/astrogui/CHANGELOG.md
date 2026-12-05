@@ -2,6 +2,23 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.3.0
+
+- **Set up all tools**, for a downloaded release. The program carries its own Python, but the tools don't, and a
+  new computer may have no Python at all. When the program starts and some tools have no environment yet, it
+  offers to set them all up at once (once per start; **Not now** leaves it). The run goes through the queue and
+  its log, using the one-click setup beside the tools folder (`setup.bat`, `setup.sh`), which installs uv and lets
+  it download Python 3.13 when they are missing. It keeps the program as it is (no build) and adds the desktop
+  shortcut to it.
+- **Set up environment…** for one tool uses the same one-click setup when it is there, so it works without a
+  Python on the computer and gives the tool the same Python 3.13 environment the one-click setup does. Without it
+  (a copy with no `setup.bat`/`setup.sh`), it works as before with the computer's Python and pip.
+- A set-up run that doesn't finish is shown as failed (it showed "found nothing to process").
+- macOS: when the system runs a downloaded `AstroProc.app` from a protected copy (App Translocation, which hides
+  the `_tools` folder beside it), the tool list says so and how to fix it.
+- Setup: `setup_all.py --keep-exe` keeps the program that is already there: no build, and no `.venv` for
+  astrogui, which only building and running from source need.
+
 ## 1.2.0
 
 - UI polish: pictures in the app icon's style, and the window's rough edges.

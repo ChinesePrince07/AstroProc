@@ -14,9 +14,9 @@ from PySide6.QtWidgets import (QApplication, QFrame, QLabel, QLayout, QListWidge
 from .. import __version__
 from ..core.discovery import Tool, discover
 from ..core import jobs as jobs_mod
-from ..core.jobs import STATUS_PAUSED, Job
+from ..core.jobs import SETUP_ALL, STATUS_PAUSED, Job, offer_setup_all
 from ..core import bundle, gearlib, resultslink, sitelib
-from ..core.paths import default_tools_dir, processed_dir
+from ..core.paths import default_tools_dir, processed_dir, translocated
 from ..core.state import AppSettings
 from .app import restart_command
 from . import look
@@ -69,6 +69,7 @@ class MainWindow(QMainWindow):
         self.library = self.app_settings.get("library") or ""
         self.tools: dict[str, Tool] = {}
         self._loading = False
+        self._setup_all_offered = False     # asked once per start (a release's first start)
         self.queue = QueueController(self)
         self.doctor_dialog: DoctorDialog | None = None
 
@@ -372,6 +373,11 @@ class MainWindow(QMainWindow):
         if not tools:
             self.tools_note.setText(f"No tools found in {breakable(str(self.tools_dir))}. Set the tools folder "
                                     f"in AstroProc settings (toolbar).")
+            if translocated():
+                self.tools_note.setText(
+                    "macOS is running AstroProc from a protected copy, so it can't see the _tools folder beside it. "
+                    "Quit AstroProc, run  xattr -dr com.apple.quarantine  on the AstroProc folder in Terminal "
+                    "(see the README), then open AstroProc.app again.")
         else:
             bad = len(tools) - ok
             self.tools_note.setText(f"{ok} of {len(tools)} tools ready"
@@ -381,6 +387,33 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Tools reloaded" if forced else "Ready", 6000)
         if tools:
             self.tool_list.setCurrentRow(sel_row)
+        if not self._setup_all_offered:
+            self._setup_all_offered = True
+            if offer_setup_all(tools, self.tools_dir):
+                QTimer.singleShot(0, self.offer_setup_all)
+
+    def offer_setup_all(self, ask: bool = True) -> bool:
+        """A downloaded release starts with no tool set up: offer to set them all up at once, with the one-click
+        setup (it installs uv and lets it download Python, so nothing has to be installed first). True when the
+        set-up run was queued."""
+        need = offer_setup_all(self.tools.values(), self.tools_dir)
+        busy = any(j.command == SETUP_ALL and j.status in ("queued", "running") for j in self.queue.jobs)
+        if not need or busy:
+            return False
+        if ask:
+            names = ", ".join(tool_title(t) for t in need)
+            r = QMessageBox.question(
+                self, "Set up the tools",
+                f"{len(need)} of {len(self.tools)} tools aren't set up yet ({names}).\n\nSet them all up now? Each "
+                f"gets its own Python environment. This needs internet and takes a while: it downloads Python 3.13 "
+                f"and the tools' packages, and the log shows how it goes. Nothing else on your "
+                f"computer is changed, apart from a desktop shortcut to AstroProc.\n\nNot now: set up a tool later "
+                f"with Set up environment… in its Run tab.")
+            if r != QMessageBox.StandardButton.Yes:
+                return False
+        job = Job(tool=SETUP_ALL, command=SETUP_ALL, root=str(self.tools_dir))
+        self.queue.add(job, front=True, start=True)
+        return True
 
     def _tool_selected(self, item, _prev) -> None:
         if item is None:
@@ -628,7 +661,7 @@ class MainWindow(QMainWindow):
         self.run_panel.set_busy(self.queue.running_job is not None)
         if self.progress.job is job:
             self.progress.update_job()
-        if job.command == "setup":
+        if job.command in ("setup", SETUP_ALL):
             self.load_tools(force=True)
         msg = {"done": "finished", STATUS_PAUSED: "paused for review", "failed": "failed",
                "nothing": "found nothing to process", "cancelled": "was cancelled"}.get(job.status, job.status)

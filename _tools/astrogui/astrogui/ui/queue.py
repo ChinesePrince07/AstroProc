@@ -1,10 +1,13 @@
 """The run queue: jobs run one at a time, in order."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import QObject, Signal
 
 from ..core.discovery import Tool
-from ..core.jobs import (FINISHED, STATUS_CANCELLED, STATUS_PAUSED, STATUS_QUEUED, STATUS_RESUMED, Job)
+from ..core.jobs import (FINISHED, SETUP_ALL, STATUS_CANCELLED, STATUS_PAUSED, STATUS_QUEUED, STATUS_RESUMED, Job,
+                         setup_all_tool)
 from ..core.runner import JobProcess
 from ..core.state import QueueStore
 
@@ -148,8 +151,8 @@ class QueueController(QObject):
             self._start(nxt)
 
     def _start(self, job: Job) -> None:
-        tool = self.tools.get(job.tool)
-        if tool is None or (job.command != "setup" and not tool.ok):
+        tool = setup_all_tool(Path(job.root)) if job.command == SETUP_ALL else self.tools.get(job.tool)
+        if tool is None or (job.command not in ("setup", SETUP_ALL) and not tool.ok):
             job.status = "failed"
             job.error = (f"{job.tool} isn't available" if tool is None else (tool.error or "tool not usable"))
             self._save()

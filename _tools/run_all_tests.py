@@ -85,6 +85,7 @@ SUITES = [
                               ("log keeps lines (real Qt)", ["tests/log_check.py"], False, False),
                               ("setup launcher", ["tests/launcher_check.py"], False, False),
                               ("setup builds the program", ["tests/exe_check.py"], False, False),
+                              ("a downloaded release sets up its tools", ["tests/release_check.py"], False, False),
                               ("outputs easy to find", ["tests/results_check.py"], False, False),
                               ("optics history (real Qt)", ["tests/history_check.py"], False, False),
                               ("one photo library (real Qt)", ["tests/library_check.py"], False, False),

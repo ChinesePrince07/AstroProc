@@ -15,6 +15,12 @@ def is_frozen() -> bool:
     return bool(getattr(sys, "frozen", False))
 
 
+def translocated(executable: str | None = None) -> bool:
+    """True when macOS runs the app from a random read-only copy (App Translocation): a downloaded app that still
+    carries the quarantine mark. It then can't see the _tools folder beside it."""
+    return "/AppTranslocation/" in (executable if executable is not None else sys.executable)
+
+
 def _data_base() -> Path:
     """The per-user data folder's location (not created): %APPDATA%\\AstroProc on Windows."""
     for var in ("ASTROPROC_HOME", "ASTROGUI_HOME"):     # ASTROGUI_HOME: the old name, still honoured

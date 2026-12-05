@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import re
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .discovery import Tool, split_command, system_python, venv_python
+from .paths import IS_WINDOWS, is_frozen
 
 STATUS_QUEUED = "queued"
 STATUS_RUNNING = "running"
@@ -33,7 +35,7 @@ def now_iso() -> str:
 @dataclass
 class Job:
     tool: str
-    command: str = "run"                  # run | <stage> | setup
+    command: str = "run"                  # run | <stage> | setup | setup-all
     root: str = ""
     start_stage: str | None = None        # run --from
     review: bool = False                  # run --review
@@ -83,6 +85,8 @@ class Job:
         if self.title:
             return self.title
         name = TOOL_TITLES.get(self.tool) or self.tool
+        if self.command == SETUP_ALL:
+            return "Set up all tools"
         if self.command == "setup":
             return f"{name}: set up environment"
         head = name if self.command == "run" else f"{name}: {self.title_of_command or self.command}"
@@ -169,7 +173,75 @@ def build_args(job: Job, tool: Tool, config_path: str | None = None) -> list[str
     return args
 
 
+# the command of the job that sets up every tool at once (AstroProc's "Set up all tools"), with the one-click setup
+SETUP_ALL = "setup-all"
+
+
+def setup_script(tools_dir: Path) -> Path | None:
+    """The one-click setup beside the tools folder (setup.bat on Windows, setup.sh elsewhere), when this copy has it.
+
+    It installs uv when it is missing and lets uv download Python 3.13, so it works on a computer with no Python:
+    what a downloaded release needs, since the program carries its own Python but the tools do not."""
+    script = Path(tools_dir).parent / ("setup.bat" if IS_WINDOWS else "setup.sh")
+    return script if script.is_file() and (Path(tools_dir) / "setup_all.py").is_file() else None
+
+
+def setup_script_argv(script: Path, cwd: Path, *args: str, windows: bool = IS_WINDOWS) -> list[str]:
+    """How to run the one-click setup from `cwd`. The script's path is given relative to `cwd`, so cmd.exe never
+    has to take a quoted path apart (`cmd /c "C:\\My Photos\\setup.bat" --only x` is split wrongly)."""
+    try:
+        rel = os.path.relpath(script, cwd)
+    except ValueError:                      # another drive on Windows: no relative path
+        rel = str(script)
+    if windows:
+        return ["cmd", "/d", "/c", rel, *args]
+    return ["sh", rel, *args]
+
+
+def setup_all_tool(tools_dir: Path) -> Tool:
+    """A stand-in tool for the "Set up all tools" job: the queue runs every job with a tool, and this one runs
+    in the tools folder."""
+    return Tool(name=SETUP_ALL, folder=Path(tools_dir), package=None, launcher=None)
+
+
+def setup_all_steps(tools_dir: Path, frozen: bool | None = None) -> list[list[str]]:
+    """Set up every tool's .venv with the one-click setup, keeping the program that runs this (a release's).
+
+    From the program the desktop shortcut is made too (to the program); from source, no shortcut."""
+    script = setup_script(tools_dir)
+    if script is None:
+        raise RuntimeError(f"There is no one-click setup beside {tools_dir} (setup.bat, setup.sh), so the tools "
+                           f"can't be set up from here. Set up each tool with Set up environment… instead.")
+    frozen = is_frozen() if frozen is None else frozen
+    args = ["--keep-exe", "--no-launch"] + ([] if frozen else ["--no-shortcut"])
+    return [setup_script_argv(script, Path(tools_dir), *args)]
+
+
+def tools_without_venv(tools) -> list[Tool]:
+    """The tools that have no .venv of their own (and no Python chosen for them in AstroProc settings)."""
+    return [t for t in tools if t.package and (t.launcher is None or t.launcher.kind not in ("venv", "custom"))]
+
+
+def offer_setup_all(tools, tools_dir: Path, frozen: bool | None = None) -> list[Tool]:
+    """The tools "Set up all tools" would set up, when AstroProc should offer it as it starts: only the program
+    (a downloaded release has no environments yet, and maybe no Python), and only with the one-click setup here."""
+    frozen = is_frozen() if frozen is None else frozen
+    if not frozen or setup_script(tools_dir) is None:
+        return []
+    return tools_without_venv(tools)
+
+
 def setup_steps(tool: Tool) -> list[list[str]]:
+    """Create the tool's .venv and install its requirements: with the one-click setup when this copy has it (it
+    needs no Python on the computer), else with the computer's Python and pip."""
+    script = setup_script(tool.folder.parent)
+    if script is not None:
+        return [setup_script_argv(script, tool.folder, "--only", tool.folder.name, "--keep-exe", "--no-launch",
+                                  "--no-shortcut")]
+    return pip_setup_steps(tool)
+
+
+def pip_setup_steps(tool: Tool) -> list[list[str]]:
     """Create the tool's .venv and install its requirements."""
     vp = venv_python(tool.folder)
     steps: list[list[str]] = []
