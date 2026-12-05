@@ -413,11 +413,12 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **drag and drop a folder** (#27) onto AstroProc to queue it.
 - **recent and favourite folders** (#30) in the Choose… dialog, and recent targets in the Planner.
 - **idea (tier 1, effort S): settings search**, changed values in bold, and a per-setting reset to the default.
-- **idea (tier 1, effort S): keyboard shortcuts** (Run, Queue, Continue, switching tabs) and a cheat sheet in Help.
+- **idea (tier 1, effort S): more keyboard help**: a shortcut for Continue, and a shortcut list in the user
+  guide (Run, Queue and the tabs have shortcuts).
 - **idea (tier 1, effort S): run notes**, a free-text note on a run, kept in `report.json` and shown in Results.
 - **idea (tier 1, effort S): keepers**, star a result and filter the Results tab by stars.
-- **idea (tier 1, effort S): Open folder and Copy path** buttons on every result and log; copy a result
-  picture to the clipboard.
+- **idea (tier 1, effort S): Copy path** buttons on results and logs, Open folder wherever it is still
+  missing, and copying a result picture to the clipboard.
 - **idea (tier 1, effort S): a space check before a run**, from the output size of earlier runs.
 - **idea (tier 2, effort S): an update notice** when `main` has moved on, with a button that pulls and runs
   setup, and a "What's new" page from the changelogs.
@@ -432,8 +433,8 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **idea (tier 1, effort S): export and import one tool's settings** as a file.
 - **idea (tier 1, effort S): CPU and memory use** in the status bar during a run.
 - **idea (tier 2, effort S): printable shooting plans**, the eclipse and target plans as a one-page checklist or PDF.
-- **idea (tier 1, effort S): friendly errors for hand-edited JSON**: the gear, site and settings files
-  checked against a schema, naming the bad line.
+- **idea (tier 1, effort S): schema checks for hand-edited JSON**: the gear, site and settings files
+  checked field by field, naming the bad entry (a file that won't parse is already reported).
 - **idea (tier 1, effort S): a time limit per stage**: a step running far longer than its usual time is
   flagged (or stopped), so a hung run doesn't block the queue.
 - **idea (tier 1, effort S): what changed after an update**: the sample library run again and the outputs

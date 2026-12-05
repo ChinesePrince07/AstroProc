@@ -206,7 +206,9 @@ follow the [Code of Conduct](CODE_OF_CONDUCT.md); security problems are reported
 ## What's next
 
 [`ROADMAP.md`](_tools/ROADMAP.md) lists what is planned for each tool and for the suite; each tool's
-`CHANGELOG.md` says what has been done.
+`CHANGELOG.md` says what has been done. To help, start with the issues labelled
+[good first issue](https://github.com/mayersjd/AstroProc/labels/good%20first%20issue) or
+[help wanted](https://github.com/mayersjd/AstroProc/labels/help%20wanted).
 
 ## Licence
 

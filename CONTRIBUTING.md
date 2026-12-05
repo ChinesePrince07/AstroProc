@@ -13,8 +13,8 @@ Most of the tools are checked on synthetic data with known answers, because that
 maintainer had. Real frames from other cameras and telescopes are the best contribution there is,
 and the [roadmap](_tools/ROADMAP.md) says where they are missing: a smart telescope's nights (Seestar,
 DWARF and the like), comet frames, Moon and Sun captures, mono cameras with filters, CR3, NEF and
-ARW raws. If you can share a few frames, or just run a tool on yours and tell us what broke, open
-an issue. Please:
+ARW raws. If you can share a few frames, or just run a tool on yours and tell us what broke, comment
+on [the real-data issue](https://github.com/mayersjd/AstroProc/issues/31) or open one. Please:
 
 - say what camera, telescope and software made the files;
 - only share what you are happy to have public, and strip location data first (GPS tags in EXIF
@@ -37,6 +37,10 @@ report from AstroProc's **Check setup** button (**Copy report**). Search the ope
 Security problems do not go in public issues: see [SECURITY.md](SECURITY.md).
 
 ## Changing code
+
+Looking for something to work on? See the issues labelled
+[good first issue](https://github.com/mayersjd/AstroProc/labels/good%20first%20issue) and
+[help wanted](https://github.com/mayersjd/AstroProc/labels/help%20wanted).
 
 Open an issue first for anything bigger than a typo, so we agree on the aim before you spend time.
 Then, in a branch of your fork:
