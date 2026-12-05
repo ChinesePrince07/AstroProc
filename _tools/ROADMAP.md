@@ -22,11 +22,17 @@ captures).
 
 ## Where to start
 
-The tier 1 ideas, best first. Each is described in the section named.
+The current direction is a suite that is easy to try and to contribute to. Best first; each is described
+in the section named.
 
-1. **Presets and recipes, with compare** (*The whole suite*, *AstroProc*).
-2. **The field-fill rating as a filter** in the Planner (*astroplan*).
-3. **Your horizon, and several sites** (*astroplan*, with the shared site file).
+1. **Sample data for every tool** (*Clean-up and optimization*).
+2. **All of a planet's captures combined, then derotation** (*planetproc*).
+3. **A synthetic-night generator for contributors** (*Clean-up and optimization*).
+4. **A docs site and a first-run tour** (*Ideas pool*).
+5. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
+
+After those, the tier 1 ideas first: the field-fill rating as a filter, and your horizon and several sites
+(*astroplan*).
 
 ## The whole suite
 
@@ -148,9 +154,21 @@ The tier 1 ideas, best first. Each is described in the section named.
   known asteroids and comets (astroplan's JPL orbit lists, marked approximate), named stars, and more
   catalogues than NGC, IC and Messier (Sharpless, LDN, Barnard, Abell; each needs a licence check like
   OpenNGC's), written into `report.json` so AstroProc can show details on click.
-- **idea (tier 2, effort M): deep-sky mosaics.** Panels registered on their overlaps, brightness and
-  gradients matched, seams blended, and the panels' flats checked for mismatch before blending. Built on
-  `astrocore.mosaic`; the planner is in *astroplan*.
+- **idea (tier 2, effort M-L): fields and focal lengths combined, as modes of integrate.** Integrate already
+  aligns a target's stacks with rotation, shift and scale (the telescope with and without the reducer),
+  matches their brightness and fades in each field's edge, but only within one optics group. The same
+  stage, across optics and fields, in three modes:
+  - **one scale**: every stack resampled to one image scale (the finest the data support, or one chosen)
+    and combined as today, across optics groups (a 200 mm lens night with telescope nights);
+  - **inset**: the widest field is the base, and deeper or sharper stacks are blended in where they cover
+    it, brightness and gradients matched, with a soft edge;
+  - **mosaic**: panels registered on their overlaps, brightness and gradients matched, seams blended, and
+    the panels' flats checked for mismatch before blending.
+
+  One stage rather than a separate tool, since the three share calibration, stacking, registration and
+  matching. What planetproc's combined results also need (resampling by measured image scale, weighting
+  by noise) goes into astrocore with them; `astrocore.mosaic` registers panels today. The mosaic planner is
+  in *astroplan*. **ask:** whether inset keeps the base's scale or resamples it finer, and the default mode.
 - **idea (tier 2, effort M): smart-telescope data (Seestar, DWARF and the like).** Registration already
   allows field rotation, the finish crops to the depth-aware field, and FITS subs are read. Missing: gear
   database entries for these instruments, their FITS header quirks, field-rotation edges checked on real
@@ -210,7 +228,8 @@ serve as regression data for telling a comet from a star.
   2x, 3x): each stack resampled to one scale (the finest the data support among them) by its measured
   image scale before stacking, weighted by its noise; with derotation (below), across a whole night and,
   for Mars, across nights. Today's combined results pool frames of one image scale within the rotation
-  limit only.
+  limit only. The resampling by image scale and the noise weighting are shared with deepskyproc's
+  combining across focal lengths (see *deepskyproc*), in astrocore.
 - **queued: derotation and rotation timelapses** (WinJUPOS-style derotation of several stacks).
   Derotation would also let combined results use captures further apart than the rotation limit.
 - **idea: find the planet from the image or the capture time**, not only from folder names.
@@ -393,7 +412,8 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 
 - **idea (tier 1, effort S): keep the computer awake during a run** (the system's sleep-prevention call),
   so an overnight queue does not stall.
-- **idea (tier 1, effort S): confirm before quitting mid-run**, and offer to resume the queue at the next start.
+- **idea (tier 1, effort S): resume the queue at the next start** after quitting mid-run (quitting already
+  asks first).
 - **idea (tier 1, effort S): drag and drop a folder** onto AstroProc to queue it.
 - **idea (tier 1, effort S): recent and favourite folders** in the Choose… dialog, and recent targets in the Planner.
 - **idea (tier 1, effort S): settings search**, changed values in bold, and a per-setting reset to the default.
