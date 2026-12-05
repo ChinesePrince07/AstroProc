@@ -14,7 +14,7 @@ AstroProc's **Gear** tab edits, and planetproc checks it against every capture (
 
 Run `setup.bat` (`setup.command` or `./setup.sh` on macOS and Linux) in the AstroProc folder. It makes
 planetproc's own Python environment (`.venv`) and installs `requirements.txt` (numpy,
-opencv-python-headless). In AstroProc, **Set up environment…** does the same for this tool alone.
+opencv-python-headless, scipy, Pillow). In AstroProc, **Set up environment…** does the same for this tool alone.
 
 planetproc also needs **astrocore 1.1 or newer** next to it in `_tools` (`_tools\astrocore`), for the
 shared gear file and JPL Horizons; it uses only astrocore's standard-library modules, so nothing
@@ -410,7 +410,7 @@ More frames means less noise, so the combined picture is the least grainy one of
   0.2-0.3" a minute. The frames used come from a window short enough that the centre of the
   disc moves by no more than `combine.max_rotation_blur` (0.5) times the blur measured in the
   captures' stacks; the window with the best frames is used. For a 90 mm telescope on Jupiter
-  that is 3-5 minutes; captures further apart need derotation (not yet; see *Limitations*).
+  that is 3-5 minutes; captures further apart are combined by derotation (below).
 - **Left out**: overexposed captures (nothing to add), captures at another image scale (a Barlow:
   the planet more than 4 % larger), frames of another colour pattern or bit depth, captures that
   start more than 20 minutes after the one before. The log says which and why.
@@ -445,11 +445,52 @@ that combines them, beside the others:
 - **The planet's rotation**: a stack taken minutes from the target's has its details moved; that
   counts against it as a blur (its fine detail weighs less the further they moved), and stacks whose
   details moved more than `combine.scales_max_rotation_blur` (3) times the target's blur, at the disc's
-  centre, are left out. Derotation would let them in (not yet; see *Limitations*).
+  centre, are left out. The derotated result (below) uses them.
 - `report.json` has `combined_scales`: the target, and for each stack its disc size, resampling
   factor, the turn and brightness factor that lined it up, how far the planet turned since the target
   and its mean weight at coarse and at fine detail (`share_coarse`, `share_fine`). Turn it off with
   `--set combine.across_scales=false`.
+
+## Derotation and the rotation timelapse
+
+A planet turns while you photograph it (Jupiter 36 degrees an hour, Saturn 34, Mars 15), so the
+combined results above only use stacks a few minutes apart. Derotation (as WinJUPOS does it) moves
+each stack's details back to where they were at one time, so a whole night's stacks combine:
+
+    _processed\Jupiter\2025-01-10\combined_0255-0350_derotated_processed-<stamp>_v<version>\
+        final.png ...           the night's stacks derotated to one time and combined
+        timelapse.gif           the planet turning (frame_NNN.png in timelapse\)
+
+- **The stacks**: as for the result across image scales (each capture's, a one-scale combined
+  result in place of its captures, every image scale), within `derotate.max_turn_deg` (30 degrees:
+  Jupiter 50 minutes, Mars 2 hours) of the target's time. The target is the finest image scale's stack
+  nearest the middle of the night; the result is the planet at its time.
+- **The globe**: every point of the disc is a point on the planet's globe (its flattening, and the
+  tilt of its axis towards us from the ephemeris), turned about the axis by the rotation between the
+  stack's time and the target's (`planets.<name>.rotation_period_h`; Jupiter's System II), and looked
+  up where it was. The limb darkening (fitted to the target, mu^k) is moved back with it, so the disc's
+  brightness stays where it belongs. Outside the globe (the sky, Saturn's rings beyond it) nothing
+  moves. Any planet with a rotation period works: Jupiter, Saturn and Mars in practice.
+- **The axis's direction** in the picture: on a flattened planet (Jupiter, Saturn's rings) the outline
+  gives its line, and the stacks say which end is north; on a round one (Mars) the stacks alone: the
+  direction that lines their derotated details up best on the target. When no direction does better
+  than leaving the stacks as they are (a featureless disc), no derotated result is written and the log
+  says why.
+- **Combining**: each stack is aligned once more after derotating (a small turn and shift), matched
+  in brightness, and combined detail size by detail size like the result across image scales. Near
+  its own limb (and beyond it, where the far side has turned into view) a stack has nothing; there the
+  others' mean fills in. What derotation leaves of a turn counts as a tenth of it (`derotate.residual`),
+  as a blur against that stack's fine detail.
+- **The timelapse**: a frame every `derotate.timelapse_step_deg` (3) degrees from the first stack's
+  time to the last (at most `timelapse_max_frames`, 60), each the stacks within 30 degrees of it
+  derotated to its time and combined, all finished with the derotated result's own finish (so they don't
+  flicker) and cropped alike, at `timelapse_fps` (8) frames a second.
+- **When**: when a planet's night has two or more stacks further apart than the other combined
+  results allow (one turned more than `derotate.min_turn_blur`, 1, blurs at the disc's centre). Off
+  with `--set derotate.enabled=false`; no timelapse with `--set derotate.timelapse=false`.
+- `report.json` has `derotated` (the target and its time, the axis's direction and how well it fitted,
+  its tilt, the limb darkening, and each stack's turn and weights) and `timelapse` (frames, the turn
+  between them). `index.html` links the timelapse from the result's card.
 
 ## What it handles
 
@@ -593,6 +634,12 @@ in a config to launch it with that file; afterwards run `planetproc post <AS out
   and one across image scales; a 1x and a 2x night combined across scales on the 2x grid, with the
   1x stack adding nothing finer than its pixels. astrocore's `tests/test_scales.py` checks the method
   against a known answer: a fine noisy and a coarse clean stack combine nearer the truth than either.
+- `python -m pytest tests/test_derotate.py`: a textured, limb-darkened globe rendered at several times
+  (the known answer): a stack 14 degrees later derotated back matches the truth, the limb darkening's
+  exponent is measured, the axis is found (Jupiter from the outline and the stacks, a tilted round
+  Mars-like globe from the stacks alone), three noisy stacks derotated and combined come nearer the
+  truth than one alone and than combining them without derotation; and a run over 30 minutes writes the
+  derotated result and a seven-frame timelapse.
 - `python tests/test_planet_gear.py` (or pytest): the ephemeris against Horizons values, the disc
   measurement, matching captures to setups, the settings rule.
 - `python -m pytest tests` runs all of the unit tests above at once (the synthetic check is a script
@@ -609,8 +656,10 @@ in a config to launch it with that file; afterwards run `planetproc post <AS out
   all through a 90 mm Maksutov; other planets and telescopes get their values scaled to their own blur, which is
   untested against hand-made results (make a reference of your own with `planetproc fit`; add
   `--lossy` when the stack is from a phone or other compressed video).
-* No derotation/animation yet (planned: WinJUPOS-style derotation of multiple stacks, rotation
-  timelapses), so combined results only use captures within a few minutes of each other (across
-  image scales, a little further, at a cost in fine detail).
+* Derotation works on one night at a time (Mars across nights is planned). A round planet's axis is
+  found from the stacks alone, so it needs features that turn (a quiet Mars may give no derotated
+  result); a gibbous Mars's phase pulls the measured disc centre a little; Saturn's rings in front of
+  the globe are turned with it. A mirror image (a star diagonal) not marked as mirrored in the gear
+  setup gets the axis's tilt the wrong way round, which matters little except for a tilted Mars.
 * White-balance targets per planet are approximate "natural colour" ratios; set
   `"post": {"white_balance": "none"}` to keep camera colour.

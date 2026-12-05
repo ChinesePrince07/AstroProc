@@ -1,5 +1,6 @@
 numpy>=1.24
 opencv-python-headless>=4.8
+pillow>=10.0      # the rotation timelapse's animated GIF
 scipy>=1.10
 # astrocore >= 0.37 (the shared gear file and JPL Horizons) is not installed from here: planetproc
 # finds it next to itself in _tools (..\astrocore), or in ASTROCORE_PATH. Only its standard-library

@@ -79,6 +79,21 @@ DEFAULTS: dict = {
                                            # (sigma of the finest stack) from its time; nearer ones count less
                                            # at fine detail the further they turned
     },
+    # Derotation (derotate.py): a night's stacks of a planet turned to one time and combined, and a timelapse.
+    "derotate": {
+        "enabled": True,               # write a derotated result when stacks are further apart than the combined
+                                       # results allow
+        "max_turn_deg": 30.0,          # stacks whose planet turned more than this from the target's time are left
+                                       # out of the derotated result (Jupiter: 50 min; Mars: 2 h)
+        "min_turn_blur": 1.0,          # ...and none is written when no stack turned more than this many blurs
+                                       # (sigma) at the disc's centre (the other combined results cover it)
+        "residual": 0.1,               # what derotation leaves of a turn (the globe's shape, the period, the
+                                       # axis), counted as a blur against a stack's fine detail
+        "timelapse": True,             # also a rotation timelapse (timelapse.gif, timelapse/frame_NNN.png)
+        "timelapse_step_deg": 3.0,     # a frame every this many degrees of the planet's rotation
+        "timelapse_max_frames": 60,
+        "timelapse_fps": 8.0,
+    },
     "post": {
         "rgb_align": True,             # line up red and blue on green (atmospheric dispersion)
         "style": "reference",          # 'reference': look like the hand-made results (below) | 'faithful': the

@@ -13,7 +13,7 @@ any stack.
 The planet turns between captures: a stack taken minutes before or after the finest one has its
 details moved by ω R Δt at the disc's centre. That counts against it as a blur of half that size (its
 fine detail weighs less), and stacks whose details moved more than combine.scales_max_rotation_blur
-times the finest stack's blur are left out. Derotation would let them in.
+times the finest stack's blur are left out. The derotated result (derotate.py) uses them.
 
     <library>\\_processed\\Jupiter\\2026-01-10\\combined_0300-0312_scales_processed-<stamp>_v<version>\\
 

@@ -25,10 +25,9 @@ captures).
 The current direction is a suite that is easy to try and to contribute to. Best first; each is described
 in the section named.
 
-1. **Derotation and rotation timelapses** (*planetproc*).
-2. **A synthetic-night generator for contributors** (*Clean-up and optimization*).
-3. **A docs site and a first-run tour** (*Ideas pool*).
-4. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
+1. **A synthetic-night generator for contributors** (*Clean-up and optimization*).
+2. **A docs site and a first-run tour** (*Ideas pool*).
+3. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
 
 After those, the tier 1 ideas first: the field-fill rating as a filter, and your horizon and several sites
 (*astroplan*).
@@ -223,9 +222,13 @@ serve as regression data for telling a comet from a star.
   in a session.
 - **idea: the truth test's calibration grid** extended to finer r0 below 13 mm, for captures blurrier
   than any point of today's grid.
-- **queued: derotation and rotation timelapses** (WinJUPOS-style derotation of several stacks), so
-  combined results (one image scale, and across image scales) use a whole night's captures rather than
-  those within the rotation limit, and, for Mars, captures across nights.
+- **queued: Mars across nights.** Derotation combines a night's stacks; Mars turns only 15 degrees an
+  hour, so a face is seen again about 37 minutes later each night, and stacks of several nights could be
+  derotated together (by longitude, with the disc's size and phase changing between nights).
+- **idea (tier 2, effort S-M): derotation's edges.** The axis of a round planet (Mars) is found from the
+  stacks only, and its gibbous phase biases the disc's centre; Saturn's rings in front of the globe are
+  turned with it. The ephemeris's pole angle and the camera's angle (where known), the terminator, and
+  the rings' own ellipse would each make these sure.
 - **idea: find the planet from the image or the capture time**, not only from folder names.
 - **idea: the truth test picks each capture's settings.** Simulate a capture matched to this one (its
   image scale, measured seeing, signal-to-noise per scale, frame count) and choose by trying them against
@@ -490,7 +493,7 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
   foreground stacked apart, star trails and timelapse frames.
 - **idea (tier 3, effort M-L): meteor detection** in wide-field sequences (builds on the trail search, `astrocore.trails`).
 - **idea (tier 3, effort L): planet maps**: cylindrical maps of Jupiter and Mars from derotated captures, and
-  turning globes (after derotation, *planetproc*).
+  turning globes (from planetproc's derotation).
 - **idea (tier 3, effort M-L): science extras**: sunspot tracking across days (the Sun's rotation), lunar
   crater depths from shadow lengths, exoplanet transits, double-star measurement.
 - **idea (tier 3, effort L): a spectroscopy tool**: star spectra from a slitless grating, calibrated in

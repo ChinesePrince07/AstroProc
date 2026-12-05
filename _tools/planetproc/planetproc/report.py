@@ -98,12 +98,14 @@ def gallery(out_root, results):
                 f'<a href="{html.escape(rel(Path(v) / "final.png"))}" title="{html.escape(Path(v).name)}">'
                 f'v{k}</a>' for k, v in enumerate(older, 1))
             vtxt = f"<br>result {len(vers)} of {len(vers)} &middot; earlier: {links}"
+        gif = out / "timelapse.gif"
+        tl = f'<br><a href="{html.escape(rel(gif))}">rotation timelapse</a>' if gif.exists() else ""
         rows.append(f"""<figure class="card {html.escape(str(r.get('status','')))}">{img}
 <figcaption><b>{html.escape(str(r.get('planet')))}</b> {html.escape(str(r.get('start_utc') or ''))}<br>
 {html.escape(str(r.get('camera') or ''))} &middot; {html.escape(str(r.get('kind') or ''))}<br>
 {st.get('frames_contributing', '–')} of {st.get('frames_total', '–')} frames &middot; {html.escape(str(r.get('status','')))}
 {('<br><span class=w>' + html.escape(warn) + '</span>') if warn else ''}
-{vtxt}<br><small>{html.escape(r.get('id',''))}</small></figcaption></figure>""")
+{tl}{vtxt}<br><small>{html.escape(r.get('id',''))}</small></figcaption></figure>""")
     page = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planetary results</title><style>
 :root{{color-scheme:dark}}body{{background:#0d0f12;color:#ddd;font:14px system-ui,sans-serif;margin:16px}}

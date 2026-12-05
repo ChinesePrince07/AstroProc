@@ -20,14 +20,14 @@ from . import __version__
 from . import calibration as calib
 from astrocore.lucky import flats as lflats
 from . import catalog as catmod
-from . import combine, combine_scales, gearcheck, post, report, runs, stack
+from . import combine, combine_scales, derotate, gearcheck, post, reference, report, runs, stack
 from astrocore.lucky import disctool as D
 from astrocore.lucky import sources
 from .config import non_defaults, planet_profile
 from .events import TOOL, Reporter, write_json
 from astrocore.lucky.imgutil import to_uint16, to_uint8
 
-IMAGE_FILES = ("final.png", "preview.jpg", "quality.png")
+IMAGE_FILES = ("final.png", "preview.jpg", "quality.png", "timelapse.gif")
 NOISE_FILE = "noise_linear.tif"
 GEAR_HELD = "gear_check"          # status of a capture held back by the gear check (nothing written)
 PAUSE_FILE = "gear_pause.json"    # the captures a gear pause held back (resume with --gear-confirmed)
@@ -506,6 +506,71 @@ def stage_scales(results, combined, cfg, rep: Reporter, mode):
     return done
 
 
+def frame_look(post_report, cfg, planet):
+    """The finish of a result (its report's "post") as fixed values for post.process(params=...): the
+    reference's look with the strength, cut, black point and colour the result's own fit chose, so
+    every timelapse frame is finished alike. None for the faithful style (it has no taste to fix)."""
+    if cfg["post"].get("style") == "faithful" or not post_report:
+        return None
+    ref, _same = reference.resolve(cfg["post"].get("reference", "auto"), planet)
+    par = dict(post.FIT)
+    if ref is not None:
+        par.update(ref["params"])
+    sh = post_report.get("sharpen") or {}
+    if sh:
+        par.update(strength=sh["strength"], cut=sh["cut"])
+    else:
+        par["strength"] = 0.0
+    par["black"] = float(post_report.get("black_point") or 0.0)
+    if post_report.get("wb_target"):
+        par["wb_target"] = post_report["wb_target"]
+    return par
+
+
+def finish_frame(img, noise, scale, gear, cfg, planet, lossy, look=None):
+    """A timelapse frame finished like a result's final.png (with `look`, the result's own finish:
+    frame_look), uncropped (the caller crops all alike)."""
+    final, _rep = post.process(img, None if noise is None else noise.copy(), planet_profile(cfg, planet), cfg, scale,
+                               lambda *_a, **_k: None, lossy=lossy, planet=planet,
+                               params=frame_look(look, cfg, planet), optics=optics_of(gear, None), full_frame=True)
+    return final
+
+
+def stage_derotate(results, combined, cfg, rep: Reporter, mode):
+    """Derotated results and rotation timelapses (derotate.py) from this run's stacks: the captures' and
+    the one-scale combined results'. Returns [(record, result, out)]."""
+    done = []
+    for g in derotate.candidates(combine_scales.units(results, combined), cfg):
+        stacks = combine_scales.measure(g)
+        tgt, used, left = derotate.choose(stacks, cfg)
+        if tgt is None:
+            continue
+        for cid, why in left:
+            rep.info(f"derotating: {cid} left out ({why})")
+        crec = derotate.record(used)
+        try:
+            out, prev = runs.plan_run_folder(Path(crec["output"]), __version__,
+                                             "overwrite" if mode == "overwrite" else "reprocess")
+            rep.session_start(crec["id"], str(Path(crec["output"]).parent), out, crec.get("date"))
+            rep.stage_start("process", total=crec.get("n_frames"), text=f"derotating {len(used)} stacks")
+            _r, res = derotate.run((tgt, used), stacks, cfg, out, rep, write_outputs, finish_frame, prev)
+            if Path(out).exists():
+                res = _finish(res, out, time.time() - res.get("elapsed_s", 0), crec, cfg, {})
+            else:
+                res["images"] = []
+            if res.get("status") == "failed":
+                res["warnings"] = res.get("warnings", []) + [f"{crec['id']}: derotating failed: {res.get('reason')}"]
+                res["status"] = "nothing"
+            elif res.get("status") == "nothing":
+                rep.info(f"{crec['id']}: {res.get('reason')}")
+                res["reason"] = None
+            _capture_end(rep, crec, res, out)
+            done.append((crec, res, out))
+        except Exception as e:  # noqa: BLE001 - the stacks' own results are done: never fail the run
+            rep.warning(f"{crec['id']}: derotating failed: {type(e).__name__}: {e}")
+    return done
+
+
 def stage_process(cfg, cat, rep: Reporter, select=None, mode="reprocess", keep_work=False, out_override=None,
                   catalog_path=None, limit=None, library_outputs=True, gear_choice="auto", gear_confirmed=False):
     """Process every selected capture that needs it. Returns (status, summary, outputs).
@@ -599,8 +664,10 @@ def stage_process(cfg, cat, rep: Reporter, select=None, mode="reprocess", keep_w
                 r.pop("_combine", None)
     if library_outputs and not out_override:
         recs = {t[0]["id"]: t[0] for t in todo}
-        combined = combined + stage_scales([(recs[r["id"]], r) for r in results if r.get("id") in recs],
-                                           combined, cfg, rep, mode)
+        pairs = [(recs[r["id"]], r) for r in results if r.get("id") in recs]
+        one_scale = list(combined)
+        combined = combined + stage_scales(pairs, one_scale, cfg, rep, mode)
+        combined = combined + stage_derotate(pairs, one_scale, cfg, rep, mode)
     if combined:
         for crec, cres, cout in combined:
             if cres.get("status") == "ok":

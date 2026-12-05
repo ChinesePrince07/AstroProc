@@ -206,7 +206,7 @@ eclipseproc's and deepskyproc's `session_start` (`source`, `out`, `date`) and
 `"<object> <YYYY-MM-DD>"` for a night and `"<object> combined"` (date
 `combined`) for the integrate and finish stages. planetproc's combined results (a night's
 captures stacked together) are sessions of their own in its process stage, after the captures,
-named `<planet>/<night folder>/combined_<HHMM>-<HHMM>` (`..._scales` for those across image scales). `session_start.out` is the folder actually written (the
+named `<planet>/<night folder>/combined_<HHMM>-<HHMM>` (`..._scales` for those across image scales, `..._derotated` for a night's stacks derotated to one time). `session_start.out` is the folder actually written (the
 run's stamped folder). A GUI should ignore event types it doesn't know.
 
 ## Exit codes
