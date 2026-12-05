@@ -122,7 +122,13 @@ ready-made downloads for each system. Each release bundles everything merged sin
 To try it first, run the workflow by hand (Actions → *Release downloads* → Run workflow): it builds the
 downloads as the run's artifacts, and shows the version check and the notes in the run's summary, without
 making a release. If a tag was wrong, delete it (`git push --delete origin v1.3.0`, `git tag -d v1.3.0`),
-fix it in a pull request and tag again; running again on the same tag replaces the draft's files.
+fix it in a pull request and tag again. Running again on a tag whose draft still exists replaces the
+draft's files but **keeps its old notes**.
+
+**To put a release off** until more is merged, delete the draft on the Releases page (the tag stays), then
+delete the tag as above. When ready, check the version again and tag `main`: a fresh draft is built, with
+new notes. A version that was never published can be used again; once a release is published, leave its tag
+where it is and release a new version.
 
 A tool can also be tagged `<tool>-v<version>` (for example `planetproc-v1.1.0`) to mark its own version.
 These tags are bookmarks only: they make no release.
