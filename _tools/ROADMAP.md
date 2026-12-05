@@ -18,15 +18,15 @@ here; do not repeat the status in both places. See [`CONTRIBUTING.md`](../CONTRI
 **Real data wanted.** Every tool is tested on synthetic data with known answers; real frames from
 cameras and telescopes the maintainer doesn't own are the most useful contribution, and several items
 below wait for them (comets, narrowband, smart telescopes, H-alpha Sun, the first real Moon and Sun
-captures).
+captures). How to share them: #31.
 
 ## Where to start
 
 The current direction is a suite that is easy to try and to contribute to. Best first; each is described
 in the section named.
 
-1. **A synthetic-night generator for contributors** (*Clean-up and optimization*).
-2. **A docs site and a first-run tour** (*Ideas pool*).
+1. **A synthetic-night generator for contributors** (#32; *Ideas pool*).
+2. **A docs site** (#33) **and a first-run tour** (*Ideas pool*).
 3. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
 
 After those, the tier 1 ideas first: the field-fill rating as a filter, and your horizon and several sites
@@ -55,7 +55,7 @@ After those, the tier 1 ideas first: the field-fill rating as a filter, and your
   already lists the options a run used; it should also say which layer each came from, so a result can
   be reproduced. A preset (above) is a saved set of options that a layer can point to; the **finishing
   view** (see *AstroProc*) is where a preset for the finish would be made.
-- **idea (tier 1, effort S): gear and site files backed up before each save.** The Gear and Site tabs
+- **gear and site files backed up before each save** (#29). The Gear and Site tabs
   keep the last few copies of `astro_gear.json` and `astro_site.json` (dated, in a `_backup` folder
   beside them), so a bad edit can be undone.
 - **idea (tier 2, effort M): a library overview.** Which folders have never been processed, which were
@@ -259,7 +259,7 @@ serve as regression data for telling a comet from a star.
 The 2024-04-08 total eclipse is the real-data check; lunar, annular and partial-only eclipses are
 synthetic only so far.
 
-- **queued: more input formats.** CR3, NEF and ARW raws; JPEG/TIFF-only sets; FITS from mono astro
+- **more input formats** (#34). CR3, NEF and ARW raws checked on real frames (the reader recognises them); JPEG/TIFF-only sets; FITS from mono astro
   cameras (often with a solar filter).
 - **queued: untracked (tripod) sequences.** The Sun drifts across the frame and turns between frames.
 - **queued: short lenses and small discs** (the Sun and Moon only tens of pixels across).
@@ -282,7 +282,7 @@ synthetic only so far.
 The Sun through any solar filter, full disc or close-up, results in `_processed\Sun\<date>\…`. Checked
 on synthetic captures only so far.
 
-- **queued: H-alpha and Ca-K.** Separate stretches for the disc and the prominences (a limb mask, the
+- **H-alpha and Ca-K** (#36). Separate stretches for the disc and the prominences (a limb mask, the
   prominence layer from the same stack or a second, longer capture), colourised (or not) and an inverted
   view; uneven H-alpha fields (the etalon's sweet spot) corrected with the flats.
 - **queued: a finish others can teach**, as planetproc's `fit`: references made from hand-processed
@@ -310,7 +310,7 @@ captures only so far.
 
 ## astroplan
 
-- **idea (tier 1, effort S): the field-fill rating as a filter** in the Planner tab ("fits", "needs a
+- **the field-fill rating as a filter** (#28) in the Planner tab ("fits", "needs a
   mosaic: N panels", "too small"), from the existing rating.
 - **idea (tier 1, effort S-M): your horizon** (trees, houses). From the shared site file's sites (see
   *The whole suite*): `plan` and `sky` grey out the hours a horizon profile blocks.
@@ -406,12 +406,12 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 
 **Small (effort S)**
 
-- **idea (tier 1, effort S): keep the computer awake during a run** (the system's sleep-prevention call),
+- **keep the computer awake during a run** (#26) (the system's sleep-prevention call),
   so an overnight queue does not stall.
 - **idea (tier 1, effort S): resume the queue at the next start** after quitting mid-run (quitting already
   asks first).
-- **idea (tier 1, effort S): drag and drop a folder** onto AstroProc to queue it.
-- **idea (tier 1, effort S): recent and favourite folders** in the Choose… dialog, and recent targets in the Planner.
+- **drag and drop a folder** (#27) onto AstroProc to queue it.
+- **recent and favourite folders** (#30) in the Choose… dialog, and recent targets in the Planner.
 - **idea (tier 1, effort S): settings search**, changed values in bold, and a per-setting reset to the default.
 - **idea (tier 1, effort S): keyboard shortcuts** (Run, Queue, Continue, switching tabs) and a cheat sheet in Help.
 - **idea (tier 1, effort S): run notes**, a free-text note on a run, kept in `report.json` and shown in Results.
@@ -518,10 +518,10 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **idea (tier 1, effort S): crash capture**: a stack trace saved with the run and shown in AstroProc.
 - **idea (tier 2, effort M): screenshot tests of the window**: each tab at a few sizes and UI scales, against
   saved pictures.
-- **idea (tier 2, effort M): a docs site** on GitHub Pages (MkDocs) from the READMEs and the user guide.
+- **a docs site** (#33) on GitHub Pages (MkDocs) from the READMEs and the user guide.
 - **idea (tier 2, effort S): checksums for downloaded and bundled data** (maps, catalogues).
 - **idea (tier 3, effort M): other ways to install** (pip, winget, Flatpak).
-- **idea (tier 2, effort M): a synthetic-night generator for contributors**, to make test data for gear
+- **a synthetic-night generator for contributors** (#32), to make test data for gear
   nobody on the project owns.
 
 ## Not planned
