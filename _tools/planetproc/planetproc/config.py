@@ -73,6 +73,11 @@ DEFAULTS: dict = {
                                        # fifth of its contrast, at the disc's centre (Jupiter, 90 mm: 3-5 minutes)
         "max_gap_min": 20.0,           # captures starting more than this after the one before aren't grouped
         "max_scale_difference": 0.04,  # captures whose planet differs in size by more (a Barlow) are kept apart
+        "across_scales": True,         # also combine the stacks at different image scales (Barlows), resampled to
+                                       # the finest and weighted detail size by detail size (combine_scales.py)
+        "scales_max_rotation_blur": 3.0,   # ...leaving out stacks whose details turned more than this many blurs
+                                           # (sigma of the finest stack) from its time; nearer ones count less
+                                           # at fine detail the further they turned
     },
     "post": {
         "rgb_align": True,             # line up red and blue on green (atmospheric dispersion)

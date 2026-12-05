@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from planetproc import combine, config, stack  # noqa: E402
+from planetproc import combine, combine_scales, config, stack  # noqa: E402
 from astrocore.lucky import sources  # noqa: E402
 from astrocore.lucky.disctool import release  # noqa: E402
 
@@ -165,7 +165,9 @@ def test_run_writes_a_combined_result():
         best_single = max(s["stack"]["frames_contributing"] for s in singles)
         assert rep["stack"]["frames_contributing"] > best_single, (rep["stack"], best_single)
         ss = [e["session"] for e in ev if e["event"] == "session_start"]
-        assert ss[-1] == "Jupiter/2026-01-10/combined_0300-0304", ss
+        assert "Jupiter/2026-01-10/combined_0300-0304" in ss, ss
+        # the Barlow capture joins the one-scale combined result across image scales
+        assert ss[-1] == "Jupiter/2026-01-10/combined_0300-0306_scales", ss
         assert any("0306" in e.get("message", "") and "image scale" in e.get("message", "") for e in ev
                    if e["event"] == "message")
         done = [e for e in ev if e["event"] == "run_done"][0]
@@ -175,6 +177,64 @@ def test_run_writes_a_combined_result():
         # switched off: no combined result
         r, ev = _run("process", "--root", lib, "--json", "--set", "combine.enabled=false", "--planet", "Jupiter")
         assert r.returncode == 0 and len(sorted(out.glob("combined_0300-0304_processed-*"))) == 1
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _stack(id_, mid_min, diameter, sigma=2.0, channels=3, rel=0.01):
+    return {"rec": {"id": id_, "planet": "Jupiter"}, "res": {}, "disc": {"diameter": diameter}, "sigma": sigma,
+            "rel_noise": rel, "channels": channels, "mid": 1.7e9 + 60 * mid_min}
+
+
+def test_choose_across_scales():
+    """The finest image scale's least noisy stack is the target; stacks that turned too far from it, or
+    are mono against colour, are left out; one image scale alone is not combined across scales."""
+    cfg = config.load_config()
+    st = [_stack("a", 0, 50), _stack("b", 2, 100, rel=0.02), _stack("c", 3, 101, rel=0.01),
+          _stack("d", 40, 50), _stack("e", 1, 50, channels=1)]
+    tgt, used, left = combine_scales.choose(st, cfg)
+    assert tgt["rec"]["id"] == "c" and [s["rec"]["id"] for s in used] == ["a", "b", "c"], [s["rec"]["id"] for s in used]
+    why = dict(left)
+    assert "turned too far" in why["d"] and "mono" in why["e"], why
+    assert used[0]["offset_px"] > 0 and tgt["offset_px"] == 0
+    tgt, used, _ = combine_scales.choose([_stack("a", 0, 100), _stack("b", 1, 101)], cfg)
+    assert tgt is None and used == []
+
+
+def test_run_combines_across_image_scales():
+    """Captures through no Barlow and a 2x one: the stacks are put on the 2x one's grid and combined;
+    the coarse stack adds nothing finer than its pixels. Switched off: no such result."""
+    tmp = Path(tempfile.mkdtemp(prefix="planetproc_scales_"))
+    try:
+        lib = tmp / "Astrophotography"
+        night = lib / "Jupiter" / "2026-01-10"
+        _capture(night, "0300", n=60, r=26)
+        _capture(night, "0301", n=60, r=26)
+        _capture(night, "0302", n=60, r=52)
+        r, ev = _run("run", "--root", lib, "--json")
+        assert r.returncode == 0, r.stderr[-2000:]
+        out = lib / "_processed" / "Jupiter" / "2026-01-10"
+        found = sorted(out.glob("combined_0300-0302_scales_processed-*"))
+        assert len(found) == 1, sorted(p.name for p in out.iterdir())
+        rep = json.loads((found[0] / "report.json").read_text())
+        assert rep["status"] == "ok" and rep["kind"] == "combined", rep.get("reason")
+        cs = rep["combined_scales"]
+        assert cs["target"] == "Jupiter/2026-01-10/2026-01-10-0302_0_", cs["target"]
+        ids = [s["id"] for s in cs["stacks"]]
+        assert ids == ["Jupiter/2026-01-10/combined_0300-0301", "Jupiter/2026-01-10/2026-01-10-0302_0_"], ids
+        coarse, fine = cs["stacks"]
+        assert abs(coarse["factor"] - 2.0) < 0.1 and fine["factor"] == 1.0, coarse
+        assert coarse["share_fine"] < 0.05 and fine["share_fine"] > 0.95, cs["stacks"]
+        assert 0.8 < coarse["gain"][0] < 1.25 and coarse["registered"]
+        for f in ("final.png", "stack_linear.tif", "noise_linear.tif", "session.json"):
+            assert (found[0] / f).exists(), f
+        assert rep["members"] == ids
+        a = sources._imread(str(found[0] / "stack_linear.tif"))
+        t = sources._imread(str(Path(fine["output"]) / "stack_linear.tif"))
+        assert a.shape == t.shape
+        assert [e for e in ev if e["event"] == "run_done"][0]["status"] == "ok"
+        r, ev = _run("process", "--root", lib, "--json", "--set", "combine.across_scales=false")
+        assert r.returncode == 0 and len(sorted(out.glob("combined_0300-0302_scales_processed-*"))) == 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

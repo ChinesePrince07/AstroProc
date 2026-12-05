@@ -1,5 +1,9 @@
 # planetproc changelog
 
+## 1.1.0
+
+- **Combined across image scales (Barlows)**: when a night's stacks of a planet come at two or more image scales (no Barlow, 2x, 3x), a new result beside the others, `combined_<HHMM>-<HHMM>_scales`, combines them on the finest scale's grid: each stack resampled by the planet's measured disc size, lined up and matched in brightness, then combined detail size by detail size, each weighted by its own signal over noise there. The fine detail comes from the Barlow stacks, and the coarser ones lower the noise at the sizes they share. A stack taken minutes away counts less at fine detail (the planet turned), and one that turned more than `combine.scales_max_rotation_blur` (3) blurs is left out. `report.json` has `combined_scales` (each stack's factor, alignment, brightness, rotation and weights). Off with `--set combine.across_scales=false`. The captures' own and the one-scale combined results are unchanged. Needs astrocore 1.1.
+
 ## 1.0.0
 
 - **1.0**: The first public release. Needs astrocore 1.0. No change in any result.

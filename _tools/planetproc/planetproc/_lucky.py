@@ -8,4 +8,4 @@ try:
 except ImportError as e:
     raise ImportError("planetproc needs astrocore for its stacker: keep the astrocore folder next to "
                       "planetproc in _tools (or set ASTROCORE_PATH)") from e
-astrocore.require("planetproc", "1.0")
+astrocore.require("planetproc", "1.1")

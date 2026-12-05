@@ -16,7 +16,7 @@ Run `setup.bat` (`setup.command` or `./setup.sh` on macOS and Linux) in the Astr
 planetproc's own Python environment (`.venv`) and installs `requirements.txt` (numpy,
 opencv-python-headless). In AstroProc, **Set up environment…** does the same for this tool alone.
 
-planetproc also needs **astrocore 1.0 or newer** next to it in `_tools` (`_tools\astrocore`), for the
+planetproc also needs **astrocore 1.1 or newer** next to it in `_tools` (`_tools\astrocore`), for the
 shared gear file and JPL Horizons; it uses only astrocore's standard-library modules, so nothing
 more is installed. (`ASTROCORE_PATH` can point elsewhere.)
 
@@ -421,6 +421,36 @@ More frames means less noise, so the combined picture is the least grainy one of
 - Only captures processed in the same run are combined (with `--skip-done`, or `--only` naming one
   capture, there is nothing to combine). Turn it off with `--set combine.enabled=false`.
 
+### Across image scales: no Barlow, 2x, 3x
+
+A Barlow changes the image scale, so its frames can't be pooled with the others; their stacks can.
+When a night's stacks of a planet come at two or more image scales, planetproc also writes one result
+that combines them, beside the others:
+
+    _processed\Jupiter\2025-01-10\combined_0255-0310_scales_processed-<stamp>_v<version>\
+
+- **The stacks**: each capture's, with a one-scale combined result (above) in place of the captures
+  it pooled. Overexposed captures are left out; colour and mono stacks are not mixed. Captures more
+  than 20 minutes after the one before start a new group, whatever the camera.
+- **One grid**: the finest image scale is the target (its least noisy stack). Each other stack is
+  resampled to it by the ratio of the planet's measured disc sizes, about the disc's centre, then lined
+  up by a small rotation and shift, and scaled to its brightness (each colour, compared after both are
+  blurred to the softer stack's detail).
+- **Detail size by detail size**: each spatial frequency of the result is a weighted mean of the
+  stacks', each weighted by its own signal over its noise there (measured from the stack and its noise
+  image), and nothing finer than a stack's own pixels held. So the fine detail comes from the Barlow
+  stacks that have it, and the coarser stacks lower the noise at the sizes they share. The noise images
+  are combined the same way, so the finish treats the result like any stack. The shared method is
+  astrocore's `scales`.
+- **The planet's rotation**: a stack taken minutes from the target's has its details moved; that
+  counts against it as a blur (its fine detail weighs less the further they moved), and stacks whose
+  details moved more than `combine.scales_max_rotation_blur` (3) times the target's blur, at the disc's
+  centre, are left out. Derotation would let them in (not yet; see *Limitations*).
+- `report.json` has `combined_scales`: the target, and for each stack its disc size, resampling
+  factor, the turn and brightness factor that lined it up, how far the planet turned since the target
+  and its mean weight at coarse and at fine detail (`share_coarse`, `share_fine`). Turn it off with
+  `--set combine.across_scales=false`.
+
 ## What it handles
 
 * **SER** (SharpCap/FireCapture, mono/Bayer/RGB, 8/16-bit, per-frame timestamps)
@@ -559,7 +589,10 @@ in a config to launch it with that file; afterwards run `planetproc post <AS out
   tiny and empty images.
 - `python tests/test_combine.py` (or pytest): grouping captures by night, camera, gap and image
   scale; pooled frames padded with the Bayer phase kept; a run with three captures (one without
-  frame times) and one through a Barlow writes one combined result that uses frames of all three.
+  frame times) and one through a Barlow writes one combined result that uses frames of all three,
+  and one across image scales; a 1x and a 2x night combined across scales on the 2x grid, with the
+  1x stack adding nothing finer than its pixels. astrocore's `tests/test_scales.py` checks the method
+  against a known answer: a fine noisy and a coarse clean stack combine nearer the truth than either.
 - `python tests/test_planet_gear.py` (or pytest): the ephemeris against Horizons values, the disc
   measurement, matching captures to setups, the settings rule.
 - `python -m pytest tests` runs all of the unit tests above at once (the synthetic check is a script
@@ -577,6 +610,7 @@ in a config to launch it with that file; afterwards run `planetproc post <AS out
   untested against hand-made results (make a reference of your own with `planetproc fit`; add
   `--lossy` when the stack is from a phone or other compressed video).
 * No derotation/animation yet (planned: WinJUPOS-style derotation of multiple stacks, rotation
-  timelapses), so combined results only use captures within a few minutes of each other.
+  timelapses), so combined results only use captures within a few minutes of each other (across
+  image scales, a little further, at a cost in fine detail).
 * White-balance targets per planet are approximate "natural colour" ratios; set
   `"post": {"white_balance": "none"}` to keep camera colour.

@@ -20,7 +20,7 @@ from . import __version__
 from . import calibration as calib
 from astrocore.lucky import flats as lflats
 from . import catalog as catmod
-from . import combine, gearcheck, post, report, runs, stack
+from . import combine, combine_scales, gearcheck, post, report, runs, stack
 from astrocore.lucky import disctool as D
 from astrocore.lucky import sources
 from .config import non_defaults, planet_profile
@@ -473,6 +473,39 @@ def _combine_one(members, base, rid, cfg, rep, mode, reused):
     return crec, res, out
 
 
+def stage_scales(results, combined, cfg, rep: Reporter, mode):
+    """Results combined across image scales (combine_scales.py) from this run's stacks: the captures'
+    and the one-scale combined results'. Returns [(record, result, out)]."""
+    done = []
+    for g in combine_scales.candidates(combine_scales.units(results, combined), cfg):
+        stacks = combine_scales.measure(g)
+        tgt, used, left = combine_scales.choose(stacks, cfg)
+        if tgt is None:
+            continue
+        for cid, why in left:
+            rep.info(f"combining across image scales: {cid} left out ({why})")
+        crec = combine_scales.record(used)
+        try:
+            out, prev = runs.plan_run_folder(Path(crec["output"]), __version__,
+                                             "overwrite" if mode == "overwrite" else "reprocess")
+            rep.session_start(crec["id"], str(Path(crec["output"]).parent), out, crec.get("date"))
+            rep.stage_start("process", total=crec.get("n_frames"),
+                            text=f"combining {len(used)} stacks across image scales")
+            _r, res = combine_scales.run((tgt, used), cfg, out, rep, write_outputs, prev)
+            if Path(out).exists():
+                res = _finish(res, out, time.time() - res.get("elapsed_s", 0), crec, cfg, {})
+            else:
+                res["images"] = []
+            if res.get("status") == "failed":
+                res["warnings"] = res.get("warnings", []) + [f"{crec['id']}: combining failed: {res.get('reason')}"]
+                res["status"] = "nothing"
+            _capture_end(rep, crec, res, out)
+            done.append((crec, res, out))
+        except Exception as e:  # noqa: BLE001 - the stacks' own results are done: never fail the run
+            rep.warning(f"{crec['id']}: combining across image scales failed: {type(e).__name__}: {e}")
+    return done
+
+
 def stage_process(cfg, cat, rep: Reporter, select=None, mode="reprocess", keep_work=False, out_override=None,
                   catalog_path=None, limit=None, library_outputs=True, gear_choice="auto", gear_confirmed=False):
     """Process every selected capture that needs it. Returns (status, summary, outputs).
@@ -564,6 +597,11 @@ def stage_process(cfg, cat, rep: Reporter, select=None, mode="reprocess", keep_w
             combine.cleanup([croot], keep=keep_work)
             for r in results:
                 r.pop("_combine", None)
+    if library_outputs and not out_override:
+        recs = {t[0]["id"]: t[0] for t in todo}
+        combined = combined + stage_scales([(recs[r["id"]], r) for r in results if r.get("id") in recs],
+                                           combined, cfg, rep, mode)
+    if combined:
         for crec, cres, cout in combined:
             if cres.get("status") == "ok":
                 images += [p for p in cres.get("images", []) if Path(p).exists()]

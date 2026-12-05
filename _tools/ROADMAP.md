@@ -25,7 +25,7 @@ captures).
 The current direction is a suite that is easy to try and to contribute to. Best first; each is described
 in the section named.
 
-1. **All of a planet's captures combined, then derotation** (*planetproc*).
+1. **Derotation and rotation timelapses** (*planetproc*).
 2. **A synthetic-night generator for contributors** (*Clean-up and optimization*).
 3. **A docs site and a first-run tour** (*Ideas pool*).
 4. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
@@ -165,8 +165,8 @@ After those, the tier 1 ideas first: the field-fill rating as a filter, and your
     the panels' flats checked for mismatch before blending.
 
   One stage rather than a separate tool, since the three share calibration, stacking, registration and
-  matching. What planetproc's combined results also need (resampling by measured image scale, weighting
-  by noise) goes into astrocore with them; `astrocore.mosaic` registers panels today. The mosaic planner is
+  matching. `astrocore.scales` (from planetproc's combining across image scales) resamples stacks by their
+  measured image scale and weights them detail size by detail size; `astrocore.mosaic` registers panels today. The mosaic planner is
   in *astroplan*. **ask:** whether inset keeps the base's scale or resamples it finer, and the default mode.
 - **idea (tier 2, effort M): smart-telescope data (Seestar, DWARF and the like).** Registration already
   allows field rotation, the finish crops to the depth-aware field, and FITS subs are read. Missing: gear
@@ -223,14 +223,9 @@ serve as regression data for telling a comet from a star.
   in a session.
 - **idea: the truth test's calibration grid** extended to finer r0 below 13 mm, for captures blurrier
   than any point of today's grid.
-- **queued: all of a planet's captures combined**, across captures at different image scales (no Barlow,
-  2x, 3x): each stack resampled to one scale (the finest the data support among them) by its measured
-  image scale before stacking, weighted by its noise; with derotation (below), across a whole night and,
-  for Mars, across nights. Today's combined results pool frames of one image scale within the rotation
-  limit only. The resampling by image scale and the noise weighting are shared with deepskyproc's
-  combining across focal lengths (see *deepskyproc*), in astrocore.
-- **queued: derotation and rotation timelapses** (WinJUPOS-style derotation of several stacks).
-  Derotation would also let combined results use captures further apart than the rotation limit.
+- **queued: derotation and rotation timelapses** (WinJUPOS-style derotation of several stacks), so
+  combined results (one image scale, and across image scales) use a whole night's captures rather than
+  those within the rotation limit, and, for Mars, captures across nights.
 - **idea: find the planet from the image or the capture time**, not only from folder names.
 - **idea: the truth test picks each capture's settings.** Simulate a capture matched to this one (its
   image scale, measured seeing, signal-to-noise per scale, frame count) and choose by trying them against

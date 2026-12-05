@@ -2,11 +2,11 @@
 
 Stages: scan (catalogue every capture) -> process (calibrate, detect/crop, grade, align, stack,
 post-process, per capture). Follows the shared astro-pipeline interface (info, --json events,
-review/resume, archival run folders). Needs numpy and opencv, plus astrocore 1.0 or newer for the stacker and
+review/resume, archival run folders). Needs numpy and opencv, plus astrocore 1.1 or newer for the stacker and
 sharpening (astrocore.lucky), the shared gear file (astrocore.gear) and JPL Horizons (astrocore.horizons);
 planetproc can still be frozen into a single executable with astrocore inside.
 """
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 import sys as _sys
 from pathlib import Path as _Path
