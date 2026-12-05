@@ -66,6 +66,15 @@ def main() -> None:
         panel(cv2.imread(str(moon)), "lunarproc: the Moon"),
         panel(cv2.imread(str(sun)), "solarproc: the Sun"),
     ]))
+    # the eclipse and the comet
+    sky = newest("Solar Eclipse/*/composite/phases_sky.jpg")
+    corona = newest("Solar Eclipse/*/hdr/corona_natural_black-moon.jpg")
+    comet = newest("C2020 F3 NEOWISE/*/finished/composite.jpg")
+    save("sample-eclipse-comet.jpg", row([
+        panel(cv2.imread(str(sky)), "eclipseproc: the phases along the Sun's path", h=300),
+        panel(cv2.imread(str(corona)), "eclipseproc: the corona (HDR)", h=300),
+        panel(cv2.imread(str(comet)), "cometproc: C/2020 F3 (NEOWISE)", h=300),
+    ]))
     # one night's way from a single frame to the finished picture
     light = sorted((HERE / "library").glob("NGC 9999*/*/Light_000.fits"))[0]
     mosaic, _hdr = R.read_fits_data(light)

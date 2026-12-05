@@ -16,10 +16,10 @@ them without leaving the window.
 
 ## 2. Try the sample library
 
-[`sample_data/`](../sample_data) holds a small **synthetic** photo library (about 10 MB). No photo in
-it is real, nothing in it belongs to a person, the only place in it is the example site (the Royal
-Observatory, Greenwich), and every picture has a known answer, so you
-can tell whether a tool did its job.
+[`sample_data/`](../sample_data) holds a small **synthetic** photo library (about 22 MB). No photo in
+it is real and nothing in it belongs to a person. The only places in it are public ones (the Royal
+Observatory, Greenwich, and Hallgrímskirkja in Reykjavík, for the eclipse), and every picture has a
+known answer, so you can tell whether a tool did its job.
 
 | folder in `sample_data/library` | what is in it | tool |
 |---|---|---|
@@ -27,20 +27,26 @@ can tell whether a tool did its job.
 | `Jupiter/2026-01-10` | an 80-frame SER video of a banded planet, and a dark | planetproc |
 | `Moon/2026-05-26` | a 30-frame SER video of the Moon (waxing gibbous, drifting across the frame), darks and a flat | lunarproc |
 | `Sun/2026-05-01` | a 30-frame SER video of the Sun with two spots, darks and a flat | solarproc |
+| `Total Eclipse/2026-08-12` | the total solar eclipse of 12 August 2026 from Reykjavík: 54 DNG raws from a DSLR on a small refractor (partial phases through a solar filter, diamond rings and beads, three brackets of the corona), flats, darks and bias; the camera's clock is 83 s fast | eclipseproc |
+| `C2020 F3 NEOWISE/2020-07-18` | comet NEOWISE from Greenwich: 23 DNG raws from a DSLR with a 200 mm lens (30 s frames, one under passing cloud, and three 2 s frames), darks, flats and bias; the comet moves along its real track (JPL Horizons) among the real stars (Gaia) | cometproc |
 
-Beside the library are `sample_gear.json` (the cameras and optics that "took" them) and
-`sample_site.json` (the Royal Observatory, Greenwich). The sample run uses these two files and never
-your own.
+Beside the library are `sample_gear.json` (the cameras and optics that "took" them),
+`sample_site.json` (the Royal Observatory, Greenwich, and the eclipse's site in Reykjavík) and
+`sample_astroplan.json` (astroplan's watch list for the sample run). The sample run uses these
+files and never your own.
 
-**Run all four tools** (from the `_tools` folder):
+**Run all seven tools** (from the `_tools` folder):
 
 ```
 python sample_data/run_samples.py
 ```
 
-It takes well under a minute. Each tool runs in its own environment if the one-click setup made one,
+It takes a minute or two. Each tool runs in its own environment if the one-click setup made one,
 else in the Python you ran it with (which then needs every tool's requirements). `--only
-lunarproc,solarproc` runs some of them.
+eclipseproc,cometproc` runs some of them. astroplan plans the watch list for the nights from
+10 January 2026 (the night the sample Jupiter was taken), lists the eclipses of 2026 (the sample's is
+among them) and makes a shooting plan for the sample eclipse. cometproc and astroplan ask JPL
+Horizons for positions the first time, so they need the internet once.
 
 **Or in AstroProc:** pick a tool in the **Run** tab, set **Folder** to `_tools/sample_data/library`, and
 Run. The sample cameras are not in *your* gear file, so a tool may pause at its gear check and say
@@ -56,6 +62,14 @@ The planet is a crude disc and the Sun's granulation a texture, so these are not
 that stacking, calibration and sharpening recover the shapes that were put in. On the Moon the
 terminator and the crater shading are kept readable, and the Sun has had its limb darkening measured
 and the two spots kept.
+
+![The eclipse's phase composite and corona, and the comet](images/sample-eclipse-comet.jpg)
+
+eclipseproc finds the camera's clock error and its angle on the sky from the frames, lays the phases
+out along the Sun's real path and merges the brackets into one picture of the corona. cometproc
+measures the image scale from the comet's motion against the stars (and JPL Horizons), stacks once
+on the stars and once on the comet, and sets the passing-cloud frame aside. The sample's sensor is
+small, so these pictures are small too.
 
 ## 3. What a tool writes
 

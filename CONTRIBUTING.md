@@ -20,7 +20,7 @@ an issue. Please:
 - only share what you are happy to have public, and strip location data first (GPS tags in EXIF
   or FITS headers, a site in your settings, your home folder in a log);
 - send a small excerpt, not a whole night. The [sample library](_tools/sample_data) in the repository is synthetic
-  and about 10 MB; real frames go in an issue or a discussion, not into the repository, unless we agree
+  and about 22 MB; real frames go in an issue or a discussion, not into the repository, unless we agree
   otherwise.
 
 ## Reporting a bug or asking for a feature

@@ -52,6 +52,19 @@
     3008
    ],
    "colour": true
+  },
+  {
+   "name": "Sample DSLR",
+   "kind": "dslr",
+   "exif": [
+    "Sample DSLR"
+   ],
+   "pixel_um": 4.3,
+   "pixels": [
+    480,
+    320
+   ],
+   "colour": true
   }
  ],
  "optics": [
@@ -78,6 +91,18 @@
    "kind": "lens",
    "aperture_mm": 60,
    "focal_mm": 300
+  },
+  {
+   "name": "Sample small refractor (eclipse)",
+   "kind": "telescope",
+   "aperture_mm": 30,
+   "focal_mm": 58.1
+  },
+  {
+   "name": "Sample 200 mm lens",
+   "kind": "lens",
+   "aperture_mm": 71,
+   "focal_mm": 200.0
   }
  ],
  "filters": [
@@ -92,6 +117,11 @@
    "name": "Sample mount",
    "kind": "altaz",
    "tracking": false
+  },
+  {
+   "name": "Sample tracking mount",
+   "kind": "equatorial",
+   "tracking": true
   }
  ],
  "setups": [
@@ -125,6 +155,19 @@
    "optic": "Sample 300 mm lens",
    "mount": "Sample mount",
    "locked": true
+  },
+  {
+   "name": "Sample eclipse",
+   "camera": "Sample DSLR",
+   "optic": "Sample small refractor (eclipse)",
+   "mount": "Sample tracking mount",
+   "locked": true
+  },
+  {
+   "name": "Sample 200 mm lens",
+   "camera": "Sample DSLR",
+   "optic": "Sample 200 mm lens",
+   "mount": "Sample tracking mount"
   }
  ],
  "folders": {}

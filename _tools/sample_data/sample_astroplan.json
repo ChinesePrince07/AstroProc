@@ -1,0 +1,20 @@
+{
+  "_comment": "astroplan's settings for the sample run (run_samples.py): the watch list it plans, for the nights from 10 January 2026, the night the sample Jupiter was taken. The site comes from sample_site.json (the Royal Observatory, Greenwich) and the gear from sample_gear.json.",
+  "site": {
+    "_comment": "Empty: the first site in sample_site.json is used.",
+    "latitude": null,
+    "longitude": null,
+    "elevation_m": 0.0,
+    "timezone": "local"
+  },
+  "plan": {
+    "targets": [
+      "Jupiter",
+      "Saturn",
+      "Moon",
+      "M 42",
+      "M 31",
+      "M 45"
+    ]
+  }
+}

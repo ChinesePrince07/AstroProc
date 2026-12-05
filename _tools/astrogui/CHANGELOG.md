@@ -18,6 +18,11 @@ AstroProc (the window, `_tools/astrogui`). Newest first.
   the `_tools` folder beside it), the tool list says so and how to fix it.
 - Setup: `setup_all.py --keep-exe` keeps the program that is already there: no build, and no `.venv` for
   astrogui, which only building and running from source need.
+- **Sample data for every tool.** eclipseproc, cometproc and astroplan now have samples like the others: a
+  synthetic total eclipse (54 raw files, a camera clock 83 s fast), the real comet NEOWISE on its real sky
+  (JPL Horizons and Gaia, kept in a small file so the library builds offline), and a sample astroplan profile.
+  `_tools/sample_data` builds them, `run_samples.py` runs all seven tools on them, and the user guide shows the
+  results. The library is now about 22 MB. Making them found a bug in eclipseproc, fixed in its 1.0.1.
 
 ## 1.2.0
 

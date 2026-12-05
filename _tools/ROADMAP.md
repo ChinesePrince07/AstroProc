@@ -25,11 +25,10 @@ captures).
 The current direction is a suite that is easy to try and to contribute to. Best first; each is described
 in the section named.
 
-1. **Sample data for every tool** (*Clean-up and optimization*).
-2. **All of a planet's captures combined, then derotation** (*planetproc*).
-3. **A synthetic-night generator for contributors** (*Clean-up and optimization*).
-4. **A docs site and a first-run tour** (*Ideas pool*).
-5. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
+1. **All of a planet's captures combined, then derotation** (*planetproc*).
+2. **A synthetic-night generator for contributors** (*Clean-up and optimization*).
+3. **A docs site and a first-run tour** (*Ideas pool*).
+4. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
 
 After those, the tier 1 ideas first: the field-fill rating as a filter, and your horizon and several sites
 (*astroplan*).
@@ -401,7 +400,6 @@ item is its own pull request, with outputs checked byte for byte before and afte
   a cropped planet SER, a handful of deep-sky subs), each checked against saved numbers (star size,
   sharpness, background level) within a tolerance, so a change that passes the synthetic tests but hurts
   real results shows. **ask:** which frames, and where they may be stored.
-- **idea: sample data for eclipseproc, cometproc and astroplan** in `sample_data/`.
 
 ## Ideas pool
 

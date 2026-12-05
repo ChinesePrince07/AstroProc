@@ -16,6 +16,13 @@
       "longitude": -2.1,
       "elevation_m": 300.0,
       "timezone": "Europe/London"
+    },
+    {
+      "name": "Hallgrimskirkja, Reykjavik (the sample eclipse)",
+      "latitude": 64.1417,
+      "longitude": -21.9266,
+      "elevation_m": 75.0,
+      "timezone": "Atlantic/Reykjavik"
     }
   ]
 }

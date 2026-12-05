@@ -52,6 +52,7 @@ _to_delete/
 *.avi
 # ...except the small synthetic sample library (_tools/sample_data/)
 !/_tools/sample_data/library/**/*.ser
+!/_tools/sample_data/library/**/*.DNG
 
 # Local scratch batch files and the archive of old versions
 run_v0*_log.txt

@@ -11,13 +11,23 @@ The library (a photo library as the tools expect it, one folder per target and d
   NGC 9999 - Sample Nebula/2026-01-15/8 light, 3 dark, 3 flat and 3 bias FITS frames of a star field with a nebula
   Moon/2026-05-26/            a whole lunar disc (30-frame SER, mono camera, drifting), darks and a flat
   Sun/2026-05-01/             a whole solar disc (30-frame SER, mono camera, drifting), darks and a flat
+  Total Eclipse/2026-08-12/   the eclipse from Reykjavik: 54 DNG raws from a DSLR on a small
+                              refractor (partial phases, diamond rings, beads, corona brackets),
+                              flats, darks and bias (sample_eclipse.py)
+  C2020 F3 NEOWISE/2020-07-18/ the comet from Greenwich: 23 DNG raws from a DSLR with a 200 mm lens
+                              (30 s and 2 s frames), darks, flats and bias (sample_comet.py)
 
-and, beside the library, sample_gear.json (the cameras and telescope that "took" them) and
-sample_site.json (the Royal Observatory, Greenwich: the Moon's phase is drawn for that sky).
+and, beside the library, sample_gear.json (the cameras, telescopes and lenses that "took" them),
+sample_site.json (the Royal Observatory, Greenwich, first: the Moon's phase is drawn for that sky;
+and Hallgrimskirkja, Reykjavik, where the eclipse frames' GPS puts them) and sample_astroplan.json
+(astroplan's watch list for the sample run; not made by this script).
 
 The pictures are made from the suites' own test generators (astrocore.lucky.synthetic, and the
-deepskyproc test scene), cropped and kept to 8 or 16 bits so the whole library stays a few
-megabytes. The seeds are fixed: the same script writes the same library.
+deepskyproc test scene) and from sample_eclipse.py and sample_comet.py, small and kept to 8 or 16
+bits (the DSLR's raws are DNG with lossless compression, dng.py) so the whole library stays about
+20 MB. The Sun, the Moon and the comet are where the ephemeris and JPL Horizons put them, and the
+comet's stars are Gaia's (comet_neowise_sky.json, so no internet is needed). The seeds are fixed:
+the same script writes the same library.
 """
 from __future__ import annotations
 
@@ -31,6 +41,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))          # dng, sample_dslr, sample_eclipse, sample_comet
 for tool in ("astrocore", "deepskyproc", "planetproc", "solarproc", "lunarproc"):
     sys.path.insert(0, str(ROOT / tool))
 sys.path.insert(0, str(ROOT / "deepskyproc" / "tests"))
@@ -277,7 +288,9 @@ def sun(out: Path, gear_focal: dict):
 
 
 # ------------------------------------------------------------------------------ gear and site
-def write_gear_and_site(beside: Path, focal: dict):
+def write_gear_and_site(beside: Path, focal: dict, eclipse: dict, comet: dict):
+    import sample_dslr
+    import sample_eclipse
     gear = {
         "version": 1,
         "cameras": [
@@ -289,15 +302,20 @@ def write_gear_and_site(beside: Path, focal: dict):
              "pixels": [1304, 976], "colour": True},
             {"name": "ZWO ASI533MC Pro", "kind": "astro", "exif": ["ZWO ASI533MC Pro"], "pixel_um": 3.76,
              "pixels": [3008, 3008], "colour": True},
+            sample_dslr.gear_camera(),
         ],
         "optics": [
             {"name": "Sample 50 mm scope (Sun)", "kind": "telescope", "aperture_mm": 25, "focal_mm": round(focal["Sun"], 1)},
             {"name": "Sample 50 mm scope (Moon)", "kind": "telescope", "aperture_mm": 25, "focal_mm": round(focal["Moon"], 1)},
             {"name": "Sample planet scope", "kind": "telescope", "aperture_mm": 150, "focal_mm": focal["Jupiter"]},
             {"name": "Sample 300 mm lens", "kind": "lens", "aperture_mm": 60, "focal_mm": 300},
+            {"name": "Sample small refractor (eclipse)", "kind": "telescope", "aperture_mm": 30,
+             "focal_mm": round(eclipse["focal_mm"], 1)},
+            {"name": "Sample 200 mm lens", "kind": "lens", "aperture_mm": 71, "focal_mm": comet["focal_mm"]},
         ],
         "filters": [{"name": "Sample solar film", "kind": "white-light", "od": 5.0}],
-        "mounts": [{"name": "Sample mount", "kind": "altaz", "tracking": False}],
+        "mounts": [{"name": "Sample mount", "kind": "altaz", "tracking": False},
+                   {"name": "Sample tracking mount", "kind": "equatorial", "tracking": True}],
         "setups": [
             {"name": "Sample Sun", "camera": "Sample Sun Cam", "optic": "Sample 50 mm scope (Sun)", "mount": "Sample mount",
              "filters": ["Sample solar film"], "locked": True},
@@ -307,11 +325,21 @@ def write_gear_and_site(beside: Path, focal: dict):
              "locked": True},
             {"name": "Sample 300 mm lens", "camera": "ZWO ASI533MC Pro", "optic": "Sample 300 mm lens",
              "mount": "Sample mount", "locked": True},
+            # the DSLR: its locked setup is the telescope (the eclipse frames have no lens in EXIF); the
+            # comet frames name their 200 mm lens, so they match the lens setup
+            {"name": "Sample eclipse", "camera": sample_dslr.CAMERA, "optic": "Sample small refractor (eclipse)",
+             "mount": "Sample tracking mount", "locked": True},
+            {"name": "Sample 200 mm lens", "camera": sample_dslr.CAMERA, "optic": "Sample 200 mm lens",
+             "mount": "Sample tracking mount"},
         ],
         "folders": {},
     }
     (beside / "sample_gear.json").write_text(json.dumps(gear, indent=1) + "\n")
-    shutil.copy(ROOT / "astro_site.example.json", beside / "sample_site.json")
+    site = json.loads((ROOT / "astro_site.example.json").read_text(encoding="utf-8"))
+    lat, lon, h = sample_eclipse.SITE
+    site["sites"].append({"name": "Hallgrimskirkja, Reykjavik (the sample eclipse)", "latitude": lat, "longitude": lon,
+                          "elevation_m": h, "timezone": "Atlantic/Reykjavik"})
+    (beside / "sample_site.json").write_text(json.dumps(site, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main():
@@ -331,7 +359,13 @@ def main():
     moon(out, focal)
     print("Sun ...")
     sun(out, focal)
-    write_gear_and_site(out.parent, focal)
+    import sample_comet
+    import sample_eclipse
+    print("Total Eclipse ...")
+    eclipse = sample_eclipse.write(out)
+    print("C2020 F3 NEOWISE ...")
+    comet = sample_comet.write(out)
+    write_gear_and_site(out.parent, focal, eclipse, comet)
     total = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"done: {out}  ({total / 1e6:.1f} MB), sample_gear.json and sample_site.json beside it")
 
