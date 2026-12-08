@@ -20,8 +20,8 @@ Everything is under `_tools/`, one folder per tool, each a Python package with i
 | `astrogui` | The AstroProc window (PySide6). It runs the tools as separate processes and knows them only through the interface. |
 | `deepskyproc`, `cometproc`, `planetproc`, `eclipseproc`, `solarproc`, `lunarproc` | The processing tools |
 | `astroplan` | The planner (what to shoot, when, with which gear) |
-| `dev` | Maintainer scripts: `compare_runs.py` (byte-for-byte comparisons), `release_notes.py` |
-| `docs` | `USER-GUIDE.md` and `UI-STYLE-GUIDE.md` |
+| `dev` | Maintainer scripts: `compare_runs.py` (byte-for-byte comparisons), `release_notes.py`, `synthetic_night.py` (deep-sky test nights for any gear, with known answers) |
+| `docs` | `USER-GUIDE.md`, `UI-STYLE-GUIDE.md` and `SYNTHETIC-NIGHT.md` |
 | `sample_data` | A small synthetic photo library and the scripts that rebuild it |
 
 Other key files:
@@ -40,6 +40,7 @@ Other key files:
    - Update the tool's README too, and `_tools/ROADMAP.md` if a planned item is done or changed.
 5. **Say when results change.** A refactor must leave every output identical, and `_tools/dev/compare_runs.py` proves it (see below). A change that alters results is noted in the changelog, with the reason.
 6. **New behaviour needs a test, on synthetic data with a known answer.**
+   - For a deep-sky night from gear nobody on the project owns, `_tools/dev/synthetic_night.py` writes one with its answers (`_tools/docs/SYNTHETIC-NIGHT.md`).
    - Register a new test file in `SUITES` in `_tools/run_all_tests.py`, unless its tool runs pytest on its whole `tests/` folder. The runner fails when a test file is in no step.
    - A check that can't run part of itself here prints a line starting `SKIP:` with the reason.
 7. **Changes to the AstroProc window follow `_tools/docs/UI-STYLE-GUIDE.md`:** its colours (from `ui/common.py` only), helpers, icons, wording and checklist.

@@ -25,9 +25,8 @@ captures). How to share them: #31.
 The current direction is a suite that is easy to try and to contribute to. Best first; each is described
 in the section named.
 
-1. **A synthetic-night generator for contributors** (#32; *Ideas pool*).
-2. **A docs site** (#33) **and a first-run tour** (*Ideas pool*).
-3. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
+1. **A docs site** (#33) **and a first-run tour** (*Ideas pool*).
+2. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
 
 After those, the tier 1 ideas first: the field-fill rating as a filter, and your horizon and several sites
 (*astroplan*).
@@ -522,8 +521,9 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **a docs site** (#33) on GitHub Pages (MkDocs) from the READMEs and the user guide.
 - **idea (tier 2, effort S): checksums for downloaded and bundled data** (maps, catalogues).
 - **idea (tier 3, effort M): other ways to install** (pip, winget, Flatpak).
-- **a synthetic-night generator for contributors** (#32), to make test data for gear
-  nobody on the project owns.
+- **idea (tier 2, effort M): synthetic nights beyond deep-sky.** `dev/synthetic_night.py` makes deep-sky
+  nights for any gear with known answers ([docs/SYNTHETIC-NIGHT.md](docs/SYNTHETIC-NIGHT.md)); the same for
+  planet videos, the Sun and Moon, and comets would let contributors test those tools on gear nobody owns.
 
 ## Not planned
 

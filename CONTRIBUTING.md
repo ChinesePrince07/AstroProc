@@ -59,7 +59,8 @@ Then, in a branch of your fork:
    one worker, byte for byte, where you can). A change that alters results belongs in the
    changelog and says why.
 6. **Test with synthetic data that has a known answer** where you can; real frames only when they
-   are small and yours to share. New behaviour needs a test.
+   are small and yours to share. New behaviour needs a test. For a deep-sky night from gear you don't
+   own, `_tools/dev/synthetic_night.py` writes one with its answers ([how](_tools/docs/SYNTHETIC-NIGHT.md)).
 7. **Bump the tool's version and add a `CHANGELOG.md` entry** for the tool you changed. Versions are
    in the tool's `__init__.py`; the changelog says what a user will notice. [Version numbers](#version-numbers)
    says which part to raise.
