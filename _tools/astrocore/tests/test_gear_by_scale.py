@@ -195,6 +195,20 @@ def _capture(g, choice="auto"):
     return LG.check_capture(g, rec, choice, False)
 
 
+def test_a_fits_capture_s_focal_length_picks_the_telescope(gear_file):
+    """A FITS capture (SharpCap, FireCapture) records the telescope's focal length as FOCALLEN: it
+    settles which telescope setup took it, with no wait for the image scale and no mismatch (#55)."""
+    g = gear_file(GEAR)
+    base = {"camera_model": "Canon EOS 20D", "files": ["D:/Astrophotography/Moon/2026-05-26/moon.fits"]}
+    info = LG.check_capture(g, dict(base, lens_focal_mm=RED), "auto", False)
+    assert info["setup"] == NAMES[1] and info["how"] == G.BY_FOCAL and info["mismatches"] == []
+    info = LG.check_capture(g, dict(base, lens_focal_mm=MAK), NAMES[1], False)    # the telescope's own: fits too
+    assert info["mismatches"] == []
+    info = LG.check_capture(g, dict(base, lens_focal_mm=500.0), NAMES[0], False)
+    assert info["mismatches"] == ["its images have a focal length of 500 mm in their headers, but "
+                                  f"'{NAMES[0]}' is a telescope setup of 1250 mm"]
+
+
 def test_capture_waits_for_the_scale(gear_file):
     info = _capture(gear_file(GEAR))
     assert info["setup"] is None and info["mismatches"] == [] and LG.is_pending(info)

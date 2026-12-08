@@ -1,6 +1,7 @@
 """deepskyproc runs end to end on synthetic nights (an astronomy camera's FITS and a DSLR's raws), and
 what it stacks is the sky the generator says it drew: the stars where the reference frame's known offset
 and rotation put them, and the same picture once the noise is smoothed away. No internet (made-up stars)."""
+import json
 import math
 import os
 import re
@@ -22,10 +23,10 @@ NIGHTS = {
 }
 
 
-def run_deepskyproc(out: Path, setup: str, extra: list[str]) -> str:
+def run_deepskyproc(out: Path) -> str:
+    """deepskyproc in auto: it matches the night's gear setup itself."""
     env = dict(os.environ, ASTRO_GEAR=str(out / "synthetic_gear.json"))
-    cmd = [sys.executable, "-m", "deepskyproc", "run", "--root", str(out / "library"), "--workers", "1",
-           "--gear-setup", setup, *extra]
+    cmd = [sys.executable, "-m", "deepskyproc", "run", "--root", str(out / "library"), "--workers", "1"]
     r = subprocess.run(cmd, cwd=TOOLS / "deepskyproc", env=env, capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-3000:]
     return r.stdout + r.stderr
@@ -38,11 +39,14 @@ def test_deepskyproc_stacks_the_sky_the_generator_drew(tmp_path, kind):
     n = S.Night(**NIGHTS[kind], random_stars=True, frames=6, darks=3, flats=3, bias=3, seed=11)
     t = S.make_night(n, tmp_path)
     assert t["first_light_measured"]["stars"] >= 20
-    # Until FITS FOCALLEN stops counting as a lens's focal length, a FITS camera's telescope setup has to be
-    # confirmed by hand (the gear check pauses otherwise); DNG raws have no focal length and match it.
-    extra = ["--gear-confirmed"] if kind == "fits" else []
-    log = run_deepskyproc(tmp_path, t["setup"]["name"], extra)
+    log = run_deepskyproc(tmp_path)
     assert "Done." in log
+    # the gear: FITS frames carry the telescope's focal length (FOCALLEN) and match the setup by it (#55);
+    # DNG raws from a camera on a telescope carry none and match the camera's locked setup
+    gear = json.loads(next((tmp_path / "library" / "_processed").rglob("gear.json")).read_text())
+    (group,) = gear["groups"].values()
+    assert group["setup"] == t["setup"]["name"] and group["mismatches"] == [] and gear["mismatches"] == []
+    assert group["how"] == ("telescope focal length" if kind == "fits" else "camera locked")
     ref = re.search(r"(\d+) frames aligned to (Light_\d+\.\w+)", log)
     assert ref and int(ref.group(1)) >= 5, log[-2000:]
     stack = next((tmp_path / "library" / "_processed").rglob("stacks/*/stack.fits"))

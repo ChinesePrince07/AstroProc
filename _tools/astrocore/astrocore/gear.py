@@ -11,8 +11,11 @@ named by the ASTRO_GEAR environment variable. AstroProc's Gear tab edits it; too
 
 Matching a capture (match): a folder override (the capture folder or one above it), else a lens
 setup for this camera whose focal length agrees with the EXIF focal length (5 %, or inside a
-zoom's range), else, for frames with no EXIF focal length (a telescope on a T-ring), the
-camera's locked setup, else its only telescope setup. A camera with two or more telescope setups
+zoom's range), else a telescope setup whose focal length agrees with it (5 %, with or without
+its accessories: the FOCALLEN a capture program such as NINA, ASIAIR or SharpCap writes in a FITS
+header is the telescope's), else, for frames with no focal length (a telescope on a T-ring), the
+camera's locked setup, else its only telescope setup. A focal length that fits none of the
+camera's setups matches nothing, even with a locked setup: it may be a lens's. A camera with two or more telescope setups
 and none of them locked (a Mak with and without a reducer) gives a Match with no setup yet and
 the camera's telescope setups as its candidates (how = BY_SCALE): the tool measures its image
 scale and pick_by_scale chooses among them. Nothing found -> None, and the
@@ -572,6 +575,7 @@ def setups(gear: dict) -> list[Setup]:
 # A camera with 2+ telescope setups and none locked: the image scale chooses
 BY_SCALE = "camera, setup chosen by the image scale"          # the match, before the scale is measured
 LOCKED = "camera locked"                                       # how, for the setup locked to the camera
+BY_FOCAL = "telescope focal length"                            # how, for a telescope that fits the focal length
 BY_SCALE_DONE = "camera, then the image scale"                 # how, once the scale has chosen
 BY_FIRST_LISTED = "camera, then the first setup listed"        # how, when the scale couldn't be measured
 PICK_TOLERANCE = 0.35            # the nearest setup's image scale may be this far from the measured one
@@ -583,7 +587,7 @@ PERMANENT = ("to settle it for good, assign the folder a setup or lock one of th
 @dataclass
 class Match:
     setup: Setup | None          # None only when how is BY_SCALE: see candidates
-    how: str                     # "folder", "lens focal length", LOCKED, "only setup", BY_SCALE
+    how: str                     # "folder", "lens focal length", BY_FOCAL, LOCKED, "only setup", BY_SCALE
     candidates: list[Setup] = field(default_factory=list)   # BY_SCALE: the camera's telescope setups
 
     @property
@@ -624,6 +628,44 @@ def _lens_fits(s: Setup, focal: float) -> float | None:
     return None
 
 
+def scope_fits(s: Setup, focal: float, native: bool = False) -> float | None:
+    """How far off a header's focal length is from this telescope setup's (None: it does not fit,
+    within FOCAL_TOLERANCE): its effective focal length (with the reducer or Barlow), or with
+    native=True the telescope's own. Capture programs write one or the other."""
+    want = s.native_focal_mm if native else s.focal_mm
+    if not want or want <= 0:
+        return None
+    off = abs(focal - want) / want
+    return off if off <= FOCAL_TOLERANCE else None
+
+
+def scope_focal_mismatch(s: Setup, focal: float, one: bool = False) -> str | None:
+    """The gear checks' complaint about a header focal length (EXIF or FITS) on telescope setup s, for
+    one frame or several (None: it fits its effective focal length or the telescope's own)."""
+    if scope_fits(s, focal) is not None or scope_fits(s, focal, native=True) is not None:
+        return None
+    own = (f"{s.focal_mm:.0f} mm" if abs(s.focal_mm - s.native_focal_mm) < 0.5
+           else f"{s.focal_mm:.0f} mm, {s.native_focal_mm:.0f} mm without its accessories")
+    where = "its header" if one else "their headers"
+    return f"a focal length of {focal:g} mm in {where}, but '{s.name}' is a telescope setup of {own}"
+
+
+def _match_scope_focal(scopes: list[Setup], focal: float) -> Match | None:
+    """The telescope setup a header's focal length points to: one whose effective focal length fits
+    (the nearest; a locked one first when two fit as well), else one whose telescope alone fits. Two
+    or more fitting only by the telescope's own focal length (a telescope with and without its
+    reducer) are left to the image scale (BY_SCALE), unless one is locked."""
+    eff = sorted(((d, not s.locked, i, s) for i, s in enumerate(scopes)
+                  for d in [scope_fits(s, focal)] if d is not None), key=lambda t: t[:3])
+    if eff:
+        return Match(eff[0][3], BY_FOCAL)
+    nat = [s for s in scopes if scope_fits(s, focal, native=True) is not None]
+    locked = [s for s in nat if s.locked]
+    if locked or len(nat) == 1:
+        return Match((locked or nat)[0], BY_FOCAL)
+    return Match(None, BY_SCALE, nat) if nat else None
+
+
 def match(gear: dict, exif_camera: str | None, exif_focal_mm: float | None = None,
           folder: str | Path | None = None) -> Match | None:
     """Which of your setups took this capture (see the module notes), or None."""
@@ -642,12 +684,12 @@ def match(gear: dict, exif_camera: str | None, exif_focal_mm: float | None = Non
     if focal and focal > 0:
         fits = sorted(((d, i, s) for i, s in enumerate(mine) if s.is_lens
                        for d in [_lens_fits(s, focal)] if d is not None), key=lambda t: (t[0], t[1]))
-        if not fits:
-            return None
-        s = fits[0][2]
-        if s.zoom:
-            s.set_native(focal)
-        return Match(s, "lens focal length")
+        if fits:
+            s = fits[0][2]
+            if s.zoom:
+                s.set_native(focal)
+            return Match(s, "lens focal length")
+        return _match_scope_focal([s for s in mine if not s.is_lens], focal)
     scopes = [s for s in mine if not s.is_lens]
     for s in scopes:
         if s.locked:

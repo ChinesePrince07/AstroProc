@@ -1,7 +1,7 @@
 """cometproc: automated comet image processing (comet- and star-aligned stacks, composite,
 star removal, coma/tail structure, motion animation). Built on astrocore; observing plans are
 astroplan's."""
-__version__ = "0.25.7"
+__version__ = "0.25.8"
 
 
 def _find_astrocore() -> bool:

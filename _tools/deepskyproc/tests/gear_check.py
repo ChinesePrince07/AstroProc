@@ -117,7 +117,8 @@ def unit_checks(td: Path) -> None:
     g = gearcheck.prepare(night, td, "Test scope + reducer", False, None)
     mm = " | ".join(g["mismatches"])
     check(g["groups"]["telescope_ISO800_30s"]["focal_mm"] == 800.0, "named setup with a reducer: 800 mm")
-    check("300 mm in EXIF" in mm and "telescope setup" in mm, f"named telescope setup vs lens frames: {mm[:160]}")
+    check("a focal length of 300 mm in their headers, but 'Test scope + reducer' is a telescope setup of 800 mm" in mm,
+          f"named telescope setup vs lens frames: {mm[:200]}")
     g = gearcheck.prepare(night, td, "No such setup", False, None)
     check(any("no gear setup called 'No such setup'" in m for m in g["mismatches"]), "unknown setup name reported")
 

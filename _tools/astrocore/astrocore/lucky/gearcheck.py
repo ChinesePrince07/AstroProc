@@ -3,10 +3,11 @@
 disc for the measured check).
 
 check_capture  the capture's setup (--gear-setup NAME, or auto: a folder's setup, else a lens setup
-               for the EXIF focal length, else the camera's locked telescope setup, else its
+               for the EXIF focal length, else a telescope setup for a FITS header's focal length,
+               else the camera's locked telescope setup, else its
                telescope setups as candidates for the image scale to choose from) and what
                disagrees with its headers: another camera model, a lens focal length that isn't the
-               setup's, a lens focal length on a telescope setup (or none on a lens setup), a
+               setup's, a focal length that fits no telescope setup's (or none on a lens setup), a
                capture no setup matches
 disc_check     the disc's measured radius (disks.fit_limb, px) against the radius the ephemeris and
                the setup's image scale give: more than SCALE_TOLERANCE off is a mismatch, with the
@@ -127,7 +128,7 @@ def check_capture(g, rec, choice: str | None, confirmed: bool, read_error=None, 
         elif m is None:
             what = f"camera {cam}" if cam else "camera unknown"
             if f:
-                what += f", {f:g} mm lens"
+                what += f", focal length {f:g} mm"
             mm.append(f"no gear setup matches it ({what}): add the camera and a setup in AstroProc's Gear tab "
                       "(lock it to the camera, or assign the folder a setup), or choose a setup for the run")
         else:
@@ -206,7 +207,9 @@ def _disagreements(G, s, rec, cam, f) -> list[str]:
             out.append(f"its images have no lens focal length in EXIF, but '{s.name}' is a lens setup "
                        f"({s.native_focal_mm:.0f} mm): a telescope?")
     elif f:
-        out.append(f"its images have a lens focal length of {f:g} mm in EXIF, but '{s.name}' is a telescope setup")
+        why = G.scope_focal_mismatch(s, f)
+        if why:
+            out.append(f"its images have {why}")
     return out
 
 

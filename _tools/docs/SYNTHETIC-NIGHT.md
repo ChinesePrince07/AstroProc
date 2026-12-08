@@ -34,13 +34,12 @@ Run deepskyproc on it with the night's gear file, from its folder:
 ```
 cd deepskyproc
 set ASTRO_GEAR=D:\Synth\synthetic_gear.json                     (macOS/Linux: export ASTRO_GEAR=...)
-.venv\Scripts\python.exe -m deepskyproc run --root D:\Synth\library --gear-setup "Synthetic: ZWO ASI2600MC Pro + Sky-Watcher Esprit 100ED"
+.venv\Scripts\python.exe -m deepskyproc run --root D:\Synth\library
 ```
 
-An astronomy camera's FITS frames carry the telescope's focal length (`FOCALLEN`), which the tools
-currently take for a lens's, so the gear check pauses on a telescope setup: continue with the
-`--gear-confirmed` it suggests. A DSLR's raws carry no focal length on a telescope and match the setup
-by themselves.
+It matches the night's setup by itself: an astronomy camera's FITS frames by the telescope's focal
+length in their headers (`FOCALLEN`), a DSLR's raws (no focal length on a telescope) by the camera's
+locked setup.
 
 The same command always writes the same night (`--seed`, 1 unless given). An `--out` whose `library`
 already holds files is refused: nothing is overwritten.

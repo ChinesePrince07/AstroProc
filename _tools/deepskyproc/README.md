@@ -59,8 +59,10 @@ shared gear file, `_tools\astro_gear.json`, which you fill in once in
 AstroProc's **Gear** tab (cameras, telescopes and lenses, reducers and Barlows,
 named setups). Each night's light groups (they already split by optics) are
 matched to a setup: a folder assigned a setup in the Gear tab, else a lens setup
-whose focal length agrees with the EXIF one, else, for frames with no lens
-focal length (a DSLR on a telescope), the camera's locked setup, or its only
+whose focal length agrees with the EXIF one, else a telescope setup whose
+focal length (with or without its reducer or Barlow) agrees with the one an
+astronomy camera's FITS header carries (`FOCALLEN`; 1.0.2), else, for frames
+with no focal length (a DSLR on a telescope), the camera's locked setup, or its only
 telescope setup; with several and none locked (0.18), the stack's
 plate solve chooses the nearest (within 35 %; two that fit about equally take the
 nearest, no plate solve takes the first setup listed in the Gear tab), and the run
@@ -341,7 +343,8 @@ code 3:
 
 - **after the inventory**, from the light frames' EXIF: a different camera; a
   lens focal length that isn't the setup's (5 %, or outside a zoom's range); a
-  lens focal length on a telescope setup, or none on a lens setup; frames no
+  FITS focal length that fits neither the telescope setup's effective focal
+  length nor the telescope's own, or none on a lens setup; frames no
   setup matches; frames of one light group that match different setups;
 - **after stacking**, measured: each stack is plate-solved (when ASTAP is
   installed; `platesolve.check_stacks`) and its image scale compared with the

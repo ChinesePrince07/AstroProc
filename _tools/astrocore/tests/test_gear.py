@@ -73,6 +73,42 @@ def test_match_rules(tmp_path):
     assert m.setup.name == "Mak reduced" and m.how == "folder"
 
 
+def test_a_header_focal_length_matches_a_telescope_setup():
+    """FITS FOCALLEN (NINA, ASIAIR, SharpCap) is the telescope's focal length, with or without its
+    reducer or Barlow: it matches a telescope setup that fits it, not only lens setups (#55)."""
+    g = _mine()
+    m = gear.match(g, "Canon EOS 4000D", 1250.0)
+    assert m.setup.name == "Mak" and m.how == gear.BY_FOCAL
+    m = gear.match(g, "Canon EOS 4000D", 812.0)             # the reducer's 800 mm, 1.5 % off
+    assert m.setup.name == "Mak reduced" and m.how == gear.BY_FOCAL   # though "Mak" is locked
+    assert gear.match(g, "Canon EOS 4000D", 200.0).setup.name == "200 lens"   # a lens setup first
+    assert gear.match(g, "Canon EOS 4000D", 600.0) is None   # fits nothing: maybe a lens; the lock doesn't force it
+    # the telescope's own focal length, written without the reducer: the effective one is preferred, ...
+    g["setups"][0]["locked"] = False
+    assert gear.match(g, "Canon EOS 4000D", 1250.0).setup.name == "Mak"
+    # ... with only reduced and Barlowed setups, it fits both: the image scale chooses, unless one is locked
+    g["accessories"].append({"name": "Barlow 2x", "kind": "barlow", "factor": 2.0})
+    g["setups"][0]["accessories"] = ["Barlow 2x"]
+    m = gear.match(g, "Canon EOS 4000D", 1250.0)
+    assert m.by_scale and {c.name for c in m.candidates} == {"Mak", "Mak reduced"}
+    g["setups"][1]["locked"] = True
+    m = gear.match(g, "Canon EOS 4000D", 1250.0)
+    assert m.setup.name == "Mak reduced" and m.how == gear.BY_FOCAL
+    assert gear.match(g, "Canon EOS 4000D", 2500.0).setup.name == "Mak"     # the Barlow's effective 2500 mm
+
+
+def test_scope_focal_mismatch_says_what_the_setup_is():
+    g = _mine()
+    mak, red = gear.resolve(g, "Mak"), gear.resolve(g, "Mak reduced")
+    assert gear.scope_focal_mismatch(mak, 1260.0) is None
+    assert gear.scope_focal_mismatch(mak, 600.0, one=True).startswith("a focal length of 600 mm in its header, ")
+    assert gear.scope_focal_mismatch(red, 805.0) is None and gear.scope_focal_mismatch(red, 1250.0) is None
+    assert gear.scope_focal_mismatch(mak, 600.0) == \
+        "a focal length of 600 mm in their headers, but 'Mak' is a telescope setup of 1250 mm"
+    assert gear.scope_focal_mismatch(red, 600.0) == ("a focal length of 600 mm in their headers, but 'Mak reduced' "
+                                                     "is a telescope setup of 800 mm, 1250 mm without its accessories")
+
+
 def test_validate_and_save(tmp_path):
     g = _mine()
     g["setups"].append({"name": "Mak", "camera": "nope", "optic": "Orion StarMax 90mm Maksutov-Cassegrain"})

@@ -81,6 +81,9 @@ settings are ignored, with a warning). Choose the setup for a run in AstroProc's
 
 * a folder you assigned a setup to in the Gear tab's *Folders* (this folder or one above it);
 * frames with a lens focal length in EXIF: your lens setup for that camera and focal length;
+* FITS frames whose header has the telescope's focal length (`FOCALLEN`, written by NINA, ASIAIR,
+  SharpCap): the telescope setup whose focal length, with or without its reducer or Barlow, agrees
+  (0.25.8);
 * frames without one (a telescope on a T-ring): the camera's locked setup ("(locked)" in the Gear tab), or
   its only telescope setup; with several and none locked, the image scale measured in locate
   chooses the nearest (within 35 %; 0.19). Two that fit about equally take the nearest, and
@@ -90,7 +93,8 @@ settings are ignored, with a warning). Choose the setup for a run in AstroProc's
 **Gear check.** The run pauses for you to confirm when the gear and the frames disagree:
 
 * after the inventory, against the light frames' EXIF: a different camera; a lens focal length
-  that isn't the setup's; a lens focal length on a telescope setup (or none on a lens setup);
+  that isn't the setup's; a FITS focal length that fits neither the telescope setup's effective
+  focal length nor the telescope's own (or none on a lens setup);
   frames no setup matches; frames that match different setups;
 * after locate, against what was measured: the image scale from the plate solve (or from the
   comet's motion and JPL Horizons) more than 10 % from the setup's. The message gives the

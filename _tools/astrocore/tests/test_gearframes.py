@@ -36,6 +36,21 @@ def test_match_and_zoom_median_weighted(gear):
     assert GF.setup_fields(s)["focal_mm"] == 180.0          # 6 of 8 frames at 180 mm
 
 
+def test_fits_focal_length_on_a_telescope(gear):
+    """An astronomy camera's FITS frames carry the telescope's focal length (FOCALLEN): they match
+    the telescope setup, and the gear check doesn't call it a lens on a telescope (#55)."""
+    combos = Counter({("Canon EOS 4000D", 800.0): 12})
+    s, how, mm, _c = GF.match_frames(gear, combos)
+    assert s.name == "Mak" and how == "telescope focal length" and mm == []
+    assert GF.chosen_disagreements(s, combos) == []
+    assert GF.chosen_disagreements(s, Counter({("Canon EOS 4000D", 1250.0): 3})) == []    # without the reducer
+    assert GF.chosen_disagreements(s, Counter({("Canon EOS 4000D", 550.0): 2})) == [
+        "2 frames have a focal length of 550 mm in their headers, but 'Mak' is a telescope setup of 800 mm, "
+        "1250 mm without its accessories"]
+    s, how, mm, _c = GF.match_frames(gear, Counter({("Canon EOS 4000D", 550.0): 4}))
+    assert s is None and "(Canon EOS 4000D, focal length 550 mm): no gear setup matches them" in mm[0]
+
+
 def test_mixed_frames_and_grammar(gear):
     combos = Counter({("Canon EOS 4000D", None): 5, ("Nikon D5300", None): 1})
     s, how, mm, _c = GF.match_frames(gear, combos, whole="session")

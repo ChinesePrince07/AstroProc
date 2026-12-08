@@ -2,13 +2,14 @@
 eclipseproc. The lucky-imaging tools' check,
 per capture, is astrocore.lucky.gearcheck.
 
-Each tool gathers its frames' (camera, EXIF lens focal length) combinations and measures its image
+Each tool gathers its frames' (camera, focal length) combinations (the focal length from EXIF, a
+lens's, or from a FITS header, the telescope's) and measures its image
 scale its own way (plate solve and stars, the comet's motion, the Sun's or Moon's limb); these are
 the steps between:
 
 load_gear        the shared gear file, or an empty one and the reason it can't be read
 resolve_choice   the setup named for the run (--gear-setup NAME), or the mismatch saying it isn't there
-disagreements    what about some frames (camera, lens focal length) doesn't fit a setup
+disagreements    what about some frames (camera, focal length) doesn't fit a setup
 match_frames     the setup the frames match (auto), the most frames winning, with what didn't match;
                  or, for a camera with 2+ telescope setups and none locked, the candidates the
                  measured image scale chooses from
@@ -89,7 +90,7 @@ def resolve_choice(g, choice: str):
 
 
 def disagreements(s, cam: str, f: float | None, k: int) -> list[str]:
-    """What about these k frames (camera, EXIF lens focal length) doesn't fit setup s."""
+    """What about these k frames (camera, focal length from EXIF or a FITS header) doesn't fit setup s."""
     G = gear_module()
     out = []
     names = {G.norm_model(x) for x in [s.camera_name, *(s.camera.get("exif") or [])]}
@@ -108,8 +109,9 @@ def disagreements(s, cam: str, f: float | None, k: int) -> list[str]:
             out.append(f"{n(k)} {'was' if k == 1 else 'were'} taken at {f:g} mm, but '{s.name}''s lens is "
                        f"{s.native_focal_mm:.0f} mm")
     elif f:
-        out.append(f"{n(k)} {'has' if k == 1 else 'have'} a lens focal length of {f:g} mm in EXIF, but '{s.name}' is "
-                   "a telescope setup")
+        why = G.scope_focal_mismatch(s, f, one=k == 1)
+        if why:
+            out.append(f"{n(k)} {'has' if k == 1 else 'have'} {why}")
     return out
 
 
@@ -132,7 +134,7 @@ def match_frames(g, combos: Counter, folder=None, whole: str = "night", subject:
     for (cam, f), k in combos.most_common():
         m = G.match(g, cam, f, Path(folder) if folder else None)
         if m is None:
-            lens = f"{f:g} mm lens" if f else "no lens focal length (a telescope?)"
+            lens = f"focal length {f:g} mm" if f else "no lens focal length (a telescope?)"
             mm.append(f"{n(k)} ({cam or 'unknown camera'}, {lens}): no gear setup matches them. Add one in "
                       "AstroProc's Gear tab (or lock a setup to the camera), or choose a setup for the run")
             continue

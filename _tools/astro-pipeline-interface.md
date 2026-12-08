@@ -310,16 +310,19 @@ keys in older settings files (with a warning).
 - API: `gear.load()`, `gear.setups(g)` / `gear.resolve(g, name)` (focal length with accessories,
   f-ratio, pixel and sensor size, scale, field, tracking), and `gear.match(g, exif_camera,
   exif_focal_mm, folder)`: a folder override, else a lens setup whose focal length agrees with
-  EXIF (5 %, or inside a zoom's range), else the camera's locked setup for frames with no EXIF
-  focal length (`locked`: one telescope setup per camera, forced; `default` in files before astrocore
+  EXIF (5 %, or inside a zoom's range), else a telescope setup whose focal length, with or without
+  its accessories, agrees with a FITS header's `FOCALLEN` (5 %; astrocore 1.1.2; two fitting only
+  without their accessories are left to the image scale), else the camera's locked setup for frames
+  with no focal length (`locked`: one telescope setup per camera, forced; `default` in files before astrocore
   0.35 is read as `locked` and rewritten on save), else its only telescope setup, else the candidates
   the image scale chooses among.
 - **Choosing.** A processing tool takes `--gear-setup NAME` (`auto` = `gear.match` per night or
   capture). AstroProc's Run tab offers *Auto* and your setups.
 - **Gear check.** The tool compares the setup with the data and pauses (exit 3, `review_needed`)
   when they disagree, unless `--gear-confirmed` is given:
-  - EXIF: a different camera model; a lens focal length that isn't the setup's; a lens focal
-    length on a telescope setup, or none on a lens setup; frames no setup matches (auto); frames
+  - EXIF and FITS headers: a different camera model; a lens focal length that isn't the setup's; a
+    focal length that fits neither a telescope setup's effective focal length nor its telescope's
+    own, or none on a lens setup; frames no setup matches (auto); frames
     matching different setups;
   - measured: the image scale (plate solve, or the target's known size or motion) more than 10 %
     from the setup's; the message gives the effective focal length it implies (e.g. eclipseproc's

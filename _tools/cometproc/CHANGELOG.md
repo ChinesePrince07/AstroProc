@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.8
+
+- **Fix** ([#55](https://github.com/mayersjd/AstroProc/issues/55), with astrocore 1.1.2): FITS frames from an astronomy camera on a telescope now match your telescope setup by the focal length in their header (`FOCALLEN`, with or without the reducer or Barlow), instead of finding no setup and pausing at the gear check. Results change for such nights (the setup's pixel size and focal length are used). No change for DSLR raws.
+
 ## 0.25.7
 
 - Needs astrocore 1.0; its own number readers (`night._f`, `skygeom._f`) are astrocore's `values.to_float`. No change in any result. cometproc stays at 0.x until it has been run on real comet frames.
