@@ -6,6 +6,8 @@
 !/.github/
 !/.gitignore
 !/_tools/
+!/AGENTS.md
+!/CLAUDE.md
 !/CODE_OF_CONDUCT.md
 !/CONTRIBUTING.md
 !/DATA-CREDITS.md

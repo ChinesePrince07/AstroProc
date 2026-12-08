@@ -4,6 +4,8 @@ Thank you for wanting to help. AstroProc is a personal project that is growing i
 so the notes below are short and practical. If something here is unclear, ask in
 [Discussions](https://github.com/mayersjd/AstroProc/discussions).
 
+Using an AI coding assistant? [`AGENTS.md`](AGENTS.md) sums up these rules for it (`CLAUDE.md` points there too).
+
 By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Your contributions are
 released under the project's [MIT licence](LICENSE).
 
