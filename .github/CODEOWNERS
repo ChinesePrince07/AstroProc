@@ -1,0 +1,3 @@
+# Requests a review from the maintainer on every pull request (the ruleset on main does not
+# require code-owner approval, so this blocks nothing).
+* @mayersjd

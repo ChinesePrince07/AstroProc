@@ -72,7 +72,7 @@ ruff check .                              # lint (rules in ruff.toml)
 ```
 
 - **Each tool runs from its own `.venv`.** `pytest` from `_tools/` also works in one Python that has every tool's requirements installed (that is how CI runs).
-- **CI on every push:** `lint`, and the quick suite on Python 3.13 and 3.10. Windows runs weekly and by hand. A pull request merges only when these pass.
+- **CI on every push, and on pull requests from forks:** `lint`, and the quick suite on Python 3.13 and 3.10. Windows runs weekly and by hand. A pull request merges only when these pass.
 - **The AstroProc window's checks** use real Qt. Without a display, set `QT_QPA_PLATFORM=offscreen`.
 - **The tools run with no network,** but some steps use online services and degrade gracefully:
   - JPL Horizons for comet and asteroid positions;

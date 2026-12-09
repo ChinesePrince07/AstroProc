@@ -149,8 +149,8 @@ ruff check .                         # lint: unused names, undefined names, like
 
 `pytest` from `_tools` also works in one Python with every tool's requirements
 installed. The one-click setup (`setup.bat`, `setup.command`, `setup.sh`, at the top of the repository) builds each tool's own
-environment. GitHub runs the quick suite and the lint on every push, so you will see the result on
-your pull request. The tools support Python 3.10 and newer; CI runs 3.13 and 3.10.
+environment. GitHub runs the quick suite and the lint on every push, and on pull requests from forks (a push to your
+fork doesn't run them here), so you will see the result on your pull request. The tools support Python 3.10 and newer; CI runs 3.13 and 3.10.
 
 A new test file (`test_*.py`, `*_check.py`) has to be listed in `SUITES` in `_tools/run_all_tests.py`
 unless its tool runs pytest on the whole `tests` folder (the `test_*.py` files there are then

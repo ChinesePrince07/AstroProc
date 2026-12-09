@@ -1,6 +1,8 @@
 # Runs every tool's tests with run_all_tests.py.
 #   Linux:
-#   - quick suite (a few minutes) on every push, to any branch (pull requests included)
+#   - quick suite (a few minutes) on every push, to any branch
+#   - the same quick suite on pull requests from forks (a push to a fork doesn't run here); a pull
+#     request from a branch of this repository is covered by its push, so it isn't run twice
 #   - full suite (slow end-to-end runs too, ~45-60 min) every Sunday
 #   Windows:
 #   - quick suite every Sunday
@@ -14,6 +16,7 @@ name: Tests
 
 on:
   push:
+  pull_request:                   # forks only, see the jobs' conditions
   schedule:
     - cron: "23 7 * * 0"          # Sundays 07:23 UTC (02:23 New York)
   workflow_dispatch:
@@ -40,7 +43,7 @@ jobs:
   lint:
     # unused imports and variables, undefined names and likely bugs (_tools/ruff.toml: pyflakes's and bugbear's checks); seconds
     name: lint
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -55,7 +58,7 @@ jobs:
 
   tests:
     name: tests (Python ${{ matrix.python }})
-    if: github.event_name != 'workflow_dispatch' || inputs.system != 'windows'
+    if: (github.event_name != 'workflow_dispatch' || inputs.system != 'windows') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
