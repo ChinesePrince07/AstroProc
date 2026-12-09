@@ -20,7 +20,7 @@ Everything is under `_tools/`, one folder per tool, each a Python package with i
 | `astrogui` | The AstroProc window (PySide6). It runs the tools as separate processes and knows them only through the interface. |
 | `deepskyproc`, `cometproc`, `planetproc`, `eclipseproc`, `solarproc`, `lunarproc` | The processing tools |
 | `astroplan` | The planner (what to shoot, when, with which gear) |
-| `dev` | Maintainer scripts: `compare_runs.py` (byte-for-byte comparisons), `release_notes.py`, `synthetic_night.py` (deep-sky test nights for any gear, with known answers) |
+| `dev` | Maintainer scripts: `compare_runs.py` (byte-for-byte comparisons), `release_notes.py`, `bump.py` (versions from changelog fragments), `synthetic_night.py` (deep-sky test nights for any gear, with known answers) |
 | `docs` | `USER-GUIDE.md`, `UI-STYLE-GUIDE.md` and `SYNTHETIC-NIGHT.md` |
 | `sample_data` | A small synthetic photo library and the scripts that rebuild it |
 
@@ -34,9 +34,9 @@ Other key files:
 1. **Read the interface before changing a tool's commands, events or outputs.** AstroProc and scripts depend on them. Exit codes: 0 ok, 1 nothing to process, 2 bad arguments or config, 3 paused for review, 4 stage failed.
 2. **Input files are never modified.** A run writes only under `_processed` (or `--out`). Earlier results are never overwritten: every run writes a new folder stamped with its time and version.
 3. **Code that more than one tool needs goes in `astrocore`.** A tool keeps only what is its own. When a tool starts to need a newer astrocore, raise its minimum in three places: its `astrocore.require(...)` call (in its `__init__.py`; eclipseproc's is in `gearcheck.py`), the comment in its `requirements.txt`, and its `pyproject.toml`.
-4. **Bump the version and write a CHANGELOG entry for every tool you change.**
-   - The version is `__version__` in the tool's `__init__.py`; the levels are in CONTRIBUTING, *Version numbers*.
-   - The changelog entry says what a user will notice.
+4. **Add a changelog fragment for every tool whose code you change; don't edit its version or `CHANGELOG.md`.**
+   - The fragment is `_tools/<tool>/changes/<issue>.<level>.md`, with `<level>` `patch`, `minor` or `major` (CONTRIBUTING, *Version numbers*), and the changelog entry as its text: what a user will notice.
+   - The maintainer runs `_tools/dev/bump.py` just before merging, which sets the versions and writes the CHANGELOGs; CI (`bump.py --verify`) fails a code change without a fragment.
    - Update the tool's README too, and `_tools/ROADMAP.md` if a planned item is done or changed.
 5. **Say when results change.** A refactor must leave every output identical, and `_tools/dev/compare_runs.py` proves it (see below). A change that alters results is noted in the changelog, with the reason.
 6. **New behaviour needs a test, on synthetic data with a known answer.**
@@ -112,6 +112,6 @@ python dev/compare_runs.py check --a main <tool>/tests/<check>.py   # a check sc
 
 ## Commits and pull requests
 
-- **Commit messages:** clear and in the imperative. For a tool change, start with the tool and its new version (e.g. `planetproc 1.2.1: ...`). No links to private chats or sessions.
+- **Commit messages:** clear and in the imperative. For a tool change, start with the tool (e.g. `planetproc: ...`); the squash commit at merge carries the versions `dev/bump.py` set (e.g. `planetproc 1.2.1: ...`). No links to private chats or sessions.
 - **Pull request descriptions:** what changed, why, how it was checked (the commands and their results), and whether any output changes.
 - **AI attribution:** if an AI assistant wrote or co-wrote a change, it's fine to say so with a `Co-Authored-By:` line. The human who opens the pull request is responsible for it.

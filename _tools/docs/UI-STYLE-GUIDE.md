@@ -334,5 +334,5 @@ are made. A changed `.ico` or `.icns` rebuilds the program at the next setup.
       icon-only button has a name (`look.decorate`).
 - [ ] New pictures draw and have fallbacks (`tests/look_check.py`).
 - [ ] Before and after screenshots in the pull request.
-- [ ] AstroProc's version and `CHANGELOG.md`; the window's README if something visible changed; this
+- [ ] A changelog fragment in `astrogui/changes/`; the window's README if something visible changed; this
       guide if you added a pattern.

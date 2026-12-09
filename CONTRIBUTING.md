@@ -61,14 +61,46 @@ Then, in a branch of your fork:
 6. **Test with synthetic data that has a known answer** where you can; real frames only when they
    are small and yours to share. New behaviour needs a test. For a deep-sky night from gear you don't
    own, `_tools/dev/synthetic_night.py` writes one with its answers ([how](_tools/docs/SYNTHETIC-NIGHT.md)).
-7. **Bump the tool's version and add a `CHANGELOG.md` entry** for the tool you changed. Versions are
-   in the tool's `__init__.py`; the changelog says what a user will notice. [Version numbers](#version-numbers)
-   says which part to raise.
+7. **Add a changelog fragment** for each tool whose code you changed, and leave its version and `CHANGELOG.md`
+   alone: the maintainer sets the numbers just before merging, so pull requests never clash over them. See
+   [Changelog fragments](#changelog-fragments).
 8. **Changing the AstroProc window?** Follow the [UI style guide](_tools/docs/UI-STYLE-GUIDE.md): its
    colours, layout helpers, icons and wording, and its checklist (screenshots before and after).
 9. **Update the docs**: the tool's README, and [`ROADMAP.md`](_tools/ROADMAP.md) if you change a planned
    item. Take a finished item out of `ROADMAP.md` (the changelog says it is done), leaving anything still
    open there under *Later*.
+
+### Changelog fragments
+
+A fragment is a small file, `_tools/<tool>/changes/<issue>.<level>.md` (for example
+`_tools/eclipseproc/changes/15.patch.md`), one per tool your pull request changes:
+
+- `<issue>` is the issue number (any short name works when there is none);
+- `<level>` is `patch`, `minor` or `major`, from [Version numbers](#version-numbers) below;
+- the text is the `CHANGELOG.md` entry: what a user will notice, and whether results change and why. It
+  usually starts `**Fix** ([#15](https://github.com/mayersjd/AstroProc/issues/15)):` or names the feature.
+
+```
+_tools/eclipseproc/changes/15.patch.md:
+**Fix** ([#15](https://github.com/mayersjd/AstroProc/issues/15)): a later stage run with `--overwrite` no longer
+crashes with `SameFileError`. Results are unchanged.
+```
+
+Changes to tests, docs or `dev` scripts alone need no fragment. A change to astrocore gets an astrocore
+fragment; a tool that needs the new astrocore gets its own fragment too, and its minimum raised (AGENTS.md
+rule 3).
+
+Just before merging, the maintainer brings the branch up to date with `main` and runs, in `_tools`:
+
+```
+python dev/bump.py --check    # what it would do
+python dev/bump.py            # each tool's version raised by its largest fragment level, the fragments
+                              # moved into its CHANGELOG.md under the new version, and deleted
+```
+
+and commits the result to the pull request, whose squash title then starts with the versions it printed
+(`eclipseproc 1.0.2, astrocore 1.1.3: ...`). CI's `lint` job runs `dev/bump.py --verify`: a tool whose code
+changed needs a fragment (or, once bumped, a raised version with its CHANGELOG section).
 
 ### Version numbers
 
@@ -96,7 +128,7 @@ Every change in results is noted in the changelog, whatever the level.
 
 ### Releases
 
-A tool's version goes up in the pull request that changes it; that marks a change, not a release. A
+A tool's version goes up when the pull request that changes it merges (`dev/bump.py`); that marks a change, not a release. A
 **release** is the whole suite at one commit: a `v<version>` tag, where the version is AstroProc's, with
 ready-made downloads for each system. Each release bundles everything merged since the one before.
 
@@ -111,7 +143,7 @@ ready-made downloads for each system. Each release bundles everything merged sin
 
 1. Merge what goes in. If AstroProc's version hasn't risen by at least the largest step of any tool since
    the last release ([Version numbers](#version-numbers)), raise it in a pull request of its own, with a
-   CHANGELOG entry that says what the release brings. A new tool, or one going from 0.x to 1.0, counts as a
+   fragment in `_tools/astrogui/changes/` of that level that says what the release brings (then `dev/bump.py`). A new tool, or one going from 0.x to 1.0, counts as a
    minor step. `python _tools/dev/release_notes.py --check` says whether the version is high enough, and
    `python _tools/dev/release_notes.py` shows the notes the release will get.
 2. Tag `main` and push the tag: `git tag v1.3.0` and `git push origin v1.3.0`.
