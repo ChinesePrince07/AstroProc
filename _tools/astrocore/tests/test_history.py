@@ -12,7 +12,8 @@ from astrocore import history
 
 FIELDS = ["path", "timestamp", "cls", "group", "camera", "focal_mm", "iso", "exposure_s", "stars", "fwhm_px",
           "elong", "sky"]
-SITE = {"name": "Home", "latitude": 51.5, "longitude": -0.1, "elevation_m": 40.0, "timezone": "local"}
+SITE = {"name": "Royal Observatory, Greenwich", "latitude": 51.5, "longitude": -0.1, "elevation_m": 40.0,
+        "timezone": "Europe/London"}
 
 
 def _night_folder(root, target, night, fwhm=3.0, elong=1.12, stars=400, n=20, setup="Mak / 20D", scale=1.2,
