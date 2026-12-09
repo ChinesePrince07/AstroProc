@@ -2,7 +2,8 @@
 
 Checks:
   * `info` is valid JSON, starts without numpy/scipy (quick for a GUI to probe),
-    lists `review_points` among its `stages`, and every stage is a command;
+    lists `review_points` among its `stages`, every stage is a command, and every
+    event the code sends is in `events`;
   * every setting has a one-line `help`, and where `choices` are given the
     default is one of them;
   * options in `run --help` and each stage's `--help`: paths use the metavars
@@ -72,6 +73,14 @@ def main() -> None:
     for s in settings:
         if "choices" in s:
             assert s["default"] in s["choices"], s
+    # every event the code sends is listed (a GUI may skip events info doesn't name)
+    sent = set()
+    for src in (ROOT / "eclipseproc").glob("*.py"):
+        sent |= set(re.findall(r"\brep\.(\w+)\(", src.read_text(encoding="utf-8")))
+    reporter = {"run_start", "session_start", "stage_start", "progress", "stage_done", "session_done",
+                "review_needed", "run_done", "error", "info", "warning"}
+    sent = {"message" if e in ("info", "warning") else e for e in sent & reporter}
+    assert sent <= set(info["events"]), sorted(sent - set(info["events"]))
     print(f"info: {len(settings)} settings, all with help, {sum('choices' in s for s in settings)} with choices; "
           f"review points {info['review_points']}")
 
