@@ -1,11 +1,15 @@
 # AstroProc
 
 [![Tests](https://github.com/mayersjd/AstroProc/actions/workflows/tests.yml/badge.svg)](https://github.com/mayersjd/AstroProc/actions/workflows/tests.yml)
+[![Docs](https://github.com/mayersjd/AstroProc/actions/workflows/docs.yml/badge.svg)](https://mayersjd.github.io/AstroProc/)
 
 Hands-off processing tools for astrophotography. Point a tool at your photo library and it
 finds its own material, sorts and grades the frames, calibrates, stacks and finishes them,
 and writes the results into one shared `_processed` folder. Your original files are only
 ever read, and earlier results are never overwritten.
+
+**The docs are also a website,** with search: [mayersjd.github.io/AstroProc](https://mayersjd.github.io/AstroProc/).
+It is built from these same files (this README, the user guide, each tool's README and changelog).
 
 | folder | what it does |
 |---|---|
@@ -37,7 +41,7 @@ copied into this folder: you tell AstroProc where your photo library is (below).
 AstroProc\                 the clone (any name works)
   _tools\                  the tools
     astrocore\ astrogui\ astroplan\ cometproc\ deepskyproc\ eclipseproc\ lunarproc\ planetproc\ solarproc\
-    docs\ sample_data\      the user guide; a small synthetic library to try the tools on
+    docs\ sample_data\      the user guide and the docs site's build; a small synthetic library to try the tools on
     astro_gear.json        your cameras, optics and setups (AstroProc's Gear tab; not in the repository,
                            made when you first save there)
     astro_site.json        where you observe from (AstroProc's Site tab; not in the repository,

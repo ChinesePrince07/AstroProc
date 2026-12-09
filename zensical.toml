@@ -1,0 +1,111 @@
+# The docs site (GitHub Pages), built by Zensical from the repository's own Markdown files: the READMEs,
+# the user guide, the changelogs, CONTRIBUTING and the rest. No text is kept twice:
+# _tools/docs/build_site.py copies each file into _site_src/ with its links fixed, and Zensical builds
+# _site/ from there (both folders are ignored by git). Build it with that script, not `zensical` alone:
+#   python -m pip install -r _tools/docs/requirements-docs.txt
+#   python _tools/docs/build_site.py              # strict: fails on a broken link or heading link
+#   python _tools/docs/build_site.py serve        # http://localhost:8000, staged again as you edit
+# The nav names staged pages: a README is its folder's index.md, _tools/ is taken off, names are lower case
+# (`python _tools/docs/build_site.py list` shows each one). The extensions are kept close to what GitHub
+# shows, so a page reads the same in both places.
+
+[project]
+site_name = "AstroProc"
+site_description = "Hands-off processing tools for astrophotography, and one window that drives them"
+site_url = "https://mayersjd.github.io/AstroProc/"
+repo_url = "https://github.com/mayersjd/AstroProc"
+repo_name = "mayersjd/AstroProc"
+copyright = "AstroProc is MIT licensed. © Joshua Mayersky and contributors."
+docs_dir = "_site_src"
+site_dir = "_site"
+extra_css = ["docs/site.css"]           # _tools/docs/site.css
+
+nav = [
+  { "Home" = "index.md" },
+  { "Using AstroProc" = [
+    { "User guide" = "docs/user-guide.md" },
+    { "The AstroProc window" = "astrogui/index.md" },
+  ] },
+  { "Tools" = [
+    { "deepskyproc: deep sky" = "deepskyproc/index.md" },
+    { "planetproc: planets" = "planetproc/index.md" },
+    { "cometproc: comets" = "cometproc/index.md" },
+    { "eclipseproc: eclipses" = "eclipseproc/index.md" },
+    { "solarproc: the Sun" = "solarproc/index.md" },
+    { "lunarproc: the Moon" = "lunarproc/index.md" },
+    { "astroplan: planning" = "astroplan/index.md" },
+    { "astrocore: shared code" = "astrocore/index.md" },
+  ] },
+  { "Contributing" = [
+    { "How to contribute" = "contributing.md" },
+    { "Roadmap" = "roadmap.md" },
+    { "The pipeline interface" = "astro-pipeline-interface.md" },
+    { "UI style guide" = "docs/ui-style-guide.md" },
+    { "Window icons" = "astrogui/icons/index.md" },
+    { "Window artwork" = "astrogui/astrogui/ui/art/index.md" },
+    { "Synthetic nights" = "docs/synthetic-night.md" },
+    { "Notes for AI assistants" = "agents.md" },
+  ] },
+  { "Changelogs" = [
+    { "AstroProc" = "astrogui/changelog.md" },
+    { "deepskyproc" = "deepskyproc/changelog.md" },
+    { "planetproc" = "planetproc/changelog.md" },
+    { "cometproc" = "cometproc/changelog.md" },
+    { "eclipseproc" = "eclipseproc/changelog.md" },
+    { "solarproc" = "solarproc/changelog.md" },
+    { "lunarproc" = "lunarproc/changelog.md" },
+    { "astroplan" = "astroplan/changelog.md" },
+    { "astrocore" = "astrocore/changelog.md" },
+  ] },
+  { "About" = [
+    { "Data credits" = "data-credits.md" },
+    { "Code of conduct" = "code-of-conduct.md" },
+    { "Security" = "security.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+mdx_truly_sane_lists = {}               # GitHub's two-space list indents (Python-Markdown wants four)
+toc.permalink = true
+toc.slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } }   # GitHub's heading anchors
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.magiclink = {}                  # bare addresses become links, as on GitHub
+pymdownx.superfences = {}
+pymdownx.tasklist.custom_checkbox = true

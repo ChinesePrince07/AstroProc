@@ -1,0 +1,5 @@
+/* The docs site's own style (zensical.toml, extra_css). Kept small: the pages are the repository's
+   Markdown files and should read as they do on GitHub. */
+
+/* a tool's name in a table's first column stays on one line */
+.md-typeset td:first-child code { white-space: nowrap; }

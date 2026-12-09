@@ -25,7 +25,7 @@ captures). How to share them: #31.
 The current direction is a suite that is easy to try and to contribute to. Best first; each is described
 in the section named.
 
-1. **A docs site** (#33) **and a first-run tour** (*Ideas pool*).
+1. **A first-run tour** (*Ideas pool*).
 2. **The results gallery** (#80), **files opened inside the window** (#81), **presets and the compare
    view** (*AstroProc*, *The whole suite*).
 3. **Better deep-sky data handling**, from a comparison with other programs (2026-12): drizzle,
@@ -617,7 +617,8 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **idea (tier 1, effort S): crash capture**: a stack trace saved with the run and shown in AstroProc.
 - **idea (tier 2, effort M): screenshot tests of the window**: each tab at a few sizes and UI scales, against
   saved pictures.
-- **a docs site** (#33) on GitHub Pages (MkDocs) from the READMEs and the user guide.
+- **idea (tier 3, effort S): check the docs' links to other websites** on a schedule (the docs site's build checks
+  only links between its own pages and headings).
 - **idea (tier 2, effort S): checksums for downloaded and bundled data** (maps, catalogues).
 - **idea (tier 3, effort M): other ways to install** (pip, winget, Flatpak).
 - **idea (tier 2, effort M): synthetic nights beyond deep-sky.** `dev/synthetic_night.py` makes deep-sky

@@ -21,13 +21,14 @@ Everything is under `_tools/`, one folder per tool, each a Python package with i
 | `deepskyproc`, `cometproc`, `planetproc`, `eclipseproc`, `solarproc`, `lunarproc` | The processing tools |
 | `astroplan` | The planner (what to shoot, when, with which gear) |
 | `dev` | Maintainer scripts: `compare_runs.py` (byte-for-byte comparisons), `release_notes.py`, `bump.py` (versions from changelog fragments), `synthetic_night.py` (deep-sky test nights for any gear, with known answers) |
-| `docs` | `USER-GUIDE.md`, `UI-STYLE-GUIDE.md` and `SYNTHETIC-NIGHT.md` |
+| `docs` | `USER-GUIDE.md`, `UI-STYLE-GUIDE.md` and `SYNTHETIC-NIGHT.md`; `build_site.py`, which builds the docs site |
 | `sample_data` | A small synthetic photo library and the scripts that rebuild it |
 
 Other key files:
 - `_tools/astro-pipeline-interface.md`: the contract every tool follows (commands, `info`, `--json` events, exit codes, review points, output layout, the shared gear and site files).
 - `_tools/ROADMAP.md`: what is planned and why. GitHub issues hold the state.
 - `setup.bat`, `setup.command` and `setup.sh` (top level): the one-click setup, which builds every tool's `.venv`.
+- `zensical.toml` (top level): the docs site, built from the repository's Markdown files by `_tools/docs/build_site.py` (CONTRIBUTING, *The docs site*).
 
 ## Rules for any change
 
@@ -38,6 +39,7 @@ Other key files:
    - The fragment is `_tools/<tool>/changes/<issue>.<level>.md`, with `<level>` `patch`, `minor` or `major` (CONTRIBUTING, *Version numbers*), and the changelog entry as its text: what a user will notice.
    - The maintainer runs `_tools/dev/bump.py` just before merging, which sets the versions and writes the CHANGELOGs; CI (`bump.py --verify`) fails a code change without a fragment.
    - Update the tool's README too, and `_tools/ROADMAP.md` if a planned item is done or changed.
+   - The Markdown files are also the docs site: keep links relative, as on GitHub, and give a new page a line in the `nav` of `zensical.toml` (`dev/tests/test_docs_site.py` checks).
 5. **Say when results change.** A refactor must leave every output identical, and `_tools/dev/compare_runs.py` proves it (see below). A change that alters results is noted in the changelog, with the reason.
 6. **New behaviour needs a test, on synthetic data with a known answer.**
    - For a deep-sky night from gear nobody on the project owns, `_tools/dev/synthetic_night.py` writes one with its answers (`_tools/docs/SYNTHETIC-NIGHT.md`).
@@ -73,6 +75,7 @@ ruff check .                              # lint (rules in ruff.toml)
 
 - **Each tool runs from its own `.venv`.** `pytest` from `_tools/` also works in one Python that has every tool's requirements installed (that is how CI runs).
 - **CI on every push, and on pull requests from forks:** `lint`, and the quick suite on Python 3.13 and 3.10. Windows runs weekly and by hand. A pull request merges only when these pass.
+- **The docs site:** `python _tools/docs/build_site.py` (after `pip install -r _tools/docs/requirements-docs.txt`) runs the strict build that the *Docs* workflow runs when Markdown changes; it fails on a link to a missing file or heading.
 - **The AstroProc window's checks** use real Qt. Without a display, set `QT_QPA_PLATFORM=offscreen`.
 - **The tools run with no network,** but some steps use online services and degrade gracefully:
   - JPL Horizons for comet and asteroid positions;

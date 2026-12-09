@@ -1,0 +1,72 @@
+# Builds the docs site (zensical.toml, _tools/docs/build_site.py) and publishes it on GitHub Pages.
+#   - every push that touches a Markdown file or the site's own files, and pull requests from forks
+#     (a pull request from a branch of this repository is covered by its push): the strict build, which
+#     fails on a link to a missing file or heading
+#   - a push to main, or by hand on main: the same build, then published at https://mayersjd.github.io/AstroProc/
+# Publishing needs Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+name: Docs
+
+on:
+  push:
+    paths:
+      - "**/*.md"
+      - "zensical.toml"
+      - "_tools/docs/**"
+      - ".github/workflows/docs.yml"
+  pull_request:                   # forks only, see the job's condition
+    paths:
+      - "**/*.md"
+      - "zensical.toml"
+      - "_tools/docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+concurrency:                      # a newer push to the same branch cancels the older run
+  group: docs-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: docs
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: "_tools/docs/requirements-docs.txt"
+
+      - name: Install Zensical
+        run: python -m pip install -r _tools/docs/requirements-docs.txt
+
+      - name: Build the site (strict)
+        run: python _tools/docs/build_site.py
+
+      - name: Keep the site for Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publish:
+    name: publish
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

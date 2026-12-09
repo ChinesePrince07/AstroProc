@@ -69,6 +69,7 @@ Then, in a branch of your fork:
 9. **Update the docs**: the tool's README, and [`ROADMAP.md`](_tools/ROADMAP.md) if you change a planned
    item. Take a finished item out of `ROADMAP.md` (the changelog says it is done), leaving anything still
    open there under *Later*.
+   They are also the [docs site](#the-docs-site): a new Markdown page needs its line in the site's nav.
 
 ### Changelog fragments
 
@@ -190,6 +191,32 @@ picked up). `run_all_tests.py` fails with a "runner" line when a test file is in
 cannot sit unrun by mistake. A check that can't do part of its work here (no PySide6, no astroplan
 environment) prints a line starting `SKIP:` with the reason and exits 0; the runner shows that step as
 INCOMPLETE and doesn't end with ALL PASSED (`--allow-skips` makes it exit 0 anyway).
+
+### The docs site
+
+The Markdown files are also a website, [mayersjd.github.io/AstroProc](https://mayersjd.github.io/AstroProc/),
+built by [Zensical](https://zensical.org) and published on GitHub Pages. The site keeps no text of its own:
+`_tools/docs/build_site.py` copies the READMEs, the user guide, the changelogs, this file and the rest into
+`_site_src/` (ignored by git), with their links pointed at the pages' new places, and Zensical builds `_site/`
+from there with [`zensical.toml`](zensical.toml). So:
+
+- **Write links as usual,** relative, the way they work on GitHub. A link to a file that isn't a page (a `.py`
+  file, `LICENSE`, a folder) goes to GitHub on the site.
+- **A new Markdown page** (a tool's README, a doc in `_tools/docs`) needs a line in the `nav` of
+  `zensical.toml`; `dev/tests/test_docs_site.py` fails until it has one. A page that isn't one of the
+  globs in `PAGES` in `build_site.py` needs a line there too.
+- **Look at it before you push,** if you changed a page's layout:
+
+  ```
+  python -m pip install -r _tools/docs/requirements-docs.txt
+  python _tools/docs/build_site.py serve      # http://localhost:8000, staged again as you edit
+  python _tools/docs/build_site.py            # the strict build CI runs
+  ```
+
+The *Docs* workflow (`.github/workflows/docs.yml`) runs the strict build on every push that changes a
+Markdown file or the site's own files, and on pull requests from forks: it fails on a link to a missing file
+(with the file and line) or to a missing heading. A push to `main` publishes the site. Links to other
+websites aren't checked.
 
 ### Changes that must not change any result
 

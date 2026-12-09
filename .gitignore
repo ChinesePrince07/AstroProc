@@ -17,6 +17,7 @@
 !/setup.bat
 !/setup.command
 !/setup.sh
+!/zensical.toml
 
 # Python
 __pycache__/
