@@ -97,3 +97,22 @@ def test_plan_with_cometproc_memory():
         b = R.plan_bands("auto", 61_000_000, model, 16e9)
         assert 1 < b < R.MAX_BANDS and sum(R.band_memory(61_000_000, b, model)) <= 0.85 * 16e9
     assert DEFAULTS["stack"]["bands"] == "auto"
+
+
+def test_animation_keeps_bright_weighted_means_finite(tmp_path):
+    """Animation storage must preserve calibrated values above float16's limit."""
+    sdir = tmp_path / "stars"
+    sdir.mkdir()
+    values = np.full((3, 4, 3), 70_000, dtype=np.float32)
+    weights = np.ones((3, 4), dtype=np.float32)
+    frame = {"time_min": 1.0, "path": "synthetic.fit", "m_star": np.eye(3),
+             "comet": {"x": 1.0, "y": 1.0}}
+    results = {"comet": {}, "stars": {"anim": {0: (values, weights)}}}
+
+    S._stack_records(1, [], {}, None, results, sdir, [frame], {"animation_scale": 0.25})
+
+    with np.load(sdir / "animation" / "frames.npz") as frames:
+        image = frames["f000"]
+    assert image.dtype == np.float32
+    assert np.isfinite(image).all()
+    assert np.array_equal(image, values)

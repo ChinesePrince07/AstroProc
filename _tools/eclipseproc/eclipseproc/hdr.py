@@ -100,8 +100,8 @@ def _prepare(args) -> dict:
             "shape_work": wl.shape, "shape_raw": img.shape, "cfa": meta["cfa"],
             "level": float(np.percentile(wl[wv], 99.5)) if wv.any() else 0.0,
             "bad_frac": float(bad_sp.mean()), "sat_frac": float(sat_sp.mean()),
-            # kept so a failed Moon fit can be retried with a neighbour's position
-            "work": (wl.astype(np.float16), wv, wl_m.astype(np.float16), wv_m)}
+            # Retain original precision only when a failed fit may need a retry.
+            "work": (wl, wv, wl_m, wv_m) if not moon["ok"] else None}
 
 
 def fit_moon_checked(wl_m, wv_m, r_guess, guesses=None, r_known=None) -> dict:
@@ -561,6 +561,10 @@ def _prepare_frames(cal, full, rep, runs_rows, summary_inv):
     ok_ids = [i for i, p in prepared.items() if p["moon"]["ok"]]
     first_ok = len(ok_ids)
     r_known = float(np.median([prepared[i]["moon"]["r"] for i in ok_ids])) if ok_ids else None
+    if not ok_ids:
+        # No neighbour can rescue a failed fit, so its work arrays are no longer needed.
+        for p in prepared.values():
+            p.pop("work", None)
     rescued = 0
     for fid, p in prepared.items():
         if p["moon"]["ok"] or not ok_ids:
@@ -577,6 +581,7 @@ def _prepare_frames(cal, full, rep, runs_rows, summary_inv):
             rescued += 1
         else:
             p["moon"]["attempts"] = m2["attempts"]
+        p.pop("work", None)  # free this frame's work arrays now, not only at the end
     for p in prepared.values():
         p.pop("work", None)
     n_ok = sum(p["moon"]["ok"] for p in prepared.values())

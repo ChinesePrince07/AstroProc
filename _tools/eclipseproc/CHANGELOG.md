@@ -2,6 +2,10 @@
 
 The versions before 0.15.0 are not listed here.
 
+## 1.0.3
+
+- **Fix** ([#17](https://github.com/mayersjd/AstroProc/issues/17)): bright corona signal survives Moon retries. A failed fit keeps its work luminance as float32, so calibrated values above float16's 65,504 limit stay finite when it is retried from a neighbouring frame. Retries also no longer round to half precision, so an alignment can change where that rounding affected the fit. Successful fits no longer keep work images they don't need.
+
 ## 1.0.2
 
 - **Fix** ([#15](https://github.com/mayersjd/AstroProc/issues/15), with astrocore 1.1.3): a later stage run with `--overwrite` into the newest run folder (`run --from calibrate --overwrite`, `timelapse --overwrite`) no longer crashes with `SameFileError` while reusing the earlier stages. Needs astrocore 1.1.3. Results are unchanged.

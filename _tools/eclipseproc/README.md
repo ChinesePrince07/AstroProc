@@ -429,6 +429,7 @@ stored.
      positions (the pointing hardly changes in a few seconds). If only part
      of the limb is visible (faint frames), the centre is fitted with the
      radius held at the known value, which needs only a 60° arc.
+     Retry images preserve bright calibrated values at full precision.
    - Frames that can be placed by neither (e.g. a run so overexposed that the
      Moon itself is saturated) are placed by time: their position and
      rotation are interpolated from the frames around them, then refined

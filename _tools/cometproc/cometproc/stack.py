@@ -510,7 +510,7 @@ def _stack_records(anim_n, cframes, loc, rep, results, sdir, sframes, ss):
         for b in sorted(anim):
             x, wsum = anim[b]
             with np.errstate(invalid="ignore", divide="ignore"):
-                img = np.where(wsum[..., None] > 0, x / np.maximum(wsum[..., None], 1e-12), 0).astype(np.float16)
+                img = np.where(wsum[..., None] > 0, x / np.maximum(wsum[..., None], 1e-12), 0).astype(np.float32)
             arrs[f"f{b:03d}"] = img
             arrs[f"w{b:03d}"] = (wsum / max(float(np.max(wsum)), 1e-12)).astype(np.float16)
             fs = order[edges[b]:edges[b + 1]]
