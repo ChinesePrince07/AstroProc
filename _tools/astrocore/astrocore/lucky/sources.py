@@ -126,9 +126,13 @@ class RawAviSource:
         self.bottom_up = False
         self._offsets = []
         self.fps = None
-        self._parse()
-        if not self._offsets:
-            raise ValueError("no raw frames found")
+        try:
+            self._parse()
+            if not self._offsets:
+                raise ValueError("no raw frames found")
+        except BaseException:
+            self._f.close()          # open_source falls back to VideoSource on the same file
+            raise
         self.n_frames = len(self._offsets)
         self.channels = 1
         self.bayer = bayer

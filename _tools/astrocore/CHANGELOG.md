@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.6
+
+- **Fix** ([#96](https://github.com/mayersjd/AstroProc/issues/96)): a raw AVI that can't be read as raw frames (a
+compressed AVI, an unsupported bit depth) no longer leaves its file open while it is read again as a video,
+which on Windows blocks moving or deleting it. Results are unchanged.
+
 ## 1.1.5
 
 - **Fix** ([#91](https://github.com/mayersjd/AstroProc/issues/91)): FITS, JPEG/TIFF/PNG and video frames are read

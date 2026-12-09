@@ -218,3 +218,20 @@ def test_iso_times_with_any_number_of_fraction_digits():
     for frac, want in (("5", 0.5), ("25", 0.25), ("250", 0.25), ("2500", 0.25), ("25000", 0.25), ("250000Z", 0.25)):
         assert S.parse_iso_utc(f"2026-11-17T14:00:00.{frac}") == pytest.approx(base + want)
     assert S.parse_iso_utc("") is None and S.parse_iso_utc("not a time") is None
+
+
+def test_raw_avi_that_fails_to_parse_closes_its_file(tmp_path, monkeypatch):
+    """open_source falls back to VideoSource on the same file: the failed RawAviSource mustn't keep it open (#96)."""
+    p = tmp_path / "not_raw.avi"
+    p.write_bytes(b"RIFF\x04\x00\x00\x00AVI " + bytes(64))
+    opened = []
+
+    def spy(*a, **k):
+        f = open(*a, **k)
+        opened.append(f)
+        return f
+
+    monkeypatch.setattr(S, "open", spy, raising=False)
+    with pytest.raises(ValueError, match="no raw frames"):
+        S.RawAviSource(p)
+    assert opened and all(f.closed for f in opened)
