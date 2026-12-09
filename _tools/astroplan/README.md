@@ -409,6 +409,9 @@ comments.
   - the camera's view the right way up at 0° and 90° (a stand-in image marked north and east);
   - the command line and the `serve` op.
 
+- **`tests/test_shoot.py`** checks eclipse shooting plans and the aperture requirement.
+  The Dallas CLI checks use the site's time zone regardless of the host's time zone.
+
 `_tools\run_all_tests.bat` runs them with every other tool's tests. The tests use stand-ins for
 JPL; the real downloads were checked by hand (`update`, and `plan` through Horizons).
 

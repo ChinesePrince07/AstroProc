@@ -193,7 +193,8 @@ def test_command_with_the_gear_file(tmp_path, capsys):
 
 
 def test_command_lens_needs_an_f_ratio(tmp_path):
-    args = ["shoot", "--date", "2024-04-08", "--site", "32.78,-96.80", "--gear", "200 mm lens", "--out", str(tmp_path)]
+    args = ["shoot", "--date", "2024-04-08", "--site", "32.78,-96.80", "--set", "site.timezone=America/Chicago",
+            "--gear", "200 mm lens", "--out", str(tmp_path)]
     assert cli.main(args) == 2                         # no aperture in the gear file
     assert cli.main(args + ["--f-ratio", "8"]) == 0
 
