@@ -27,6 +27,8 @@ in the section named.
 
 1. **A docs site** (#33) **and a first-run tour** (*Ideas pool*).
 2. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
+3. **Better deep-sky data handling**, from a comparison with other programs (2026-12): drizzle,
+   deconvolution and the frame browser (*deepskyproc*), then frame weights and more rejection methods.
 
 After those, the tier 1 ideas first: the field-fill rating as a filter, and your horizon and several sites
 (*astroplan*).
@@ -36,6 +38,14 @@ After those, the tier 1 ideas first: the field-fill rating as a filter, and your
 - **idea (tier 1, effort S-M): a horizon for each site.** Extends the shared site file: named sites,
   each with a horizon profile (an azimuth and altitude table, imported from the plain-text formats
   other planners write, or edited in the site editor), used by astroplan (see there). Local only.
+- **idea (tier 1, effort S): XISF read and write.** PixInsight's native format: lights saved by
+  PixInsight-based workflows load, and linear results open there with their metadata. Check the licence
+  of any Python reader before adding one, and credit it in `DATA-CREDITS.md`.
+- **idea (tier 2, effort M): a Python interface for scripts.** A documented entry point over the
+  commands (`astrocore.api`, with the `info` and `--json` events as its types), as Siril's Python
+  scripting offers, so people can chain tools and their own steps without parsing output. The reverse of
+  *plugins* in the *Ideas pool*: that is outside tools in AstroProc, this is AstroProc inside other
+  code.
 - **idea (tier 3, effort S): signed macOS and Windows downloads.** The release downloads are unsigned, so
   Windows warns and macOS needs the quarantine mark cleared by hand (see *Getting started*). Signing and
   notarizing need paid developer certificates; an Intel macOS build needs a second runner.
@@ -146,7 +156,8 @@ After those, the tier 1 ideas first: the field-fill rating as a filter, and your
 - **idea (tier 2, effort S-M): field flatness map (tilt and back focus).** From a stack's star list: star
   size and elongation per zone as a heat map, with the direction of the tilt. State only the pattern
   ("top-left stars 30 % larger: tilt, or spacing too short"); which screw to turn cannot be read reliably
-  from one frame.
+  from one frame. Also a tile of the four corners and the centre at full size, as PixInsight's
+  AberrationInspector shows.
 - **idea (tier 2, effort M): known objects in your picture** (also cometproc). After a plate solve, label
   known asteroids and comets (astroplan's JPL orbit lists, marked approximate), named stars, and more
   catalogues than NGC, IC and Messier (Sharpless, LDN, Barnard, Abell; each needs a licence check like
@@ -159,7 +170,8 @@ After those, the tier 1 ideas first: the field-fill rating as a filter, and your
     and combined as today, across optics groups (a 200 mm lens night with telescope nights);
   - **inset**: the widest field is the base, and deeper or sharper stacks are blended in where they cover
     it, brightness and gradients matched, with a soft edge;
-  - **mosaic**: panels registered on their overlaps, brightness and gradients matched, seams blended, and
+  - **mosaic**: panels registered on their overlaps, brightness and gradients matched, seams blended with multi-band blending (as APP does, so no seam is
+    left at any scale), and
     the panels' flats checked for mismatch before blending.
 
   One stage rather than a separate tool, since the three share calibration, stacking, registration and
@@ -174,6 +186,75 @@ After those, the tier 1 ideas first: the field-fill rating as a filter, and your
   project file per target with a goal in hours; progress from what `_processed` holds; astroplan says
   when a target you started comes back into a good window. Hours per filter wait for the tools to read
   the filters.
+- **idea (tier 1, effort M): drizzle for deep-sky**, for undersampled DSLR and lens fields (promoted
+  from the *Ideas pool*: PixInsight, Siril, APP and DeepSkyStacker all have it). Bayer drizzle, which
+  uses the sub-pixel shifts of dithered frames and the camera's colour filter pattern, keeps the colour
+  planes apart and weights each pixel by its coverage. planetproc already has Bayer drizzle for planets
+  (`stack.drizzle`) and registration already measures sub-pixel shifts. Needs dithered frames; the
+  report says when a night was not dithered enough. Pairs with *fields and focal lengths combined*
+  below.
+- **idea (tier 1, effort M): deep-sky deconvolution** (promoted from the *Ideas pool*: PixInsight,
+  Siril, StarTools and ImPPG have it), with the star shape measured in the stack. Richardson-Lucy or
+  similar with regularization against ringing, on the linear stack and before noise reduction, with a
+  protected star mask. `astrocore.lucky.restore` already holds a deconvolution for planets; the new part
+  is a PSF from the stack's own stars, and one that varies across the field when the *field flatness
+  map* shows it must.
+- **idea (tier 1, effort M): a frame browser (blink)** (promoted from the *Ideas pool*: PixInsight,
+  Siril and Seti Astro Suite have one). Step through subs with their grades and the reason a frame was
+  rejected, and override the automatic accept or reject; the override is kept in `manifest.csv` for
+  re-runs.
+- **idea (tier 1, effort S-M): subframe weighting by star quality.** Weight each frame by its star size
+  (FWHM), roundness, star count and signal-to-noise as well as 1/noise², with the weights and the
+  formula in `report.json`. PixInsight (SubframeSelector, WBPP), Siril, APP and DeepSkyStacker do this.
+  The inventory already measures every one of these numbers; the stack uses only the noise today.
+  Results change: say so in the changelog. Code in astrocore; cometproc could use it.
+- **idea (tier 1, effort S): more rejection methods.** Winsorized sigma clipping, linear-fit clipping
+  (for large stacks) and generalized extreme studentized deviate (ESD, for small ones), picked by frame
+  count when `stack.rejection` is `auto`. The stacks use leave-one-out sigma clipping with Student-t
+  limits today. In PixInsight, Siril and DeepSkyStacker.
+- **idea (tier 2, effort M): local normalization per frame.** Match each frame's local brightness and
+  gradient to a reference before stacking, so a gradient that moves during the night (the Moon rising,
+  twilight) averages out instead of leaving a trace. PixInsight LocalNormalization and APP's local
+  normalization correction. `integrate.gradient_match` does this between stacks only.
+- **idea (tier 2, effort M): lens and field distortion in registration.** Fit a SIP polynomial to the
+  plate solve and use it when aligning, so wide lenses and big fields line up to the edges. Siril 1.4
+  and APP do this. The WCS is already written into the FITS output; needed by *fields and focal lengths
+  combined* (one scale and mosaic) below.
+- **idea (tier 1, effort S): a bad-pixel map beyond hot pixels.** Cold pixels, dead columns and rows
+  from the darks, kept per camera and reused on a night with no darks. PixInsight CosmeticCorrection and
+  APP's bad pixel mapping. Hot pixels come from the dark (or the lights) today. Pairs with *sensor
+  history* in the *Ideas pool*.
+- **idea (tier 2, effort S-M): dark scaling.** Scale a master dark when the exposure or temperature does
+  not match, with the amp glow handled apart (PixInsight, DeepSkyStacker, Siril). Needs the camera's
+  temperature coefficient; pairs with *cooling and sensor mode* in *astrocore*.
+- **idea (tier 2, effort M): a synthetic flat when there are no flats.** A vignetting model fitted to
+  the lights' sky, labelled approximate in the report and the Results tab (APP's artificial flats,
+  StarTools Wipe). The flat check already fits the lights' vignetting.
+- **idea (tier 2, effort M): spectrophotometric colour (SPCC style).** Replace today's Gaia colour fit
+  with one that uses the camera's sensitivity curve and the filter's passband from the gear file (plus
+  an atmosphere term for low targets), so a narrow filter or a modified camera gets a true colour
+  balance. PixInsight SPCC and, since 1.4, Siril's. Needs sensitivity curves for the gear database
+  entries, with sources noted like the rest of it.
+- **idea (tier 2, effort M): gradient correction against a reference survey.** Fit the gradient against
+  a survey image of the same field (hips2fits, which astroplan already uses), so an extended nebula
+  keeps its outer glow where a polynomial would remove it. PixInsight MultiscaleGradientCorrection with
+  its MARS survey data. Optional and cached; offline, the polynomial fit stays.
+- **idea (tier 1, effort S): more stretches.** Generalized hyperbolic stretch (GHS) and a
+  colour-preserving arcsinh stretch as `finish.stretch` choices (Siril, PixInsight, Seti Astro Suite),
+  with the report naming the parameters.
+- **idea (tier 2, effort M): a noise map steering the noise reduction.** Two half-stacks give a noise
+  map of the result (planetproc already does this); the finish then removes noise only where the signal
+  is weak, after the stretch and local contrast have changed it. This is what StarTools' Tracking does,
+  without tracking every edit. Results change; compare with a fixed-strength run on the synthetic
+  nights.
+- **idea (tier 1, effort S-M): StarNet as an optional engine,** used for starless and stars-only layers
+  when it is installed and found, the way GraXpert is used for gradients and noise today
+  (`finish.engine`). Without it, the classic method from *starless and stars-only layers* in the *Ideas
+  pool*. Nothing bundled. In Siril, Seti Astro Suite and PixInsight.
+- **idea (tier 2, effort M): dual-band colour-camera data.** Ha and OIII channels extracted from a
+  colour camera shot through a dual-band filter (named in the gear file), a HOO or similar palette, and
+  the stars' colour kept natural. Siril, APP and Seti Astro Suite do this. Testable on synthetic data,
+  unlike full mono narrowband (*narrowband and mono cameras* in *astrocore*, which waits for real data).
 - **Later, for finished features:** the session health report's elongation direction (the inventory
   measures no angle yet), a timeline chart (`session_health.jpg`), the findings shown in AstroProc's
   Results tab, a roll-up of a planet night's captures and of combined results, and eclipseproc's drift
@@ -247,6 +328,22 @@ serve as regression data for telling a comet from a star.
 - **idea: the faithful finish as the default**, or both styles written side by side.
 - **idea: moons and shadows labelled.** Jupiter's moons and their shadow transits from the ephemeris, as
   an overlay; also a check of the image's orientation.
+- **idea (tier 1, effort S): stacks at several keep percentages in one run.** Write the best 10, 25 and
+  50 % (or the chosen set) as separate stacks and finishes, with a contact sheet, so the choice can be
+  seen. AutoStakkert! offers this. The share kept is a setting today.
+- **idea (tier 1, effort S): central meridian longitudes in the report.** CM in System I and II for
+  Jupiter, the sub-Earth longitude for Mars and Saturn, from the ephemeris, in `report.json`, the index
+  and the derotation's labels. WinJUPOS reports them; astrocore's ephemerides already have the pole and
+  the rotation.
+- **idea (tier 1, effort S): export the best frames cropped and centred** as a smaller SER (also
+  solarproc and lunarproc), for stacking in other programs. PIPP does this; planetproc's frame
+  extraction and centring already exist.
+- **idea (tier 2, effort M): derotation of the video frames before stacking,** so a long capture stacks
+  without smear (and an alt-az mount's field rotation is removed the same way), not only a night's
+  stacks as today. WinJUPOS derotates videos.
+- **idea (tier 2, effort S-M): a WinJUPOS export.** The fitted disc outline, orientation and capture
+  time written in WinJUPOS's image-measurement form, so a result can go straight into its maps and the
+  JUPOS database. Check the file format's licence and documentation first.
 - **Later, for finished features:** a **Mars** reference and more pairs for the others, from other
   cameras and telescopes; colour noise limited the same way as brightness noise, and the sensor's
   sensitivity pattern (flat field), which the sky can't show; the alignment points' bias left out of the
@@ -370,7 +467,8 @@ captures only so far.
   copy of the linear stack, through the same finish code the tool uses), then save the settings as a
   template (a *preset*) and apply it to other results. **Save** writes a full-resolution finish into a
   new stamped folder, the original untouched. **ask:** which edits first, whether the preview must be
-  exact, and whether it starts with deep-sky only.
+  exact, and whether it starts with deep-sky only. For planets the same view could hold RegiStax-style
+  wavelet layer sliders over a stack.
 - **idea (tier 2, effort S): a notice when a long run ends, and time estimates.** A desktop notification
   when a queued run finishes, pauses for review or fails, and an estimate in the Queue from earlier runs
   of the same tool on similar frame counts.
@@ -442,8 +540,6 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 
 **Medium (effort M)**
 
-- **idea (tier 1, effort M): a frame browser (blink)**: step through subs with their grades and override the
-  automatic accept or reject; the override is kept for re-runs.
 - **idea (tier 2, effort M): a calibration library manager**: master darks, flats and bias with age, ISO,
   temperature and where each was used, stale ones flagged; DSLR darks matched by the EXIF sensor temperature.
 - **idea (tier 1, effort S-M): a flats checker**: under- or over-exposed flats against a target level, with
@@ -451,8 +547,6 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **idea (tier 2, effort M): annotated export**: the plate-solved picture with a coordinate grid, compass,
   scale bar and title.
 - **idea (tier 2, effort M): an HDR core for deep-sky**: short subs blended into a burnt-out core (M 42's Trapezium).
-- **idea (tier 2, effort M): deep-sky deconvolution** with the star shape measured in the stack.
-- **idea (tier 2, effort M): drizzle for deep-sky**, for undersampled DSLR and lens fields.
 - **idea (tier 2, effort M): starless and stars-only layers** as extra outputs for editing elsewhere, by
   classic methods (no machine learning).
 - **idea (tier 2, effort M): background extraction preview** with sample points to move by hand.
