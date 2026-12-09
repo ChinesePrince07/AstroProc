@@ -3,6 +3,10 @@
 Results are never overwritten: every run writes its own stamped folder
 (`<night>_processed-YYYYMMDD-HHMM_v<version>`, since 0.12 the first run too).
 
+## 1.0.3
+
+- **Fix** ([#15](https://github.com/mayersjd/AstroProc/issues/15), with astrocore 1.1.3): a later stage run with `--overwrite` into the newest run folder (`run --from calibrate --overwrite`) no longer crashes with `SameFileError` while reusing the earlier stages. Needs astrocore 1.1.3. Results are unchanged.
+
 ## 1.0.2
 
 - **Fix** ([#55](https://github.com/mayersjd/AstroProc/issues/55), with astrocore 1.1.2): FITS subs from an astronomy camera on a telescope (NINA, ASIAIR, SharpCap, APT) now match your telescope setup by the focal length in their header (`FOCALLEN`, with or without the reducer or Barlow), instead of finding no setup and pausing at the gear check. The gear check no longer calls that focal length a lens on a telescope setup. Results change for such nights: the setup's pixel size and focal length give the image scale, plate-solve hints and reports. No change for DSLR raws.

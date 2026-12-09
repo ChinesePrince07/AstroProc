@@ -60,7 +60,7 @@ def tool_info() -> dict:
                        "(total, annular or partial) or a lunar eclipse: HDR corona, ring of fire or HDR Moon, "
                        "phase composites, timelapse videos. The gear comes from the shared gear file "
                        "(AstroProc's Gear tab) and is checked against the frames.",
-        "requires": ["astrocore >= 1.0 (next to eclipseproc in _tools)"],
+        "requires": ["astrocore >= 1.1.3 (next to eclipseproc in _tools)"],
         "input": {"kind": "folder", "contains": "camera raw files (CR2, CR3, NEF, ARW, DNG ...)"},
         "default_out": "<library>/_processed/Solar Eclipse/<YYYY-MM-DD>_processed-<YYYYMMDD-HHMM>_v<version>",
         "rerun_out": "every run gets its own folder (the first one too); earlier results are kept; --overwrite reuses the newest",

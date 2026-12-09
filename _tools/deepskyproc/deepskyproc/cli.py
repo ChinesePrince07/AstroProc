@@ -80,7 +80,7 @@ def tool_info() -> dict:
                    "review_needed", "session_done", "run_done", "error"],
         "exit_codes": {"0": "ok", "1": "nothing to process", "2": "bad arguments",
                        "3": "paused for review", "4": "stage failed"},
-        "requires": ["astrocore >= 1.0 (next to deepskyproc in _tools)"],
+        "requires": ["astrocore >= 1.1.3 (next to deepskyproc in _tools)"],
         "gear": {"options": ["--gear-setup", "--gear-confirmed"], "checks": ["inventory", "stack"],
                  "file": "astro_gear.json in _tools, or ASTRO_GEAR"},
         "settings": describe_settings(),

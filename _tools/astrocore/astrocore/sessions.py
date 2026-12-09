@@ -411,6 +411,12 @@ def plan_run_folder(base: Path, stages: list[str], version: str, overwrite: bool
 INVENTORY_FILES = ("manifest.csv", "summary.json", "calibration_plan.csv", "calibration_sets.json", "gear.json")
 
 
+def _same_file(src: Path, dst: Path) -> bool:
+    """True when both paths name one file: a rerun with --overwrite reuses its own folder, and
+    copying a file onto itself raises SameFileError."""
+    return dst.exists() and os.path.samefile(src, dst)
+
+
 def reuse_earlier_stages(out: Path, source: Path, stages: list[str], all_stages: list[str],
                          files=INVENTORY_FILES, has_inventory=None, resolvers=None) -> dict:
     """Bring in what earlier stages produced, without repeating them.
@@ -430,7 +436,7 @@ def reuse_earlier_stages(out: Path, source: Path, stages: list[str], all_stages:
     reused = {}
     if "inventory" in earlier and has_inventory(source):
         for name in files:
-            if (source / name).exists():
+            if (source / name).exists() and not _same_file(source / name, out / name):
                 shutil.copy2(source / name, out / name)
         reused["inventory"] = str(source)
     for stage, key, resolve in resolvers:

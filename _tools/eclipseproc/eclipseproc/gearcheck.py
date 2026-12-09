@@ -58,7 +58,7 @@ def gear_module():
                            "next to eclipseproc in _tools (or set ASTROCORE_PATH to the folder "
                            "that contains the astrocore package)") from None
     try:
-        astrocore.require("eclipseproc", "1.0")
+        astrocore.require("eclipseproc", "1.1.3")
     except ImportError as e:
         raise RuntimeError(str(e)) from None
     from astrocore import gear
