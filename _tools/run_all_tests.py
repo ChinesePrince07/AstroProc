@@ -99,7 +99,8 @@ SUITES = [
                                False),
                               ("icons and empty views (real Qt)", ["tests/look_check.py"], False, False),
                               ("GUI audit fixes (real Qt)", ["tests/audit_check.py"], False, False),
-                              ("greyed out: what doesn't apply (real Qt)", ["tests/grey_check.py"], False, False)]),
+                              ("greyed out: what doesn't apply (real Qt)", ["tests/grey_check.py"], False, False),
+                              ("first-run tour and the sample run (real Qt)", ["tests/tour_check.py"], False, False)]),
 ]
 # suites whose tests rely on fork(): they run on Linux/macOS (and on GitHub), not on Windows.
 # None at present (eclipseproc's tests start fresh workers on every system).

@@ -31,6 +31,8 @@ CHART = {"axis": "#9aa5b1", "grid": "#30353e", "text": "#dee2e8", "reference": "
 # needs one: never a new hex in a panel
 MUTED, DISABLED_TEXT, ATTENTION = "#9aa5b1", "#787d85", "#ef9a9a"
 SURFACE = {"window": "#262a32", "button": "#30353e", "border": "#454b55", "hover": "#3a4150"}
+# the first-run tour: the window dimmed around what a step points at (black, alpha 0-255)
+TOUR_DIM_ALPHA = 165
 STATUS_TEXT = {"queued": "Queued", "running": "Running", "done": "Done", "paused": "Paused for review",
                "resumed": "Continued", "nothing": "Nothing to process", "failed": "Failed",
                "cancelled": "Cancelled"}
@@ -482,6 +484,8 @@ def apply_dark_theme(app: QApplication) -> None:
         QPushButton#primary:disabled { background: #3a4250; color: #8a919c; }
         QFrame#banner { background: #4a3b12; border: 1px solid #f0b429; border-radius: 4px; }
         QFrame#errorbanner { background: #4a1e1e; border: 1px solid #ef5350; border-radius: 4px; }
+        QFrame#tourcard { background: #30353e; border: 1px solid #9aa6f2; border-radius: 6px; }
+        QFrame#tourcard QLabel { background: transparent; border: none; }
         QLabel#muted { color: #9aa5b1; }
         QLabel#title { font-size: 15pt; font-weight: bold; }
         QLabel#subtitle { color: #9aa5b1; }

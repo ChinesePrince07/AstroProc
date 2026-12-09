@@ -92,7 +92,8 @@ with the same folder, and both need an internet connection the first time.
 2. Start AstroProc. On its first start it offers **Set up all tools**: say yes, and it gives every tool its own
    Python environment, downloading [uv](https://docs.astral.sh/uv) and Python 3.13 for them (you don't need
    Python installed). This takes a while; the log shows how it goes. It also makes a desktop shortcut (Windows)
-   or an application menu entry (Linux).
+   or an application menu entry (Linux). A short tour then shows you around the window; once the tools are set
+   up, **Take the tour** in the **Help** tab ends with a first run on the sample library.
 3. Then choose your photo library, set up your gear and try a tool: steps 3 and 4 of the source below.
 
 The programs aren't signed, so the system warns the first time:

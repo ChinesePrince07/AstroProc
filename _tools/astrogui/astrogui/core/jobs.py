@@ -49,6 +49,7 @@ class Job:
     profile: str = ""                     # settings profile name (for display)
     config: dict | None = None            # the settings to pass (written to config.json at start)
     title: str = ""
+    env: dict = field(default_factory=dict)       # extra environment for the tool (the sample run's gear and site files)
     id: str = field(default_factory=lambda: dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4])
     status: str = STATUS_QUEUED
     exit_code: int | None = None
@@ -119,7 +120,7 @@ class Job:
                   review=self.resume_review, overwrite=self.overwrite, workers=self.workers,
                   gear_setup=self.gear_setup, site_name=self.site_name, gear_confirmed=self.gear_confirmed or self.resume_gear_confirmed,
                   options=dict(self.options), extra=self.extra, profile=self.profile,
-                  config=self.config, parent=self.id)
+                  config=self.config, parent=self.id, env=dict(self.env))
         return nxt
 
 

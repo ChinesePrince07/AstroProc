@@ -79,6 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     win = MainWindow()
     win.show()
     QTimer.singleShot(0, win.ensure_library)     # the first start asks for the photo library
+    win.request_tour_on_start()                  # then the tour, the first time (and after it gains steps)
     return app.exec()
 
 

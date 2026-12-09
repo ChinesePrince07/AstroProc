@@ -254,11 +254,22 @@ longitude (degrees north and east; south and west negative), height above sea le
   anything to fix. A running Planner restarts to use the new site. Tool runs are told where the
   file is (`ASTRO_SITE`).
 
+**First-run tour.** The first time AstroProc starts (after it asks for the photo library, and offers to set
+up the tools), a short tour shows you around: the window is dimmed but for one part at a time (the tool
+list, each tab, the run panel), with a few sentences on what it is for and a link to its page on the
+[docs site](https://mayersjd.github.io/AstroProc/). **Next**, **Back** and **Skip tour** move through it, or
+the arrow keys and Esc. Its last step offers **Try the sample**: the sample library (`_tools/sample_data`) is
+copied into AstroProc's own folder (`sample` in its data folder) and Deep-sky processing runs on it, with the
+sample's gear and site files, so your photo library, gear file and site file aren't touched. When it's done the
+Results tab opens on what it made. **Take the tour** (in the Help tab, and in the menu beside the toolbar's
+**Help**) shows it again at any time. It is not shown by itself again, unless an update adds steps to it:
+then only those.
+
 **Help tab (F1).** The guides and READMEs, read inside AstroProc: the user guide, the README, this
 guide, the tool interface spec, the two roadmap documents, contributing and data credits, then each tool's own
 README and changelog. Pictures and tables are drawn; links between documents open in the reader
 (**Back** and **Forward** work), web links in your browser, a link to a folder in your file manager.
-**Find** looks in the open page. The Run tab's **README** button opens the selected tool's README
+**Find** looks in the open page, and **Take the tour** shows the first-run tour again. The Run tab's **README** button opens the selected tool's README
 here. A document in the tools folder is the one shown (so a newer guide, or a tool's README after an
 update, needs no rebuild); the suite's own guides also travel inside `AstroProc.exe`, so the tab works
 from a bare exe.
@@ -304,8 +315,8 @@ ASTAP as the tools do with their own settings files; an `astap_path` set only in
 profile isn't seen. AstroProc doesn't contain the checks: they are in `_tools\doctor.py`, so they
 update with the tools.
 
-**About AstroProc** (the arrow beside the toolbar's **Help**): the version, each tool's version, the
-licence, and links to this guide and the data credits.
+**About AstroProc** (the arrow beside the toolbar's **Help**, with **Take the tour**): the version, each
+tool's version, the licence, and links to this guide and the data credits.
 
 **AstroProc settings** (toolbar):
 
@@ -382,6 +393,11 @@ wide square and layout checks fail.
 - `tests/polish_check.py`: real Qt (offscreen): every tab fits its area at the smallest window (with a tool
   that works and one that can't run, every Gear page), rows of buttons wrap, the idle run panel is one line,
   the tool list and messages, the UI scale (kept, clamped, applied before Qt starts, offered in settings).
+- `tests/tour_check.py [TOOLS_DIR]`: the first-run tour: when it is due (the first start, after an update that adds
+  steps, never again after it is taken or skipped), every docs link's page and heading, and with real Qt every step
+  at the smallest window and with twice the text size (its part lit, its tab shown, the card beside it), the keys,
+  **Take the tour**, and **Try the sample** running the real deepskyproc on a copy of the sample library, leaving
+  the photo library alone. The sample run is skipped when deepskyproc can't run here.
 - `tests/log_check.py`: real Qt (offscreen): showing a running job again (the Queue tab) keeps the log's lines.
 - `tests/grey_check.py`: real Qt (offscreen): what doesn't apply is greyed with a reason on hover, on the Run,
   Settings, Queue, Gear, Site and Planner tabs; a tool that can't run leaves nothing of the last one; run actions

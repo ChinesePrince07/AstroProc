@@ -16,7 +16,8 @@ from ..core.discovery import Tool, discover
 from ..core import jobs as jobs_mod
 from ..core.jobs import SETUP_ALL, STATUS_PAUSED, Job, offer_setup_all
 from ..core import bundle, gearlib, resultslink, sitelib
-from ..core.paths import default_tools_dir, processed_dir, translocated
+from ..core import tour as tour_core
+from ..core.paths import default_tools_dir, processed_dir, sub_dir, translocated
 from ..core.state import AppSettings
 from .app import restart_command
 from . import look
@@ -34,6 +35,7 @@ from .results_panel import ResultsPanel
 from .run_panel import RunPanel
 from .settings_panel import SettingsPanel
 from .site_panel import SitePanel
+from .tour import TourOverlay
 
 
 # The smallest the window can be dragged to. It is set explicitly and the layout is told not to
@@ -72,6 +74,9 @@ class MainWindow(QMainWindow):
         self._setup_all_offered = False     # asked once per start (a release's first start)
         self.queue = QueueController(self)
         self.doctor_dialog: DoctorDialog | None = None
+        self.tour: TourOverlay | None = None
+        self._tour_pending = False          # the start asked for the tour when it's due (app.py)
+        self._sample_jobs: set[str] = set()     # the tour's sample runs: their results open when they're done
 
         self._build_widgets()
         self._build_toolbar()
@@ -198,6 +203,10 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         guide = with_icon(menu.addAction("User guide"), "book")
         guide.triggered.connect(lambda *_: self.show_help())
+        tour = with_icon(menu.addAction("Take the tour"), "star")
+        tour.setToolTip("A short walk around the window, ending with a run on the sample library")
+        tour.triggered.connect(lambda *_: self.start_tour())
+        self.tour_action = tour
         about = with_icon(menu.addAction("About AstroProc"), "info")
         about.triggered.connect(lambda *_: self.show_about())
         self.about_action = about
@@ -223,6 +232,7 @@ class MainWindow(QMainWindow):
         self.run_panel.setup_requested.connect(self._setup_requested)
         self.run_panel.readme_requested.connect(self.show_tool_readme)
         self.run_panel.library_requested.connect(self.ensure_library)
+        self.help_panel.tour_requested.connect(lambda: self.start_tour())
         self.run_panel.edit_settings.connect(lambda: self.tabs.setCurrentWidget(self.settings_panel))
         self.settings_panel.changed.connect(lambda name: self.run_panel.refresh_settings_summary())
         self.settings_panel.changed.connect(self.planner_panel.settings_changed)
@@ -391,6 +401,8 @@ class MainWindow(QMainWindow):
             self._setup_all_offered = True
             if offer_setup_all(tools, self.tools_dir):
                 QTimer.singleShot(0, self.offer_setup_all)
+        if self._tour_pending:
+            QTimer.singleShot(300, self._start_due_tour)        # after the set-up question, if there is one
 
     def offer_setup_all(self, ask: bool = True) -> bool:
         """A downloaded release starts with no tool set up: offer to set them all up at once, with the one-click
@@ -679,6 +691,9 @@ class MainWindow(QMainWindow):
             self.progress.show_job(job, None, self.tools[job.tool].stages if job.tool in self.tools else [])
         if self.tabs.currentWidget() is self.results_panel:
             self.results_panel.show_folder(self.results_panel.folder)
+        if (job.id in self._sample_jobs or job.parent in self._sample_jobs) and folder and job.status == "done":
+            self._sample_jobs.add(job.id)
+            self._show_results(folder)          # the tour said the Results tab opens when it's done
 
     def _job_selected(self, job: Job) -> None:
         live = self.queue.running_job is job
@@ -701,7 +716,107 @@ class MainWindow(QMainWindow):
 
     def _show_results(self, folder: str) -> None:
         self.tabs.setCurrentWidget(self.results_panel)
+        own = next((p for p in Path(folder).parents if p.name == "_processed"), None)
+        if own is not None and own != self.results_panel.root:      # another library's results (the sample's)
+            self.results_panel.set_root(own)
         self.results_panel.select_folder(folder)
+
+    # ---------------------------------------------------------------- the tour
+    def request_tour_on_start(self) -> None:
+        """At start (app.py): show the tour once the tools are known, if it is due (the first start, or new steps)."""
+        self._tour_pending = True
+        if self.tools and not self._loading:
+            QTimer.singleShot(300, self._start_due_tour)
+
+    def _start_due_tour(self) -> None:
+        if not self._tour_pending:
+            return
+        if QApplication.activeModalWidget() is not None:       # the library or set-up question is still open
+            QTimer.singleShot(500, self._start_due_tour)
+            return
+        self._tour_pending = False
+        steps = tour_core.due_steps(tour_core.seen(self.app_settings))
+        if steps:
+            self.start_tour(steps)
+
+    def start_tour(self, steps: list | None = None) -> TourOverlay | None:
+        """The tour over the window (Take the tour, in the Help tab and the Help menu: every step). Returns it, or None if one is showing."""
+        if self.tour is not None:
+            return None
+        tool = tour_core.sample_tool(self.tools)
+        self.tour = TourOverlay(self, steps or list(tour_core.STEPS), self._tour_target, self._tour_enter,
+                                sample_ok=self._sample_ready(), tool_title=tool_title(tool) if tool else "")
+        self.tour.finished.connect(self._tour_finished)
+        self.tour.start()
+        return self.tour
+
+    def _tour_target(self, target: str):
+        """Where a tour step points: (widget, rect in it or None for all of it), or None."""
+        if target == "tools":
+            return self.tool_list.parentWidget(), None
+        if target == "progress":
+            return self.progress_scroll, None
+        if target.startswith("tab:"):
+            bar = self.tabs.tabBar()
+            for i in range(self.tabs.count()):
+                if self.tabs.tabText(i) == target[4:]:
+                    return bar, bar.tabRect(i)
+        return None
+
+    def _tour_enter(self, step) -> None:
+        """Show the tab a step talks about (the Run tab for the run panel and the tool list)."""
+        title = step.target[4:] if step.target and step.target.startswith("tab:") else "Run"
+        for i in range(self.tabs.count()):
+            if self.tabs.tabText(i) == title:
+                self.tabs.setCurrentIndex(i)
+
+    def _tour_finished(self, how: str) -> None:
+        self.tour = None
+        tour_core.mark_seen(self.app_settings)
+        self.tabs.setCurrentWidget(self.run_panel)
+        if how == "sample":
+            self.run_sample()
+
+    def _sample_ready(self) -> tuple[bool, str]:
+        """Whether the tour's sample run can start, and if not, why and what to do."""
+        why = tour_core.sample_problem(self.tools_dir)
+        if why:
+            return False, why
+        if tour_core.sample_tool(self.tools) is None:
+            if any(j.command in ("setup", SETUP_ALL) and j.status in ("queued", "running") for j in self.queue.jobs):
+                return False, ("The tools are being set up (see the Queue tab). When that's done, Take the tour in "
+                               "the Help tab offers the sample again.")
+            names = ", ".join(tool_title(t) for n in tour_core.SAMPLE_TOOLS if (t := self.tools.get(n)) is not None)
+            return False, (f"None of the tools that can run the sample is set up yet ({names or 'none found'}). "
+                           f"Set one up with Set up environment… in its Run tab, then take the tour again from "
+                           f"Take the tour in the Help tab.")
+        return True, ""
+
+    def run_sample(self) -> Job | None:
+        """The tour's sample run: the sample library copied into AstroProc's own folder, and a tool run on it with
+        the sample's gear and site files. The user's library, gear and site are not touched. Returns the job."""
+        ok, why = self._sample_ready()
+        if not ok:
+            QMessageBox.information(self, "Try the sample library", why)
+            return None
+        tool = tour_core.sample_tool(self.tools)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            lib = tour_core.prepare_sample(self.tools_dir, sub_dir("sample") / "library")
+        except OSError as e:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, "Try the sample library", f"The sample library could not be copied: {e}\n\n"
+                                f"Check that there is room on the disk, then try again from Take the tour in the Help tab.")
+            return None
+        QApplication.restoreOverrideCursor()
+        job = Job(tool=tool.name, command="run", root=str(lib), env=tour_core.sample_env(self.tools_dir),
+                  title=f"{tool_title(tool)} on the sample library")
+        self._sample_jobs.add(job.id)
+        busy = self.queue.running_job is not None
+        self.queue.add(job, front=True, start=True)
+        self.statusBar().showMessage("Another run is going: the sample starts when it's done (see the Queue tab)."
+                                     if busy else f"Running {job.describe()}", 10000)
+        return job
 
     # ---------------------------------------------------------------- closing
     def closeEvent(self, ev) -> None:  # noqa: N802 (Qt name)

@@ -238,6 +238,12 @@ plain Qt widget wherever the text or the number of items can grow:
 - **Banners**: `QFrame#banner` (amber) for something about the current run, such as a pause for review;
   `QFrame#errorbanner` (red) for a problem that stops you: a failed run (with **Run again**) and the Run
   tab's box for a tool that can't run. Each says what happened and what to do.
+- **The first-run tour** (`ui/tour.py`, its steps in `core/tour.py`) is the one overlay: the window dimmed
+  (black at `TOUR_DIM_ALPHA`) but for the part a step talks about, ringed in periwinkle, and a card beside it
+  (`QFrame#tourcard`: the button surface `#30353E`, a periwinkle border) with the step count, a title, a few
+  sentences and a link to the docs site. **Next** is the main button, **Try the sample** on the last step. Keep
+  a step to two or three sentences: the card's text scrolls rather than grow past the window, but the docs
+  page is the place for detail. A new step raises `TOUR_VERSION` (see `core/tour.py`).
 - **Continued runs** fold under the run they continue in the Queue: one row per run, its earlier parts
   under it.
 - **Lists of tools** show the tool's icon at 32 px beside two lines: its title, then its folder name and
@@ -291,7 +297,8 @@ are made. A changed `.ico` or `.icns` rebuilds the program at the next setup.
 | Ctrl+Shift+Enter | Add to queue |
 | Ctrl+1 … Ctrl+8 | the main tabs, in order (shown in each tab's tooltip) |
 | Alt+Up / Alt+Down | move the selected gear setup |
-| Left / Right | the previous / next picture in the picture viewer |
+| Left / Right | the previous / next picture in the picture viewer; the previous / next step of the tour |
+| Esc | close the tour (Skip tour) |
 
 - A new shortcut goes in this table and in the control's tooltip, in brackets.
 - Every control has a name a screen reader can say: its text, or for an icon-only button the name

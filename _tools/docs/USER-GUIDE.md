@@ -48,8 +48,10 @@ eclipseproc,cometproc` runs some of them. astroplan plans the watch list for the
 among them) and makes a shooting plan for the sample eclipse. cometproc and astroplan ask JPL
 Horizons for positions the first time, so they need the internet once.
 
-**Or in AstroProc:** pick a tool in the **Run** tab, set **Folder** to `_tools/sample_data/library`, and
-Run. The sample cameras are not in *your* gear file, so a tool may pause at its gear check and say
+**Or in AstroProc:** the tour AstroProc shows on its first start (again with **Take the tour** in the
+**Help** tab) ends with **Try the sample**, which runs Deep-sky processing on a copy of the sample library
+with the sample's own gear and site, and opens its results. For another tool, pick it in the **Run** tab, set
+**Folder** to `_tools/sample_data/library`, and Run. The sample cameras are not in *your* gear file, so a tool may pause at its gear check and say
 so; **Continue** carries on with what it found. (Setting your own gear is section 5.)
 
 **To make the library again** (the seeds are fixed, so it comes out the same): `python sample_data/make_sample_data.py`.

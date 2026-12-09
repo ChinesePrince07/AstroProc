@@ -156,7 +156,7 @@ class JobProcess:
 
     def _run_one(self, argv: list[str]) -> int:
         kw = dict(cwd=str(self.tool.folder), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                  stderr=subprocess.PIPE, env=child_env(), bufsize=0)
+                  stderr=subprocess.PIPE, env={**child_env(), **(self.job.env or {})}, bufsize=0)
         if IS_WINDOWS:
             kw["creationflags"] = CREATE_NO_WINDOW
         else:

@@ -2,6 +2,18 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.4.0
+
+- **A first-run tour** ([#76](https://github.com/mayersjd/AstroProc/issues/76)). The first time AstroProc starts,
+after the photo library and the set-up offer, a short tour dims the window and lights one part at a time: the tool
+list, each tab and the run panel, each with a few plain sentences and a link to its page on the docs site.
+**Next**, **Back** and **Skip tour** (or the arrow keys and Esc) move through it. Its last step offers **Try the
+sample**: the bundled synthetic library is copied into AstroProc's own folder and Deep-sky processing runs on it
+with the sample's gear and site files, so your photo library, gear and site are not touched; the Results tab opens
+on what it made. **Take the tour**, in the Help tab and in the menu beside the toolbar's **Help**, shows it again
+at any time, and an update that adds steps shows just those once. A run can now carry its own environment
+variables (kept when it is run again or continued), which is how the sample run reads the sample's files.
+
 ## 1.3.0
 
 - **Set up all tools**, for a downloaded release. The program carries its own Python, but the tools don't, and a

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QFont, QImage, QTextCursor
 from PySide6.QtWidgets import (QLineEdit, QListWidget, QListWidgetItem,
                                QPushButton, QSplitter, QTextBrowser, QVBoxLayout, QWidget)
@@ -44,6 +44,8 @@ FWD_WHY = "No page after this one: Back first, then Forward returns."
 
 
 class HelpPanel(QWidget):
+    tour_requested = Signal()                        # Take the tour (the main window shows it)
+
     def __init__(self):
         super().__init__()
         self.tools_dir: Path | None = None
@@ -66,6 +68,9 @@ class HelpPanel(QWidget):
         self.fwd_btn.setLayoutDirection(Qt.LayoutDirection.RightToLeft)       # the arrow after the word
         self.start_btn = QPushButton("User guide")
         self.start_btn.setToolTip("Back to the start of the user guide")
+        self.tour_btn = QPushButton("Take the tour")
+        self.tour_btn.setToolTip("A short walk around the window, ending with a run on the sample library")
+        self.tour_btn.clicked.connect(lambda *_: self.tour_requested.emit())
         self.find_edit = QLineEdit()
         self.find_edit.setPlaceholderText("Find in this page")
         self.find_edit.setClearButtonEnabled(True)
@@ -94,7 +99,7 @@ class HelpPanel(QWidget):
 
         bar = FlowLayout()
         self.find_edit.setMinimumWidth(120)
-        for w in (self.back_btn, self.fwd_btn, self.start_btn):
+        for w in (self.back_btn, self.fwd_btn, self.start_btn, self.tour_btn):
             bar.addWidget(w)
         bar.addStretch(1)
         bar.addWidget(self.find_edit, 1)
