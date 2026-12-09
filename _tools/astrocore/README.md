@@ -49,7 +49,7 @@ major, minor and patch numbers: a minimum of `1.1.1` rejects `1.1.0`; `1.1` mean
 | `disks` | the Sun's and the Moon's discs in a frame: the lit region, the two limbs (RANSAC + least squares, crescents and partial phases), and the limb to a fraction of a percent (`limb_circle`); one disc on its own, the Sun or the Moon at any phase, whole, an arc or larger than the frame (`fit_limb`), and the Sun's limb darkening (`limb_darkening`, `flatten_limb`, 0.20) | eclipseproc (0.16); solarproc, lunarproc (0.20) |
 | `mosaic` | mosaics: panels (stacked videos, bursts or frames, mono or colour, with valid masks and weight maps) registered on their overlaps with no hints needed (rough positions optional), shift and rotation; every panel's pose from all pairs at once, a disagreeing pair dropped, a panel joined to no other left out by name; a gain, offset and optional gradient per panel and colour; feathered or multi-band blending; each seam's step before and after; the assembled disc against the ephemeris (`check_disc`, `expected_radius_px`); deciding which captures make one mosaic stays with each tool | solarproc, lunarproc (0.22); deep-sky mosaics later |
 | `scales` | stacks at different image scales on one grid and combined: a disc's centre, size and angle, resampling by the ratio of measured image scales, a small rotation and shift, brightness matching, and combining detail size by detail size, each stack weighted by its signal over noise at each spatial frequency, nothing finer than its own pixels, a planet's rotation as a blur (1.1) | planetproc (1.1, across Barlows); deepskyproc across focal lengths later |
-| `workers` | process pools whose workers run the same set-up on every system (Windows starts them fresh) | eclipseproc (0.16) |
+| `workers` | process pools whose workers run the same set-up on every system (Windows starts them fresh); every pool also re-runs the reader set-ups noted with `frames.note_installer` (since 1.1.5), and inventory, calibration and stacking use it | eclipseproc (0.16) |
 | `gear` | the shared gear file `_tools\astro_gear.json` (cameras, telescopes and lenses, accessories incl. ADC, filters incl. filter-wheel lists, mounts, named setups, folder overrides): load/save/check, each setup's focal length, f-ratio, image scale and field, and `match()` — which setup took a capture (folder override, lens focal length, a FITS header's telescope focal length (1.1.2), the camera's locked telescope setup, or its telescope setups as candidates for `pick_by_scale()` to choose from by the measured image scale, 0.33). The built-in list of popular gear (`data/gear_db.json`, every entry with the spec page it came from). Standard library only: AstroProc loads it straight from the file | new in 0.7; filters and ADC in 0.23 |
 | `resources` | free memory (Windows, macOS, Linux), worker counts and sum precision from it; stacking in bands of rows for large sensors (`plan_bands`, `stack_plan`, each tool's measured memory model) | cometproc; bands 0.14 |
 | `defaults`, `settings` | the shared settings and their defaults; merging config files, describing settings for a GUI | deepskyproc |
@@ -64,7 +64,11 @@ frames.register_reader([".xyz"], mosaic=read_xyz_mosaic, exif=read_xyz_metadata)
 sessions.register_file_source(extra_frames)   # fn(folder, found, limit, exclude) -> list of paths
 ```
 
-`readers.install()` does exactly this for FITS, JPEG/TIFF/PNG and video. A tool sets its name
+`readers.install()` does exactly this for FITS, JPEG/TIFF/PNG and video. A worker process that is
+spawned (always on Windows) starts with none of these registrations, so a set-up of your own that
+registers readers should call `frames.note_installer(<that function>)`, as `readers.install()` does:
+`workers.pool()` then runs it again in every worker. Start worker processes with `workers.pool()`,
+not a plain `ProcessPoolExecutor`. A tool sets its name
 with `astrocore.set_program("<tool>")` (default event reporter, the PROGRAM key of FITS files).
 
 Everything kept its name and behaviour: folder names (`_processed\_calibration\deepskyproc\…`),

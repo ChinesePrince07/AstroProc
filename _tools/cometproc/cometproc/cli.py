@@ -75,7 +75,7 @@ def tool_info() -> dict:
                    "review_needed", "session_done", "run_done", "error"],
         "exit_codes": {"0": "ok", "1": "nothing to process", "2": "bad arguments",
                        "3": "paused for review", "4": "stage failed"},
-        "requires": ["astrocore >= 1.0 (next to cometproc in _tools)"],
+        "requires": ["astrocore >= 1.1.5 (next to cometproc in _tools)"],
         "settings": describe_settings(),
     }
 

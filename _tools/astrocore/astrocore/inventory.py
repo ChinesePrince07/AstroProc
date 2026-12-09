@@ -21,7 +21,7 @@ import math
 import statistics
 import sys
 from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from dataclasses import fields
 from pathlib import Path
 
@@ -32,6 +32,7 @@ from . import frames as _frames
 from .events import clean, write_json
 from .frames import JPEG_EXTS, Frame, process_file
 from . import program as _program
+from . import workers as _workers
 
 CLASS_ORDER = ("light", "reject", "flat", "dark", "bias", "error", "skip")
 PLAN_ROLES = ("bias", "dark", "flat", "flat_dark", "flat_bias")
@@ -453,7 +454,7 @@ def measure_all(files: list[tuple[Path, str]], measure, args: tuple, workers: in
     """measure(path, jpeg, *args) for every file in worker processes; the results in the files'
     order (not the order the workers finish), so every run lists the frames alike."""
     results: list = [None] * len(files)
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with _workers.pool(max_workers=workers) as pool:
         futs = {pool.submit(measure, str(p), j, *args): i for i, (p, j) in enumerate(files)}
         for done, fut in enumerate(as_completed(futs), 1):
             results[futs[fut]] = fut.result()

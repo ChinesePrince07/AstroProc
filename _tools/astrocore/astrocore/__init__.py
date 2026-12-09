@@ -15,7 +15,7 @@ Optional formats plug in through registries rather than replacing functions:
 frames.register_reader (by file extension) and sessions.register_file_source (extra places
 frames come from); astrocore.readers.install() registers FITS, JPEG/TIFF/PNG and video.
 """
-__version__ = "1.1.4"
+__version__ = "1.1.5"
 
 # The tool using astrocore, for default event reporters and the PROGRAM key of FITS files it
 # writes. Each tool calls set_program() when it is imported.

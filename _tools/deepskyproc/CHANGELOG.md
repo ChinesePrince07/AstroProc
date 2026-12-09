@@ -3,6 +3,12 @@
 Results are never overwritten: every run writes its own stamped folder
 (`<night>_processed-YYYYMMDD-HHMM_v<version>`, since 0.12 the first run too).
 
+## 1.0.4
+
+- **Fix** ([#91](https://github.com/mayersjd/AstroProc/issues/91)): on Windows, nights of FITS frames (an
+astronomy camera, or the sample library) are read again instead of every file being "could not be read".
+Needs astrocore 1.1.5. Results elsewhere are unchanged.
+
 ## 1.0.3
 
 - **Fix** ([#15](https://github.com/mayersjd/AstroProc/issues/15), with astrocore 1.1.3): a later stage run with `--overwrite` into the newest run folder (`run --from calibrate --overwrite`) no longer crashes with `SameFileError` while reusing the earlier stages. Needs astrocore 1.1.3. Results are unchanged.

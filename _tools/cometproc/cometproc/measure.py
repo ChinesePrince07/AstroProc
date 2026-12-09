@@ -7,7 +7,7 @@ corners. measure_all runs measure_frame over a night's lights.
 """
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +15,7 @@ import numpy as np
 from astrocore import frames as _frames
 from astrocore import stack as _dstack
 from astrocore import stars as _stars
+from astrocore import workers as _workers
 
 from . import comet as _comet
 
@@ -113,7 +114,7 @@ def measure_all(rows: list[dict], comets: dict, cal_dir: Path, ls: dict, ss: dic
     workers = resources.plan("locate", px, ss["workers"], reporter=rep, what="locate")
     res: dict[str, dict] = {}
     t_opts = _dstack.trail_options(ss)
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with _workers.pool(max_workers=workers) as pool:
         futs = [pool.submit(measure_frame, r["path"], r["group"], str(cal_dir), comets.get(r["path"], {}), ls,
                             ss["saturation_level"], None, False, t_opts) for r in rows]
         for done, fut in enumerate(as_completed(futs), 1):

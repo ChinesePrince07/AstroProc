@@ -98,7 +98,7 @@ def test_pattern_frame_keeps_the_flat_mask(monkeypatch):
 
 def test_measure_pattern_with_frames_beyond_float16(monkeypatch):
     monkeypatch.setattr(S, "_load_calibrated", _fake_load)
-    monkeypatch.setattr(S, "ProcessPoolExecutor", _SyncPool)
+    monkeypatch.setattr(S._workers, "pool", _SyncPool)
     frames = [{"path": f"/x/f_{i}.cr2", "m": [[1, 0, _shift(i)[0]], [0, 1, _shift(i)[1]]],
                "k": 1.0, "bg": [0.0] * 3} for i in range(N)]
     ss = {"pattern_frames": N, "pattern_min_frames": 5, "deband_frames": False}

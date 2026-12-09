@@ -28,13 +28,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
 
 from . import frames as _frames
+from . import workers as _workers
 from .events import write_json
 from . import program as _program, SHARED_CALIBRATION_DIR
 
@@ -324,7 +325,7 @@ def run_calibrate(out: Path, library: Path, settings: dict, reporter=None) -> di
         if not todo:
             return
         rep.info(f"building {len(todo)} {label} master(s) from {sum(len(t[2]) for t in todo)} frames")
-        with ProcessPoolExecutor(max_workers=min(workers, len(todo))) as pool:
+        with _workers.pool(max_workers=min(workers, len(todo))) as pool:
             futs = {pool.submit(_build, kind, paths, dest, cs["clip_sigma"], under, cs["flat_min_level"]): sid
                     for sid, kind, paths, dest, under in todo}
             for done, fut in enumerate(as_completed(futs), 1):

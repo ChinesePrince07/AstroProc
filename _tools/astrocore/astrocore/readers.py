@@ -437,6 +437,7 @@ def install() -> None:
     F.register_reader(IMAGE_EXTS, mosaic=_image_mosaic, exif=_image_exif, frame=False)
     S.register_file_source(video_frames)
     S.register_file_source(image_frames)
+    F.note_installer(install)          # and again in every worker process (astrocore.workers.pool)
     _INSTALLED = True
 
 

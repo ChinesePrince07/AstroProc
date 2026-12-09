@@ -261,6 +261,23 @@ def register_reader(exts, mosaic=None, exif=None, frame: bool = True, frame_type
             FRAME_EXTS.add(e)
 
 
+_INSTALLERS: list = []
+
+
+def note_installer(fn) -> None:
+    """Remember a reader set-up (a module-level function that takes no arguments, such as
+    astrocore.readers.install) so astrocore.workers.pool runs it again in every worker. A worker
+    that is spawned (always on Windows) starts with an empty registry: it imports astrocore, not
+    the tool that called the set-up."""
+    if fn not in _INSTALLERS:
+        _INSTALLERS.append(fn)
+
+
+def installers() -> tuple:
+    """The reader set-ups noted with note_installer, in the order they were noted."""
+    return tuple(_INSTALLERS)
+
+
 def registered_reader(path) -> dict:
     return _READERS.get(Path(path).suffix.lower(), {})
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.5
+
+- **Fix** ([#91](https://github.com/mayersjd/AstroProc/issues/91)): FITS, JPEG/TIFF/PNG and video frames are read
+in worker processes on Windows too. A spawned worker (always on Windows) started without the readers that
+`readers.install()` registers, so inventory marked every FITS frame as unreadable ("File format not
+recognized"), and a deep-sky night of FITS frames, such as the sample library, found no lights.
+`readers.install()` is now noted with the new `frames.note_installer()`, and `workers.pool()` runs the noted
+set-ups in every worker; the inventory, calibration and stacking pools now use `workers.pool()`. Results on
+Linux and macOS (where workers are forked) are unchanged.
+
 ## 1.1.4
 
 - **Fix** ([#46](https://github.com/mayersjd/AstroProc/issues/46)): `require()` now checks the patch number as well as the major and minor numbers, so a tool requiring astrocore 1.1.1 rejects 1.1.0. Two-part versions such as 1.1 still mean 1.1.0. Image-processing results are unchanged.

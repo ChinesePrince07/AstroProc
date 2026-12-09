@@ -54,7 +54,7 @@ import math
 import shutil
 import time
 import warnings
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +65,7 @@ from .calibrate import Calibrator
 from .events import clean, write_json
 from . import program as _program
 from .values import to_float as _f
+from . import workers as _workers
 
 STACK_FIELDS = ["group", "use", "frames", "left_out", "iso", "exposure_s", "total_exposure_s", "optics",
                 "fwhm_px", "noise", "reference", "stack", "preview", "notes"]
@@ -213,7 +214,7 @@ def two_pass(accumulate_fn, chunks: list[list[dict]], base_job: dict, shape: tup
     for bi, (y0, y1) in enumerate(rows_list):
         band = f", rows {y0}-{y1} ({bi + 1} of {len(rows_list)})" if len(rows_list) > 1 else ""
         tot = None
-        with ProcessPoolExecutor(max_workers=len(chunks)) as pool:
+        with _workers.pool(max_workers=len(chunks)) as pool:
             futs = [pool.submit(accumulate_fn, {**base_job, "pass": 1, "frames": c, "rows": [y0, y1],
                                                 **((first_band or {}) if bi == 0 else {})}) for c in chunks]
 
@@ -241,7 +242,7 @@ def two_pass(accumulate_fn, chunks: list[list[dict]], base_job: dict, shape: tup
             out[k][y0:y1] = tot[k]
         del tot
         tot2 = None
-        with ProcessPoolExecutor(max_workers=len(chunks)) as pool:
+        with _workers.pool(max_workers=len(chunks)) as pool:
             futs = [pool.submit(accumulate_fn, {**base_job, "pass": 2, "frames": c, "rows": [y0, y1], **files})
                     for c in chunks]
 
@@ -439,7 +440,7 @@ def measure_pattern(frames: list[dict], group: str, cal_dir: Path, shape: tuple,
     pick = list({f["path"]: f for f in pick}.values())
     by_path = {f["path"]: f for f in pick}
     data = {}
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with _workers.pool(max_workers=workers) as pool:
         futs = [pool.submit(fn, *args) for fn, args in map(load, pick)]
         for done, fut in enumerate(as_completed(futs), 1):
             r = fut.result()
@@ -760,7 +761,7 @@ def _measure_group(cal_dir, gen, group, paths, rep, rows, ss, star_sigma):
     aperture = float(np.clip(np.median(fw) if fw else 6.0, 6.0, 50.0))     # 2 x FWHM/2
     meas: dict[str, dict] = {}
     t_opts = trail_options(ss)
-    with ProcessPoolExecutor(max_workers=gen["workers"] or workers_for(0.4, 16)) as pool:
+    with _workers.pool(max_workers=gen["workers"] or workers_for(0.4, 16)) as pool:
         futs = [pool.submit(measure, p, group, str(cal_dir), ss["max_stars"], ss["saturation_level"], star_sigma,
                             aperture, bool(ss.get("deband_frames", True)), t_opts) for p in paths]
         for done, fut in enumerate(as_completed(futs), 1):

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.10
+
+- **Fix** ([#91](https://github.com/mayersjd/AstroProc/issues/91)): on Windows, FITS and JPEG/TIFF/PNG frames
+are read in the measuring workers too (they now start through astrocore's `workers.pool()`). Needs astrocore
+1.1.5. Results elsewhere are unchanged.
+
 ## 0.25.9
 
 - **Fix** ([#17](https://github.com/mayersjd/AstroProc/issues/17)): bright motion-animation frames stay finite. Animation images are stored as float32, so values above float16's 65,504 limit no longer become infinity and break the colour conversion. This also ends half-precision rounding in every animation, so animation pixels can change. The stored animation frames (in memory until they're saved, and `frames.npz` on disk) take twice the space; the stacking arrays don't change.
