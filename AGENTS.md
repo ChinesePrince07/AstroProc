@@ -21,7 +21,7 @@ Everything is under `_tools/`, one folder per tool, each a Python package with i
 | `deepskyproc`, `cometproc`, `planetproc`, `eclipseproc`, `solarproc`, `lunarproc` | The processing tools |
 | `astroplan` | The planner (what to shoot, when, with which gear) |
 | `dev` | Maintainer scripts: `compare_runs.py` (byte-for-byte comparisons), `release_notes.py`, `bump.py` (versions from changelog fragments), `synthetic_night.py` (deep-sky test nights for any gear, with known answers) |
-| `docs` | `USER-GUIDE.md`, `UI-STYLE-GUIDE.md` and `SYNTHETIC-NIGHT.md`; `build_site.py`, which builds the docs site |
+| `docs` | `USER-GUIDE.md`, `UI-STYLE-GUIDE.md`, `SYNTHETIC-NIGHT.md` and `RELEASE-AUDIT.md`; `build_site.py`, which builds the docs site |
 | `sample_data` | A small synthetic photo library and the scripts that rebuild it |
 
 Other key files:
@@ -112,6 +112,20 @@ python dev/compare_runs.py check --a main <tool>/tests/<check>.py   # a check sc
 - **New top-level files are ignored by default.** The top of a clone is also where users keep their photo folders, so `.gitignore` ignores everything there except what it lists. A new top-level file needs its own `!/name` line in `.gitignore`.
 - **Keep the `--json` event schema stable.** Every tool can emit events with `--json`, and AstroProc parses them. Extra keys are fine; renamed or removed keys break the window.
 - **Memory:** the end-to-end checks of eclipseproc are memory-hungry, so run them one at a time on small machines.
+
+## Release audits
+
+Before every minor or major release, the repository is audited from end to end, and the release is tagged
+only after the audit's blockers and quick fixes have merged (`_tools/docs/RELEASE-AUDIT.md`). If you are asked
+to run one:
+
+- **Follow that page's areas in order** and tick them off in the `Release audit: v<version>` tracking issue.
+- **File one issue per finding,** labelled `audit` plus the tool and `bug` or `enhancement`, and sorted as a
+  blocker, a quick fix or later. Fix blockers and quick fixes in pull requests of their own; leave the rest
+  as issues.
+- **During the audit, merge nothing else** into `main` but the audit's own fixes and already-approved
+  outside pull requests.
+- **Record the measurements** in the tracking issue, so the next audit can compare.
 
 ## Commits and pull requests
 

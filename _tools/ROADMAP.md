@@ -493,6 +493,9 @@ item is its own pull request, with outputs checked byte for byte before and afte
   `calibrate.hot_from_lights` (no darks) holds 15 full frames at once. deepskyproc's integration across
   nights and its finish, cometproc's finish and eclipseproc's composites aren't measured on large frames
   yet.
+- **idea (tier 3, effort S): one script for the release audit's measurements.** `dev/audit_measure.py`
+  prints the table in [docs/RELEASE-AUDIT.md](docs/RELEASE-AUDIT.md#measurements) (lines per tool, long
+  modules and functions, complexity, coverage), and compares it with the numbers from the last audit.
 - **idea: one gear-check record format** for both tool families, so AstroProc needs one reader.
 - **idea (tier 2, effort M): a small test set from real data.** A few real frames (cropped eclipse raws,
   a cropped planet SER, a handful of deep-sky subs), each checked against saved numbers (star size,

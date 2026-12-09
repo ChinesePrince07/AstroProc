@@ -140,10 +140,15 @@ ready-made downloads for each system. Each release bundles everything merged sin
   setup). They get fixes only through a release, while a clone gets them with `git pull`;
 - **no release** for documentation, refactors and small fixes alone: they go out with the next one.
 
+**Audit first.** Before every minor or major release, the whole repository is audited and the audit's
+blockers and quick fixes are merged before the tag is pushed. A patch release gets a short audit. What is
+checked, and how findings are sorted and filed, is in [The release audit](_tools/docs/RELEASE-AUDIT.md).
+
 **How** (the maintainer):
 
-1. Merge what goes in. If AstroProc's version hasn't risen by at least the largest step of any tool since
-   the last release ([Version numbers](#version-numbers)), raise it in a pull request of its own, with a
+1. Merge what goes in. For a minor or major release, run the [release audit](_tools/docs/RELEASE-AUDIT.md)
+   and merge its fixes; for a patch release, its short audit.
+   If AstroProc's version hasn't risen by at least the largest step of any tool since the last release ([Version numbers](#version-numbers)), raise it in a pull request of its own, with a
    fragment in `_tools/astrogui/changes/` of that level that says what the release brings (then `dev/bump.py`). A new tool, or one going from 0.x to 1.0, counts as a
    minor step. `python _tools/dev/release_notes.py --check` says whether the version is high enough, and
    `python _tools/dev/release_notes.py` shows the notes the release will get.
