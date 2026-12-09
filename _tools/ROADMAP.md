@@ -26,7 +26,8 @@ The current direction is a suite that is easy to try and to contribute to. Best 
 in the section named.
 
 1. **A docs site** (#33) **and a first-run tour** (*Ideas pool*).
-2. **The results gallery, presets and the compare view** (*AstroProc*, *The whole suite*).
+2. **The results gallery** (#80), **files opened inside the window** (#81), **presets and the compare
+   view** (*AstroProc*, *The whole suite*).
 3. **Better deep-sky data handling**, from a comparison with other programs (2026-12): drizzle,
    deconvolution and the frame browser (*deepskyproc*), then frame weights and more rejection methods.
 
@@ -429,9 +430,16 @@ captures only so far.
 
 ## AstroProc (the GUI)
 
-- **queued: a results gallery tab.** Every tool's results in one place: deep-sky, comet, planetary,
-  eclipse and planner. Each session shows once (its newest run folder), with its earlier runs a click
-  away.
+- **a results gallery** (#80). Every tool's results in one place: deep-sky, comet, planetary,
+  eclipse and planner. Each session shows once (its newest run folder) with a cover picture, and its
+  earlier runs are a click away. The cover is the user's choice (kept in AstroProc's settings), else the
+  tool's own choice, else a rule for each tool.
+  - **idea (tier 1, effort S): each tool names its cover picture** on disk when a run ends, so the
+    gallery doesn't have to guess (an interface change; a minor version for each tool).
+- **open result files inside the window** (#81): one viewer window with a tab for each file. It has a
+  JSON tree, an editable CSV table (review files such as `manifest.csv`, with a backup and read-only while
+  a run writes), Markdown and logs, TIFF and FITS with a stretch, and GIF and MP4. It replaces opening
+  them in other programs.
 - **idea (tier 1, effort S-M): compare view in the results gallery.** Two runs of one target side by
   side, with a before/after slider; builds on the gallery and on presets (see *The whole suite*).
 - **idea (effort M): a once-over of the settings screen.** Plain names, one line of help each, the common
