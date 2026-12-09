@@ -392,3 +392,112 @@ def test_a_site_picked_for_the_run(tmp_path, monkeypatch):
     assert s["site"]["latitude"] == 54.2 and s["site"]["elevation_m"] == 300
     with pytest.raises(ValueError, match="no saved site named 'Nowhere': the saved sites are Home, Dark"):
         settings_from_args(build_parser().parse_args(["sky", "--site-name", "Nowhere"]))
+
+
+@pytest.mark.parametrize("command", ["plan", "run", "sky", "frame", "eclipses", "shoot"])
+@pytest.mark.parametrize("site_option", ["--site", "--site-without-elevation", "--site-name"])
+def test_site_cli_options_override_a_partial_config(tmp_path, monkeypatch, command, site_option):
+    """Site options are valid even when the profile only contains unrelated settings."""
+    from astrocore import site as S
+    from astroplan.cli import build_parser, settings_from_args
+
+    cfg = tmp_path / "partial.json"
+    cfg.write_text(json.dumps({"plan": {"days": 5}}), encoding="utf-8")
+    args_by_command = {
+        "plan": ["--target", "M 42"],
+        "run": ["--root", str(tmp_path)],
+        "sky": [],
+        "frame": ["--target", "M 42"],
+        "eclipses": [],
+        "shoot": ["--date", "2026-08-12"],
+    }
+    if site_option == "--site":
+        site_args = ["--site", "51.48,0.0,45"]
+        expected_elevation = 45
+    elif site_option == "--site-without-elevation":
+        site_args = ["--site", "51.48,0.0"]
+        expected_elevation = 0
+    else:
+        site_file = S.save_all([
+            {"name": "Test A", "latitude": 51.48, "longitude": 0.0, "elevation_m": 10},
+            {"name": "Test B", "latitude": 51.48, "longitude": 0.0, "elevation_m": 20},
+        ], "Test A", tmp_path / "astro_site.json")
+        monkeypatch.setenv("ASTRO_SITE", str(site_file))
+        site_args = ["--site-name", "Test B"]
+        expected_elevation = 20
+
+    args = build_parser().parse_args([command, *args_by_command[command], *site_args, "--config", str(cfg)])
+    settings = settings_from_args(args)
+
+    assert settings["site"]["latitude"] == 51.48
+    assert settings["site"]["longitude"] == 0.0
+    assert settings["site"]["elevation_m"] == expected_elevation
+    assert settings["plan"]["days"] == 5
+
+
+def test_cli_override_precedence_with_valid_site_settings(tmp_path, monkeypatch):
+    from astrocore import site as S
+    from astroplan.cli import build_parser, settings_from_args
+
+    cfg = tmp_path / "profile.json"
+    cfg.write_text(json.dumps({
+        "site": {"latitude": 40.0, "longitude": -75.0, "elevation_m": 65, "timezone": "UTC"},
+        "plan": {"days": 5, "check_planets": True},
+    }), encoding="utf-8")
+    site_file = S.save_all([
+        {"name": "Test B", "latitude": 51.48, "longitude": 0.0, "elevation_m": 20},
+    ], "Test B", tmp_path / "astro_site.json")
+    monkeypatch.setenv("ASTRO_SITE", str(site_file))
+
+    args = build_parser().parse_args([
+        "sky", "--config", str(cfg), "--site", "51.48,0.0",
+        "--set", "plan.days=0", "--set", "plan.check_planets=false",
+    ])
+    settings = settings_from_args(args)
+    assert settings["site"]["latitude"] == 51.48 and settings["site"]["longitude"] == 0.0
+    assert settings["plan"]["days"] == 0 and settings["plan"]["check_planets"] is False
+
+    named = build_parser().parse_args(["sky", "--config", str(cfg), "--site-name", "Test B"])
+    settings = settings_from_args(named)
+    assert settings["site"]["latitude"] == 51.48 and settings["site"]["longitude"] == 0.0
+    assert settings["site"]["elevation_m"] == 20
+
+
+def test_site_cli_beats_a_saved_site_name_in_the_config(tmp_path, monkeypatch):
+    """#61: --site coordinates win over a site.name that came from the settings file, so
+    fill() plans for the typed coordinates instead of silently switching to the saved site."""
+    from astrocore import site as S
+    from astroplan.cli import build_parser, settings_from_args
+
+    S.save({"name": "Dark-sky site (example)", "latitude": 54.2, "longitude": -2.1,
+            "elevation_m": 300, "timezone": "Europe/London"}, tmp_path / "astro_site.json")
+    monkeypatch.setenv("ASTRO_SITE", str(tmp_path / "astro_site.json"))
+    cfg = tmp_path / "dark.json"
+    cfg.write_text(json.dumps({"site": {"name": "Dark-sky site (example)"}}), encoding="utf-8")
+
+    args = build_parser().parse_args(["sky", "--config", str(cfg), "--site", "40.71,-74.01,10"])
+    settings = settings_from_args(args)
+    assert settings["site"]["latitude"] == 40.71
+    assert settings["site"]["longitude"] == -74.01
+    assert settings["site"]["elevation_m"] == 10
+
+    # --site-name still picks the saved site, and an unknown name still says so
+    named = build_parser().parse_args(["sky", "--config", str(cfg), "--site-name", "dark-sky site (example)"])
+    s = settings_from_args(named)
+    assert s["site"]["latitude"] == 54.2 and s["site"]["longitude"] == -2.1
+    with pytest.raises(ValueError, match="no saved site named 'Nowhere'"):
+        settings_from_args(build_parser().parse_args(["sky", "--site-name", "Nowhere"]))
+
+
+def test_config_and_cli_unknown_settings_still_fail(tmp_path):
+    from astroplan.config import load_config
+
+    bad_config = tmp_path / "unknown.json"
+    bad_config.write_text(json.dumps({"unrecognized": {}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unknown setting 'unrecognized'"):
+        load_config(bad_config, {"site": {"latitude": 51.48, "longitude": 0.0}})
+
+    partial = tmp_path / "partial.json"
+    partial.write_text(json.dumps({"plan": {"days": 5}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="Unknown setting 'unrecognized'"):
+        load_config(partial, {"unrecognized": {"setting": True}})

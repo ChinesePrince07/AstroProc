@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- **Fix** ([#14](https://github.com/mayersjd/AstroProc/issues/14)): command-line settings such as `--site` and `--site-name` now override a settings file even when it has no `site` section. Defaults fill what the file leaves out, and unknown keys in the file or on the command line are still refused. `--site LAT,LON[,ELEV]` also wins over a `site.name` saved in the settings file ([#61](https://github.com/mayersjd/AstroProc/issues/61)): the run plans for the typed coordinates instead of silently switching to that saved site.
+
 ## 1.0.1
 
 - A possible eclipse (found offline) gives the Moon's distance from the ecliptic in degrees as "°", not "deg",

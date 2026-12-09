@@ -247,6 +247,10 @@ def settings_from_args(args, rep=None) -> dict:
         over.setdefault("site", {}).update(latitude=parts[0], longitude=parts[1])
         if len(parts) > 2:
             over["site"]["elevation_m"] = parts[2]
+        if not getattr(args, "site_name", None):
+            over["site"]["name"] = ""   # coordinates on the command line win over a saved-site
+                                        # name from the settings file (#61): an empty name keeps
+                                        # astrocore.site.fill from replacing them with that site's
     if getattr(args, "site_name", None):
         over.setdefault("site", {})["name"] = args.site_name
     if getattr(args, "days", None):

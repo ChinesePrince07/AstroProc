@@ -133,9 +133,9 @@ def load_config(path: str | Path | None = None, overrides: dict | None = None) -
     if path:
         with open(path, encoding="utf-8") as fh:
             user = strip_legacy(json.load(fh), Path(path).name)
-    if overrides:
-        user = _merge(user, strip_legacy(overrides, "options")) if user else strip_legacy(overrides, "options")
     cfg = _load(DEFAULTS, None, user or None)
+    if overrides:
+        cfg = _merge(cfg, strip_legacy(overrides, "options"))
     from astrocore import site as _site
     _site.fill(cfg["site"], name=cfg["site"].get("name"))                    # no site of its own: the shared site file (AstroProc's Site tab)
     check(cfg)

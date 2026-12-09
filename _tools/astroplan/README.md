@@ -72,7 +72,10 @@ and AstroProc offers it as a settings profile.
 ```
 
 Your site is usually set once for every tool in AstroProc's **Site** tab (the shared site file,
-`astro_site.json` next to `astro_gear.json`); a site in `astroplan_settings.json` or `--site` replaces it for astroplan.
+`astro_site.json` next to `astro_gear.json`); a site in `astroplan_settings.json`, `--site`, or
+`--site-name` replaces it for astroplan. Settings files may contain only the sections you want to
+change: defaults fill the rest, and command-line options override the file even when it omits their
+section.
 
 The watch list (`plan.targets`) is what `run` plans. In the sky list, watch-list
 targets are always included and marked `*`.
