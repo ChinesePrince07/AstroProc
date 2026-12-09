@@ -231,6 +231,25 @@ only the setup and the program build are checked (the *Build AstroProc* workflow
 another Linux distribution, running the quick suite and the tools on your own photos, and reporting
 what breaks, is a real contribution.
 
+## Crediting contributors
+
+GitHub lists someone as a contributor only if one of their commits, or a `Co-authored-by:` line, ends up on
+`main` with an email address linked to their account. A squash merge makes one new commit under the
+maintainer's name, so it drops everyone else's authorship unless the message carries trailers.
+
+- **Squash merges:** the squash message gets one `Co-authored-by: Name <email>` line per person whose
+  commits the pull request carries, on its own lines after a blank line. Always use the person's GitHub
+  noreply address, `<id>+<login>@users.noreply.github.com` (the id is in `gh api users/<login>`), never
+  a private address from their commit. GitHub links it to their account. Prose such as "thanks to ..." is
+  kind, but GitHub ignores it.
+- **Replacing a pull request** (for example to put it on a branch of this repository): cherry-pick the
+  contributor's commits so they stay the author, and add the trailer anyway, since the merge is a squash.
+- **Where it fits,** a rebase merge keeps each commit and its author on `main` as they are.
+- **AI assistants** are credited the same way (AGENTS.md, *Commits and pull requests*).
+
+The GitHub noreply address in a `Co-authored-by:` line is the one kind of email address that may appear in
+the repository.
+
 ## Credits for data
 
 If you add data or a method from someone else, credit it in [`DATA-CREDITS.md`](DATA-CREDITS.md)

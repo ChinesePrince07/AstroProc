@@ -59,7 +59,7 @@ This is a public repository, and astrophotography data carries locations.
 - **Never commit `_tools/astro_gear.json`, `_tools/astro_site.json`, photos, raw files, `_processed` results, logs or `.venv` folders.** The `.gitignore` covers them; don't force them in. Tests use `sample_data/sample_gear.json` and `sample_data/sample_site.json`.
 - **No capture history,** for example "this was found on my M 42 night". Describe behaviour, not anyone's sessions.
 - **Strip metadata from sample or test files:** GPS in EXIF or FITS headers, observer and telescope fields, and PNG text chunks. Generated sample files must carry only invented or public values.
-- **No email addresses, tokens or keys.** Security reports go through GitHub's private reporting (`SECURITY.md`).
+- **No email addresses, tokens or keys,** apart from the GitHub noreply address in a `Co-authored-by:` line. Security reports go through GitHub's private reporting (`SECURITY.md`).
 
 ## Setting up and running the checks
 
@@ -114,4 +114,5 @@ python dev/compare_runs.py check --a main <tool>/tests/<check>.py   # a check sc
 
 - **Commit messages:** clear and in the imperative. For a tool change, start with the tool (e.g. `planetproc: ...`); the squash commit at merge carries the versions `dev/bump.py` set (e.g. `planetproc 1.2.1: ...`). No links to private chats or sessions.
 - **Pull request descriptions:** what changed, why, how it was checked (the commands and their results), and whether any output changes.
+- **Credit contributors in the squash message:** a squash merge keeps only the maintainer as author, so add one `Co-authored-by: Name <email>` line for each person whose commits it carries, always with their GitHub noreply address, `<id>+<login>@users.noreply.github.com`, never a private one. "Thanks to ..." in prose does not count. When you replace a contributor's pull request, cherry-pick their commits to keep them as author, and still add the trailer. See CONTRIBUTING, *Crediting contributors*.
 - **AI attribution:** if an AI assistant wrote or co-wrote a change, it's fine to say so with a `Co-Authored-By:` line. The human who opens the pull request is responsible for it.
