@@ -631,9 +631,11 @@ def stage_process(cfg, cat, rep: Reporter, select=None, mode="reprocess", keep_w
             results.append(res)
             folders[rec["id"]] = str(out)
     else:
-        from concurrent.futures import ProcessPoolExecutor, as_completed
+        from concurrent.futures import as_completed
+
+        from astrocore import workers as _workers
         imgs_of: dict[str, list] = {}
-        with ProcessPoolExecutor(max_workers=workers) as ex:
+        with _workers.pool(workers) as ex:      # spawned workers (Windows) get the main process's readers too
             futs = {ex.submit(_worker, (rec, cfg, calibration, keep_work, out, prev, reused, infos[rec["id"]],
                                         hdir, cdirs.get(rec["id"]))): (rec, out, prev)
                     for rec, out, prev in todo}

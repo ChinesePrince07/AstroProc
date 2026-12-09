@@ -1,5 +1,12 @@
 # planetproc changelog
 
+## 1.2.1
+
+- **Fix** ([#99](https://github.com/mayersjd/AstroProc/issues/99)): the capture workers start through astrocore's
+`workers.pool()`, so on Windows (where workers are spawned) they read captures with the same readers as the main
+process, as the other tools' workers do since [#91](https://github.com/mayersjd/AstroProc/issues/91). Needs
+astrocore 1.1.5, now checked when planetproc starts. Results are unchanged.
+
 ## 1.2.0
 
 - **Derotation and the rotation timelapse**: when a planet's night has stacks further apart than the combined results can use, a new result, `combined_<HHMM>-<HHMM>_derotated`, turns every stack (any image scale, within 30 degrees of the planet's rotation) back to the time of the finest image scale's stack nearest the middle of the night, as WinJUPOS does: each point of the disc taken on the planet's globe (its flattening, the axis's tilt from the ephemeris) and turned back about its axis, the limb darkening moved with it. The axis's direction comes from the disc's outline (Jupiter, Saturn's rings) and from the stacks themselves (which end is north; Mars's whole direction). The derotated stacks combine detail size by detail size as across image scales. Beside it, `timelapse.gif` and `timelapse/frame_NNN.png`: the planet turning, a frame every 3 degrees, each the nearby stacks derotated to its time and combined, all finished alike. `report.json` has `derotated` and `timelapse`; `index.html` links the timelapse. Settings under `derotate` (off with `--set derotate.enabled=false`). Any planet with a rotation period: Jupiter, Saturn and Mars in practice. Needs Pillow (for the GIF). The captures' own and the other combined results are unchanged.

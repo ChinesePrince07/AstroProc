@@ -110,6 +110,7 @@ python dev/compare_runs.py check --a main <tool>/tests/<check>.py   # a check sc
   - The sample DSLR frames are lossless-JPEG DNGs written by `dng.py`.
 - **A missing requirement can pass CI.** CI installs every tool's requirements into one environment, so a requirement missing from one tool's `requirements.txt` only fails in that tool's own `.venv`. Add new imports to the right tool's requirements.
 - **New top-level files are ignored by default.** The top of a clone is also where users keep their photo folders, so `.gitignore` ignores everything there except what it lists. A new top-level file needs its own `!/name` line in `.gitignore`.
+- **Start worker processes with `astrocore.workers.pool()`,** never a plain `ProcessPoolExecutor`: on Windows workers are spawned and don't see the readers the main process set up, so a plain pool reads frames differently there than on Linux, where workers are forked and CI runs. `dev/tests/test_sources.py` checks. To try a run as Windows starts workers, force `spawn` (as `astrocore/tests/test_spawned_workers.py` does).
 - **Keep the `--json` event schema stable.** Every tool can emit events with `--json`, and AstroProc parses them. Extra keys are fine; renamed or removed keys break the window.
 - **Memory:** the end-to-end checks of eclipseproc are memory-hungry, so run them one at a time on small machines.
 

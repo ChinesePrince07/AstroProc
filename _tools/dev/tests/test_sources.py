@@ -45,3 +45,23 @@ def test_only_scripts_are_executable():
             if fh.read(2) != b"#!":
                 bad.append(path)
     assert not bad, f"{len(bad)} files marked executable: " + ", ".join(bad[:10])
+
+
+def test_worker_processes_start_through_astrocore():
+    """A tool's worker processes start with astrocore.workers.pool(), never a plain process pool: a spawned
+    worker (always on Windows) doesn't see the readers the main process set up, so a plain pool reads
+    frames differently there than on Linux, where workers are forked (#91, #99). Maintainer scripts under
+    a tool's tools/ folder are left out."""
+    import re
+    plain = re.compile(r"\bProcessPoolExecutor\s*\(|\bmultiprocessing\.Pool\s*\(|\bmp\.Pool\s*\(")
+    allowed = {"_tools/astrocore/astrocore/workers.py"}
+    bad = []
+    for p in sorted((ROOT / "_tools").glob("*/*/**/*.py")):
+        rel = p.relative_to(ROOT).as_posix()
+        parts = rel.split("/")
+        if rel in allowed or {"tests", ".venv", "tools"} & set(parts) or parts[1] == "dev":
+            continue
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if plain.search(line.split("#", 1)[0]):
+                bad.append(f"{rel}:{n}: {line.strip()}")
+    assert not bad, "start worker processes with astrocore.workers.pool():\n" + "\n".join(bad)
