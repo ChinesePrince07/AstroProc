@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.7
+
+- **Fix** ([#97](https://github.com/mayersjd/AstroProc/issues/97)): a capture program's settings file (SharpCap,
+FireCapture and the like) is read the same on every system: as UTF-8, with a byte-order mark dropped, or else as
+Windows-1252. Before, Windows read it as Windows-1252 and other systems as UTF-8, and a byte-order mark hid
+the camera name on the first line. Results change only where such a file has a byte-order mark or non-ASCII text.
+
 ## 1.1.6
 
 - **Fix** ([#96](https://github.com/mayersjd/AstroProc/issues/96)): a raw AVI that can't be read as raw frames (a
