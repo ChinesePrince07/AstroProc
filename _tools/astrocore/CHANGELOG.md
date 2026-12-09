@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- **Fix** ([#46](https://github.com/mayersjd/AstroProc/issues/46)): `require()` now checks the patch number as well as the major and minor numbers, so a tool requiring astrocore 1.1.1 rejects 1.1.0. Two-part versions such as 1.1 still mean 1.1.0. Image-processing results are unchanged.
+
 ## 1.1.3
 
 - **Fix** ([#15](https://github.com/mayersjd/AstroProc/issues/15)): reusing earlier stages into the folder they came from (`sessions.reuse_earlier_stages`, as eclipseproc's and deepskyproc's later stages with `--overwrite` do) no longer raises `SameFileError` when copying `manifest.csv` onto itself. A file that is already the destination is left as it is. Nothing changes when the folders differ.

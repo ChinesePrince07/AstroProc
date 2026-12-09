@@ -15,6 +15,9 @@ No setup is needed: each tool's own `.venv` already has the packages astrocore u
 scipy, rawpy, Pillow, OpenCV; exifread optional). A tool looks for astrocore next to its own
 folder, then in `ASTROCORE_PATH`, or uses an installed copy (`pip install .\astrocore`).
 
+Tools call `astrocore.require(tool, minimum)` to check the copy they found. The check compares
+major, minor and patch numbers: a minimum of `1.1.1` rejects `1.1.0`; `1.1` means `1.1.0`.
+
 ## What's in it
 
 | module | what it does | from |

@@ -34,3 +34,29 @@ def test_require():
     astrocore.require("tool", astrocore.__version__)
     with pytest.raises(ImportError, match="tool needs astrocore 99.0 or newer"):
         astrocore.require("tool", "99.0")
+
+
+@pytest.mark.parametrize(("installed", "minimum", "accepted"), [
+    ("1.1.0", "1.1.1", False),
+    ("1.1.1", "1.1.2", False),
+    ("1.1.1", "1.1", True),
+    ("1.1", "1.1.0", True),
+    ("1.1", "1.1.1", False),
+    ("1.2.0", "1.1.9", True),
+    ("1.1.9", "1.1.10", False),
+    ("1.1.10", "1.1.9", True),
+    ("2.0.0", "1.9.9", True),
+    ("1.9.9", "2.0.0", False),
+    ("1.1.1", "1.1.1", True),
+    ("1.0.0", "1.0", True),
+])
+def test_require_compares_major_minor_and_patch(monkeypatch, installed, minimum, accepted):
+    monkeypatch.setattr(astrocore, "__version__", installed)
+    if accepted:
+        astrocore.require("tool", minimum)
+    else:
+        with pytest.raises(ImportError) as caught:
+            astrocore.require("tool", minimum)
+        message = str(caught.value)
+        assert f"tool needs astrocore {minimum} or newer (found {installed} in " in message
+        assert "ASTROCORE_PATH" in message
