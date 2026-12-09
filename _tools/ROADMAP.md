@@ -124,14 +124,10 @@ After those, the tier 1 ideas first: the field-fill rating as a filter, and your
 - **idea (tier 3, effort M): Hyperstar and RASA.** f/2 systems do not fit the single focal-length factor
   (they replace the secondary and change the aperture and obstruction). Give them their own accessory
   kind or optic variant so field of view, sampling and exposure estimates come out right.
-- **idea (tier 3, effort S): camera lenses with aperture.** Wide-field lens entries with the f-number and
-  the usable focal range, checked against their sources the same way as the telescopes.
+- **more camera lenses in the gear list** (#86): 20 lenses are in it today (f-number and focal range from
+  their sources, as for the telescopes); wide-field and short-telephoto lenses for more mounts.
 - **idea (tier 3, effort M): dedicated H-alpha solar scopes** (Lunt, Coronado) with their etalon
   (bandwidth, tuning, blocking filter) as one gear part, once solarproc handles H-alpha.
-- **idea (tier 3, effort S): finish verifying the gear database.** Still unverified from a page that
-  states the numbers: Baader CMOS R/G/B/L ranges, Moon & Skyglow, the Polarization filter, Optolong
-  L-Pro, the Sky-Watcher and ZWO mount payloads; the back focus for the Evostar 120/150ED and Evolux 62ED
-  reducers.
 - **Later, for finished features:**
   - Trail report and healing: the trails marked on the inventory's contact sheets, `trails.jpg` shown in
     AstroProc's Results tab, the session health report listing the frames with trails, curved or dashed
@@ -518,17 +514,17 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **drag and drop a folder** (#27) onto AstroProc to queue it.
 - **recent and favourite folders** (#30) in the Choose… dialog, and recent targets in the Planner.
 - **idea (tier 1, effort S): settings search**, changed values in bold, and a per-setting reset to the default.
-- **idea (tier 1, effort S): more keyboard help**: a shortcut for Continue, and a shortcut list in the user
-  guide (Run, Queue and the tabs have shortcuts).
+- **more keyboard help**: a shortcut list in the user guide (#83); then a shortcut for Continue (idea
+  (tier 1, effort S), no issue yet).
 - **idea (tier 1, effort S): run notes**, a free-text note on a run, kept in `report.json` and shown in Results.
 - **idea (tier 1, effort S): keepers**, star a result and filter the Results tab by stars.
-- **idea (tier 1, effort S): Copy path** buttons on results and logs, Open folder wherever it is still
-  missing, and copying a result picture to the clipboard.
+- **Copy path** (#85) in the Results tab; then (idea (tier 1, effort S)) Copy path on single results and
+  logs, Open folder wherever it is still missing, and copying a result picture to the clipboard.
 - **idea (tier 1, effort S): a space check before a run**, from the output size of earlier runs.
 - **idea (tier 2, effort S): an update notice** when `main` has moved on, with a button that pulls and runs
   setup, and a "What's new" page from the changelogs.
-- **idea (tier 1, effort S): an untracked-exposure calculator** in astroplan (the 500 and NPF rules) for the
-  gear file's lenses and cameras.
+- **an untracked-exposure calculator** (#84) in astroplan (the 500 and NPF rules) for the gear file's lenses
+  and cameras.
 - **idea (tier 2, effort S): a red night mode** for the window, for using the Planner at the telescope.
 - **idea (tier 1, effort S-M): a camera clock check**: the EXIF times against the Sun's, Moon's or a planet's
   measured position, warning when the clock is off and offering the offset (`--clock-offset`).
@@ -615,7 +611,8 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 
 - **idea (tier 1, effort S): lock files** (`uv lock`) so every `.venv` can be rebuilt the same.
 - **idea (tier 2, effort M): type checking** (pyright or mypy), one tool at a time.
-- **idea (tier 2, effort S-M): coverage reports and fuzz tests** of the file readers with damaged files.
+- **tests of the file readers with damaged files** (#87); then (idea (tier 2, effort S-M)) coverage reports
+  and fuzz tests.
 - **idea (tier 2, effort M): speed benchmarks** that flag a slower stack or finish.
 - **idea (tier 1, effort S): crash capture**: a stack trace saved with the run and shown in AstroProc.
 - **idea (tier 2, effort M): screenshot tests of the window**: each tab at a few sizes and UI scales, against
