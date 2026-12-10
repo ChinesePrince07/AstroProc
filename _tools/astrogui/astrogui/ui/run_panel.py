@@ -26,6 +26,14 @@ def _folder_key(path: str) -> str:
     return os.path.normcase(os.path.abspath(path))
 
 
+def workers_tip(help_text: str) -> str:
+    """The Workers box's tooltip from the tool's own --workers help, as a sentence: what a worker is and what it
+    costs differ per tool (planetproc: captures processed in parallel; deepskyproc: stacking processes)."""
+    t = " ".join((help_text or "").split()) or "parallel processes"
+    t = t[:1].upper() + t[1:]
+    return t if t.endswith(".") else t + "."
+
+
 class _OptionField:
     def __init__(self, spec: OptionSpec, widget: QWidget, getter, setter):
         self.spec, self.widget, self.get, self.set = spec, widget, getter, setter
@@ -218,7 +226,7 @@ class RunPanel(QWidget):
         self.workers = QSpinBox()
         self.workers.setRange(0, 64)
         self.workers.setSpecialValueText("Tool default")
-        self.workers.setToolTip("Parallel processes. Each deep-sky stacking worker needs about 1.2 GB of memory.")
+        self.workers.setToolTip("Parallel processes.")      # the selected tool's own --workers help, once one is picked
         self.workers.valueChanged.connect(self._changed)
         r3.addWidget(self.workers)
         r3.addSpacing(20)
@@ -554,6 +562,9 @@ class RunPanel(QWidget):
                               (self.gear_row, "--gear-setup", "a gear setup"),
                               (self.site_row, "--site-name", "a site")):
             set_applies(w, self.tool.supports(cmd, flag), f"{name} doesn't take {what} for {what_cmd}.")
+        wo = self.tool.option(cmd, "--workers")
+        if wo is not None:                                # what a worker is differs per tool (#119)
+            self.workers.setToolTip(workers_tip(wo.help))
         spec = choose_spec(self.tool, cmd)
         set_applies(self.choose_btn, True)
         if spec is None:

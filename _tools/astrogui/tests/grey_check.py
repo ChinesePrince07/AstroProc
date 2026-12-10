@@ -110,6 +110,8 @@ check(rp.run_btn.isEnabled() and rp.review_cb.isEnabled() and rp.choose_btn.isEn
 check(greyed(rp.setup_btn, "nothing to set up") or greyed(rp.setup_btn, "already") or rp.setup_btn.isEnabled(),
       "set up environment is on, or says why not")
 review_tip = rp.review_cb.toolTip()
+check(rp.workers.toolTip() == "Fake items processed in parallel (each needs about 1 MB).",
+      f"Workers says what a worker is for this tool, from its --help, not deep-sky's ({rp.workers.toolTip()!r})")
 rp.review_cb.setChecked(True)
 check(rp.build_job().review, "review asked for")
 
@@ -123,10 +125,13 @@ rp.other_radio.setChecked(True)             # plan: no gear, site, workers, over
 check(greyed(rp.gear_row, "Plan a night", "gear setup") and greyed(rp.gear_box, "gear setup"), "plan takes no gear setup")
 check(greyed(rp.site_row, "Plan a night", "site") and greyed(rp.workers, "workers") and greyed(rp.overwrite_cb, "overwrite"),
       "plan takes no site, workers or overwrite")
+check("deep-sky" not in rp.workers.toolTip(), "greyed Workers gives the reason, not a deep-sky note")
 check(greyed(rp.choose_btn, "nothing to tick"), "plan has nothing to choose")
 check(not rp.build_job().gear_setup and not rp.build_job().site_name, "greyed gear and site aren't sent")
 
 rp.all_radio.setChecked(True)
+check(rp.workers.isEnabled() and rp.workers.toolTip().startswith("Fake items processed in parallel"),
+      f"back on run, Workers gets the tool's own help again ({rp.workers.toolTip()!r})")
 check(rp.review_cb.isEnabled() and rp.review_cb.toolTip() == review_tip and rp.gear_row.isEnabled()
       and "Gear tab" in rp.gear_box.toolTip(), "back to All stages: on again, with their own tooltips")
 rp.extra.setText("--set a.b=1")

@@ -32,7 +32,7 @@ def main():
         sp.add_argument("--mode", choices=["fast", "slow"], help="how to run")
         sp.add_argument("--fail", action="store_true", help="make the stack stage fail")
         sp.add_argument("--config")
-        sp.add_argument("--workers", type=int)
+        sp.add_argument("--workers", type=int, help="fake items processed in parallel (each needs about 1 MB)")
         sp.add_argument("--json", action="store_true")
         sp.add_argument("--overwrite", action="store_true")
         sp.add_argument("--set", dest="sets", action="append", default=[], metavar="SECTION.KEY=VALUE")

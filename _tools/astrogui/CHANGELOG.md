@@ -2,6 +2,10 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.4.3
+
+- The Run tab's **Workers** box now explains workers for the selected tool, using that tool's own `--workers` help. For planetproc, for example, a worker is one capture processed in parallel. Before, every tool showed deep-sky's stacking note. Tools that take no workers (solarproc, lunarproc) still grey it out and say why.
+
 ## 1.4.2
 
 - When AstroProc can't load PySide6, its message now fits the system: it names setup.bat on Windows, setup.command on macOS and ./setup.sh on Linux. A downloaded program is told to download AstroProc again, and on Linux that it needs glibc 2.35 or newer. Before, every system was told to run `py -3.13 -m pip ...`, which exists only on Windows.
