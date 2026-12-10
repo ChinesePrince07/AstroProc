@@ -1,7 +1,7 @@
 """Regression checks on small crops of real frames (half resolution, black level removed).
 
-The crops come from real frames taken through a 1250 mm Maksutov while aiming at a comet; they show
-a bright star (and a faint field star), not the comet. The detector must call them star-like, so
+The crops come from real frames taken through a telescope; they show a bright star (and a faint
+field star), not a comet. The detector must call them star-like, so
 they are kept out of a comet stack."""
 import sys
 from pathlib import Path

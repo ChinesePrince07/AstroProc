@@ -193,18 +193,17 @@ The tool can repair a lot, but these make the biggest difference at capture:
 - **Dither**: move the mount a few pixels (10–20 px) between exposures in a
   random direction. It turns the sensor's fixed pattern into random noise that
   stacking averages away; steady drift in one direction is what makes streaks.
-- **Expose the sky well above the read noise.** Your telescope frames have the
-  sky only 5–10 ADU above black (out of 4095) against 3–5 ADU of noise, so
-  read noise, dark current and pattern dominate. Longer subs (or a higher ISO)
+- **Expose the sky well above the read noise.** When the sky sits only a few ADU above
+  black, close to the read noise, then read noise, dark current and pattern dominate. Longer subs (or a higher ISO)
   until the sky peak sits about 1/5–1/4 of the way up the histogram help most.
   The capture advice (below) measures this for each night against your camera's read noise
   and says which sub length would do.
 - **Darks**: with the scope covered light-tight (or the camera's body cap on),
-  at about the same temperature, 15+ frames. The library darks now work well
-  too, thanks to dark optimisation.
+  at about the same temperature, 15+ frames. Library darks shot at another
+  temperature work too, thanks to dark optimisation.
 - **Flats every session**, without moving the camera, focus or filter between
   lights and flats: dust moves, and a flat from another night leaves dust
-  shadows (the 200 mm nights used flats from November 2022).
+  shadows.
 
 **What happened during the night: the session health report** (since 0.20, astrocore
 0.44's `health`; the same in every tool). After the inventory, and again after stacking,
@@ -387,9 +386,8 @@ disagreed, whether it was confirmed), and the stack reports name the setup
   (more than `inventory.dark_max_lit_adu`, 0.3 ADU) caught light through the
   optics — a leaky cover, cloud, twilight — and becomes `reject` with a note:
   subtracting it would take real sky away in a vignetted pattern (negative sky,
-  colour casts, dark corners). On real M42 nights, darks shot under a leaky cover
-  had 9–18 ADU of light in them, more than the whole sky signal
-  of the telescope frames.
+  colour casts, dark corners). A leaky cover can let in more light than the
+  whole sky signal of short telescope frames.
 - **Light groups**: same optics, ISO and exposure (exposures within 15% stack
   together). Optics come from the EXIF focal length: a camera lens reports it
   ("200mm"), a telescope doesn't ("telescope").
@@ -416,16 +414,14 @@ disagreed, whether it was confirmed), and the stack reports name the setup
 - **Dark optimisation** (`calibrate.dark_optimise`): each light gets bias +
   k × dark current, with k fitted to that light's own hot/warm-pixel pattern.
   It follows the sensor's temperature through the night and makes library
-  darks shot at another temperature fit (real lights have come out at
-  about 2x the dark current the library's 20 s dark predicts for 10 s). `k`
+  darks shot at another temperature fit. `k`
   is listed per frame in each stack's `report.json` (`dark_k`).
 - **Flat**: same optics; each candidate (up to 6) is scored by how well it
   explains the lights' own vignetting (the lights' median background divided by
   the flat should leave only a smooth sky gradient). Among flats that fit about
   equally well (within 15%) the one nearest in date wins. "no flat" is scored
-  too, and a CHECK note appears if no flat beats it. On a real night with a 200 mm
-  lens this picked flats from a later session over the night's own, whose
-  underexposure left banding (checked by stacking with both).
+  too, and a CHECK note appears if no flat beats it. So an underexposed flat from
+  the night itself can lose to a better one from another session.
 - **The flat's own calibration**: a dark flat with its ISO and exposure, else
   a bias at its ISO, else the camera black level.
 - **Masters**: sigma-clipped means in two streaming passes (at most 64 frames
@@ -486,8 +482,7 @@ model, the sky is mapped back onto each frame and taken away, and a robust
 mean of what is left at each sensor pixel is the pattern — warm and cold
 pixels, dark residues, dust shadows the flat didn't match (scales up to ~1/12
 of the frame). Stars and the nebula move with the sky, so they cancel. Without
-it, frames that drift the same way all night (no dithering — real 200 mm
-nights drifted 3–6 px per frame in one direction) smear that pattern into
+it, frames that drift the same way all night (no dithering) smear that pattern into
 streaks. `pattern.npy` keeps the pattern removed. It needs about 25 MB of
 memory per frame used (~600 MB at the default).
 
@@ -522,7 +517,7 @@ is spoiled.
 reads each sensor row with its own small offset, which also drifts along the
 row. Averaged over frames it would mostly go — unless the frames drifted along
 the rows without dithering: then a sky row sits on the same sensor row in every
-frame and the banding adds up to horizontal streaks (the M45 telescope nights).
+frame and the banding adds up to horizontal streaks.
 So each calibrated frame's rows are measured first (per colour, the frame minus
 its smooth sky, stars left out, averaged over each eighth of the row) and the
 row-to-row part is taken away. Only frames whose rows clearly differ more than
@@ -533,25 +528,22 @@ report say how many. About a second per 24 MP frame.
 
 Per target and optics, all nights' stacks (with `use = yes`): aligned to the
 stack with the most total exposure (rotation, shift and scale, so the
-telescope with and without the focal reducer still line up: on real data one
-night's stack came out at 1.434x another's), brightness scaled by
+telescope with and without the focal reducer still line up), brightness scaled by
 star fluxes measured in matched apertures (and by scale², since a pixel that
 covers more sky collects more of a nebula), each stack's sky difference to the
 reference removed -- its brightness as a smooth surface (`integrate.gradient_match`;
 the nebula cancels in that difference), its colour only as a gentle quadratic
 (`integrate.colour_match`: a smooth colour match would copy the reference night's
 large colour blotches onto every other night, so averaging couldn't even them out;
-until 0.10 that is what happened, and a 200 mm M42's sky colour followed the
-reference night at 0.9 correlation) -- then combined weighted by 1/noise², coverage and the square of the light the
-optics delivered there (vignetted corners are noisier once flat-fielded: the
-telescope's flat falls to 16% in the corners), fading in over 8% of the width
+until 0.10 that is what happened) -- then combined weighted by 1/noise², coverage and the square of the light the
+optics delivered there (vignetted corners are noisier once flat-fielded), fading in over 8% of the width
 from each stack's field edge (a field's edge often keeps a little vignetting
 the flat didn't remove; where another night covers it, that night takes over
 gradually). Where a long exposure saturated, its weight falls with the share of
 its frames that were saturated there (zero from half of them on), so shorter
 exposures take over -- while a hot pixel that read as saturated in one or two
 frames of a drifting night costs next to nothing (before 0.5 it dropped the
-stack there, leaving streaks of the other nights on a real 200 mm M42). So mixing
+stack there, leaving streaks of the other nights). So mixing
 exposure lengths gives an HDR result automatically (e.g.
 the Trapezium region of M42). `contribution.jpg` shows which stack dominates where.
 
@@ -590,16 +582,15 @@ Fully automatic, per target and optics, on the integrated linear image:
    the Canon read-out pattern, strong in short exposures — are measured along
    each line (stars left out) and removed, but only when lines differ clearly
    more than they do along diagonals, which share the image's noise and stars but
-   not a row pattern (M45 through the telescope: 6x; your other images: none).
+   not a row pattern.
    Banding whose level changes along the row (undithered frames that drifted
-   along the rows keep it, as on the M45 telescope night) is then measured in
+   along the rows keep it) is then measured in
    windows of ~1/16 of the row and removed the same way.
 1c. **Colour fringes** (`finish.align_colours`): a lens images red and blue at a
    slightly different scale than green (lateral chromatic aberration), which
    gives stars red and blue edges. Red and blue are matched to green with a
    scale/shift fitted to the centres of a few hundred stars; it is applied
-   only when the stars clearly show it (a real 200 mm lens: red 0.9 px off at the
-   edges, 0.17 px after).
+   only when the stars clearly show it.
 2. **Gradient removal.** The frame is cut into about 32 cells across; each
    cell's sky level is a median (stars ignored). Starting from the darker cells
    across the whole width and height, a smooth surface (polynomial,
@@ -610,8 +601,7 @@ Fully automatic, per target and optics, on the integrated linear image:
    (red), `background_model.jpg` the surface removed. A large nebula that fills
    the frame keeps its outer glow better with degree 2; a steep gradient from
    a city or a flat mismatch needs 3–4. A colour tint the polynomial can't
-   follow -- rising over the last few hundred pixels of one edge, as on real
-   200 mm M45 and M31 pictures -- is taken from the sky cells' leftover colour
+   follow -- rising over the last few hundred pixels of one edge -- is taken from the sky cells' leftover colour
    and removed as colour only (`finish.background_colour_detail`); cells the fit
    rejected (nebula, galaxy) take no part, so their colour stays.
 3. **Colour.** The camera's own colour matrix and daylight white balance (read
@@ -669,9 +659,7 @@ Fully automatic, per target and optics, on the integrated linear image:
    flats and colour noise -- are faded by how much the nights disagree on them
    (the integration's agreement map), or, for a single night, where the sky has
    no brightness to carry colour. Only the large-scale colour changes: the
-   brightness, the stars and fine nebula detail stay as they were. On a real 200 mm
-   M42 the faint sky's blotches drop to less than half (`compare`) or to a tenth
-   (`smooth`/`neutral`), with M42, M43 and NGC 1977 keeping their colour.
+   brightness, the stars and fine nebula detail stay as they were.
 4b. **A clean sky for the pictures** (`finish.background_smoothing`; the linear
    files keep the sky as it was): where there is only sky — no nebula, galaxy or
    star, even averaged over ~8 px — brightness and colour are replaced by their
@@ -750,9 +738,7 @@ very faint detections are left alone. Beyond a star's core, light counts as
 its glow only where it has the star's colour (scattered starlight does; a
 nebula's pink hydrogen glow around a star, like M43 around its star, doesn't),
 and a star sitting on a very bright nebula (the core of M42) has only its core
-recoloured. On a real M42 telescope image the
-Trapezium and the other O/B stars come out at ~25,000–40,000 K (blue-white),
-most field stars 4,000–8,100 K. `star_colours.csv` lists every star's
+recoloured. `star_colours.csv` lists every star's
 position, measured fluxes, temperature and colour; `stars_compare.jpg` shows a
 full-resolution close-up of measured vs eye colours.
 `--set finish.eye_colour_scale=0.7` calms the temperature spread (1.3

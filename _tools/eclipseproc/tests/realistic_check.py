@@ -1,6 +1,4 @@
-"""Same end-to-end check, with signal levels matched to the real 2024 data.
-
-Measured from the first real run (Canon 4000D, ~895 mm, solar film):
+"""Same end-to-end check, with the signal levels of a DSLR behind solar film:
   * filtered solar disk only ~0.1% of full scale (~20 ADU above black)
   * pixel noise ~0.00026 of full scale at half resolution
   * short totality exposures very faint (1/2000 s corona ~0.05% of full scale)

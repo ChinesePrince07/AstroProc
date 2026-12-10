@@ -160,8 +160,8 @@ centre (up to about 2 % and a degree apart).
 
 ## Limitations (0.1)
 
-- Synthetic data only so far: there are no real Moon captures in the library yet. The first real
-  ones are its real-data check.
+- Checked on synthetic data only so far, not yet on real Moon captures. Reports from real data
+  are welcome.
 - No feature labels yet (the roadmap's *report and labels* item), no earthshine HDR, no finish
   taught from hand-processed pictures (planetproc's `fit`).
 - A colour set must be whole discs or close-ups of the same field; mosaics of colour sets aren't

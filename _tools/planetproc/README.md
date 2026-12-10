@@ -168,8 +168,8 @@ comments. Config files from planetproc 0.1 (top-level `root`, `targets` …) sti
 ## Sharpening and colour: steered by hand-made results
 
 The finish is made to look like pictures someone made by hand. Those pictures are a **reference**;
-the built-in one is four Jupiter captures processed by hand with AutoStakkert + RegiStax 6 (a 90 mm
-Maksutov and a colour planetary camera). You can make your own (below).
+the built-in one is four Jupiter captures processed by hand with AutoStakkert + RegiStax 6 (a small
+telescope, 90 mm aperture, and a colour planetary camera). You can make your own (below).
 
 ### What a hand-made result amounts to
 
@@ -380,18 +380,7 @@ the faithful finish against the answer.
     python tools/truth_calibrate.py <OPAL maps folder> m.json --out <folder>
 
 (the first where the capture is, the second anywhere; or both at once with the capture in place
-of m.json). About an hour on two cores. On two real captures:
-
-| capture | match | global | alignment points | split |
-|---|---|---|---|---|
-| A (70 px, 0.70"/px) | r0 13 mm, 400 e-, 85 % at the ground | 0.234 | 0.227 (-0.007 +- 0.006) | 0.241 |
-| B (73 px, 0.51"/px) | r0 15 mm, 400 e-, 85 % at the ground | 0.213 | 0.207 (-0.006 +- 0.003) | 0.229 |
-
-(detail error at 4-20 px, mean of three seeds; in brackets against global, seed by seed). The
-seeing on those nights was mostly at the ground: the points barely move on their own (0.02 px rms,
-against 0.03 px with half of it 1.5 km up), but the sharpness still differs from point to point, so
-their choice of frames, point by point, wins a little. The split's half-light shifts cost more than
-that.
+of m.json). About an hour on two cores.
 
 ## Combined results: a night's captures stacked together
 
@@ -551,9 +540,7 @@ each stack's details back to where they were at one time, so a whole night's sta
    finish's error 0.01-0.03 higher than with the noise floor (5 simulated captures). Placing each
    Bayer sample on its own (as the split must) costs nothing; the half-light shifts do. With the
    split the report also gives how far the seeing moved the disc and each point against the
-   measurement's noise (`stack.split_shrink`): on a real capture the points moved only 0.04 px rms
-   on their own, less than the 0.06 px noise of one half's measurement, and frame to frame almost
-   independently at 19 frames/s, so no model of the seeing won the precision back. The split needs
+   measurement's noise (`stack.split_shrink`). The split needs
    raw Bayer frames (SER or raw AVI); colour AVIs debayered by the capture software can't use it.
 5. **Post** — background, RGB channel alignment (atmospheric dispersion; checked against the
    colour discs' centres), white balance, the reference's sharpening fitted to this capture, with
@@ -579,7 +566,7 @@ the log:
 
 - *the image scale*: the effective f-ratio (the gear setup's focal length, or the one the disc
   measured, over the optic's aperture) against the pixel size. 3 to 5 times the pixel size in
-  micrometres samples best: f/11 to f/19 for 3.75 um pixels, so a 90 mm Maksutov's own f/14 is well
+  micrometres samples best: f/11 to f/19 for 3.75 um pixels, so an f/14 telescope is well
   matched and a 2x Barlow (f/28) is oversampled ("about 0.55x the focal length does as well: a
   weaker Barlow, or none"). When the stack's own blur spans more than 6 px, the seeing set the
   detail that night, and it says what f-ratio would have held the same detail with brighter
@@ -653,7 +640,7 @@ in a config to launch it with that file; afterwards run `planetproc post <AS out
 * Overexposed captures (clipped discs, common with phone auto-exposure) are flagged and only
   lightly sharpened — the detail is not in the data.
 * The built-in references are four Jupiters from a colour planetary camera and one phone-video Saturn,
-  all through a 90 mm Maksutov; other planets and telescopes get their values scaled to their own blur, which is
+  all through a small telescope (90 mm aperture); other planets and telescopes get their values scaled to their own blur, which is
   untested against hand-made results (make a reference of your own with `planetproc fit`; add
   `--lossy` when the stack is from a phone or other compressed video).
 * Derotation works on one night at a time (Mars across nights is planned). A round planet's axis is

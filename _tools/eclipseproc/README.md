@@ -184,7 +184,7 @@ when they disagree:
   only warns, since you ticked it on purpose. Continuing then runs the timelapse.
 
 The message says what disagrees, the effective focal length the measurement implies (for
-example "about 895 mm: a reducer or Barlow missing from the setup, a different reducer factor,
+example "about 800 mm: a reducer or Barlow missing from the setup, a different reducer factor,
 or the wrong setup?"), and ends with the command that carries on anyway (`--from <next stage>`,
 the `--gear-setup` used, `--gear-confirmed`; AstroProc's Continue button). Sessions that already
 finished are skipped when continuing. Or fix the setup in the Gear tab and run again: a run that
@@ -199,7 +199,7 @@ Moon climbs), against its apparent size from the ephemeris. The limb is where th
 half-way between the disc just inside it and the sky just outside, in each direction, which
 doesn't depend on the exposure or the haze. A frame counts when that was found over at least 180°
 of the limb (not a deep crescent) with its points within 0.4 % of the circle (not hazy), and,
-for the Moon, nothing saturated. On the 2024 eclipse the frames that count agree to 0.35 %. Each
+for the Moon, nothing saturated. Each
 frame's value is in `focal_lengths.csv`; a change of more than 1 % over the session (5th to 95th
 percentile) is a warning, not a pause. A summary (`frame_focal`) is in `gear.json` and
 `session.json`.
@@ -438,8 +438,8 @@ stored.
 3. **Stack** each run at full resolution: sigma-clipped weighted mean of the
    warped frames, leaving out pixels that were saturated, outside the image
    circle or behind the Moon in that frame (no dark crescent along the limb).
-   - Haze or thin cloud changes brightness from frame to frame (by up to 30%
-     within a run in the 2024 data). Each frame is scaled to the run's middle
+   - Haze or thin cloud changes brightness from frame to frame, by tens of
+     percent within a run. Each frame is scaled to the run's middle
      frame first; otherwise pixels where only the dimmest frames are
      unsaturated come out too dark, drawing wavy lines along brightness
      contours. The log shows each run's spread, and `report.json` has every
@@ -467,9 +467,7 @@ stored.
      `gain_match_scale`, 0.08 lunar radii) is applied. `report.json` lists
      each run's correction range (`gain_fields`).
    - **Linearity per run**: a sensor's response compresses some way below
-     clipping, and how far below can differ between exposures (in the 2024
-     data a 0.8 s run read 8% low at 65% of full scale, while the others stayed
-     linear to about 75%). Each run is compared with its next-shorter
+     clipping, and how far below can differ between exposures. Each run is compared with its next-shorter
      neighbour as its raw level rises; where it falls 1.5% behind, that run
      hands over to the shorter one below that level. The log names such runs;
      `report.json` has each run's curve (`linearity`). Without this, the
@@ -675,8 +673,8 @@ with `.venv\Scripts\python.exe tests\gear_check.py` from this folder.
 
 - `tests/synthetic_check.py`: 87 synthetic frames at an APS-C camera's size, checking
   sorting, exposure runs, soft frames, focal length and hand overrides.
-- `tests/realistic_check.py`: the same at the signal levels of the real 2024
-  data, plus thin crescents and a saturated totality frame (90 frames).
+- `tests/realistic_check.py`: the same at the signal levels of a DSLR behind
+  solar film, plus thin crescents and a saturated totality frame (90 frames).
 - `tests/calibration_check.py`: masters against a known bias, dark current and
   flat; calibrated lights; the `run --review` → resume flow; and new stamped
   folders on re-runs, with earlier stages reused.

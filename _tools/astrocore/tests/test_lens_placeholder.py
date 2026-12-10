@@ -1,7 +1,6 @@
 """A placeholder focal length with no lens is not a lens.
 
-A camera with a telescope on a T-ring (the 2024 eclipse frames, Canon EOS 4000D through the
-Maksutov) still writes FocalLength 50, with an empty LensModel and an all-zero LensSpecification.
+A camera with a telescope on a T-ring (seen with a Canon EOS 4000D) still writes FocalLength 50, with an empty LensModel and an all-zero LensSpecification.
 Read as a 50 mm lens it matched no gear setup and the gear check paused. These tests build real
 EXIF blocks with those tags and read them with both readers (exifread, and astrocore's own).
 """
