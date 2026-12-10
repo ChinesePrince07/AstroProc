@@ -30,8 +30,45 @@ finding and mosaics are astrocore's, shared with planetproc and lunarproc.
 .venv\Scripts\python.exe -m solarproc run --root D:\Astrophotography --review
 .venv\Scripts\python.exe -m solarproc run --root D:\Astrophotography --from process
 .venv\Scripts\python.exe -m solarproc list --root D:\Astrophotography
-.venv\Scripts\python.exe -m solarproc file E:\some\capture.ser
+.venv\Scripts\python.exe -m solarproc file D:\Astrophotography\capture.ser
 ```
+
+### Commands and options
+
+| Command | What it does |
+|---|---|
+| `run` | Both stages, `scan` then `process` |
+| `scan` | Stage 1: catalogue the captures (`catalog.csv`, `catalog.json`) |
+| `process` | Stage 2: stack and finish each capture |
+| `list` | The folders, captures and mosaics a run would process, to pick from with `--only` |
+| `file FILE…` | One capture file, or several images as one burst, outside the library |
+| `info` | The tool described as JSON (what AstroProc reads) |
+| `init-config FILE` | Write every setting with its default to a JSON file |
+
+Options of `run`, `scan` and `process` (`file` and `list` take the ones that apply to them; `--help` after
+any command lists its own):
+
+| Option | What it does |
+|---|---|
+| `--root DIR` | The photo library (Sun folders are found by name) or one folder in it; only ever read |
+| `--out DIR` | The results folder for a single capture (choose it with `--only`) |
+| `--output-dir DIR` | The shared output folder, a name inside the library or an absolute path (default `_processed`) |
+| `--config FILE` | A JSON settings file (see `init-config`) |
+| `--set SECTION.KEY=VALUE` | Change one setting, e.g. `--set finish.flatten_limb=0.7` (repeatable) |
+| `--json` | Events as JSON lines on stdout (for AstroProc) |
+| `--skip-done` | Leave out captures that already have a result (by default each run makes a new stamped folder) |
+| `--overwrite` | Write into a capture's newest result folder instead of a new one |
+| `--only ID` | Process exactly this folder, capture or mosaic (repeatable; ids from `list`), even one `catalog.csv` set to `process = no` |
+| `--match TEXT` | Only captures whose id contains this text, e.g. `2026-05` |
+| `--keep-work` | Keep the temporary frame crops (for debugging) |
+| `--gear-setup SETUP` | The gear setup from the shared gear file; `auto` (default) uses the folder's setup, else the camera's locked one |
+| `--gear-confirmed` | Carry on when a capture's camera or the Sun's measured size disagrees with the gear setup |
+| `--site-name NAME` | Use this saved site (from AstroProc's Site tab) for this run, over the locked one |
+| `--orientation` | `solar` (the Sun's north up; default), `celestial` (north up, east left) or `as-shot` |
+| `--flatten-limb X` | How much limb darkening is divided out: 0 (as it looks; default) to 1 (an evenly lit disc) |
+| `--colour` | `neutral` grey (default), `solar` (a warm tint) or `as-shot` (the camera's colour) |
+| `--review` | `run` only: pause after the scan so you can check `catalog.csv` |
+| `--from STAGE` | `run` only: the first stage to run (`scan` or `process`), e.g. to resume after a review |
 
 ## What it finds
 

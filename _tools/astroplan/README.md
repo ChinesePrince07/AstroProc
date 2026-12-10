@@ -119,6 +119,8 @@ Options shared by `plan` and `sky`:
 - `--start YYYY-MM-DD`, `--site LAT,LON[,ELEV_M]`.
 - `--gear NAME`: compare only these of your gear setups (repeatable).
 - `--out DIR`, `--config FILE`, `--set SECTION.KEY=VALUE`, `--overwrite`, `--json`.
+- `run` only: `--from plan`, the first stage to run (it has one stage, `plan`, so this is there for the shared
+  interface).
 
 `plan` adds `--target NAME` and `--days N`. `--designation` works the same as `--target`, as it
 did in `cometproc plan`. `sky` adds:

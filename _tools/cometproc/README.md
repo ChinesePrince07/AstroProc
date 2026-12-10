@@ -131,8 +131,9 @@ file from the Results tab.
   files: the sRGB curve is undone so the frames stack linearly. Expect less
   than from raw files: these are already processed in the camera.
 
-**Site and clock.** `--site LAT,LON` (west negative) is where you observed (if
-none is set, the camera's GPS in the EXIF is used when it recorded one);
+**Site and clock.** `--site LAT,LON` (west negative) is where you observed, or `--site-name NAME` for a site
+saved in AstroProc's Site tab, used for this run over the locked one (if none is set, the camera's GPS in the
+EXIF is used when it recorded one);
 the camera clock is taken as this computer's time zone (`site.timezone`, e.g.
 `"America/New_York"`, or `"UTC-5"`); `site.clock_offset_s` corrects a camera
 clock that was off. Horizons needs internet once per night; its answer is cached
@@ -248,7 +249,7 @@ alone for all its nights) processes exactly those. AstroProc's **Choose…** doe
 boxes.
 
 Common options: `--target DIR`, `--night YYYY-MM-DD`, `--only ID`, `--out DIR`, `--config
-FILE`, `--workers N`, `--json`, `--overwrite`, `--site`, `--designation`,
+FILE`, `--workers N`, `--json`, `--overwrite`, `--site`, `--site-name NAME`, `--designation`,
 `--set SECTION.KEY=VALUE` (e.g. `--set finish.ls_angle_deg=12`).
 
 Results go to the shared output folder, one folder per comet, night and run, stamped with the

@@ -103,7 +103,8 @@ recorded in `session.json` rather than copied (about 1 GB). Resuming after
 | `eclipseproc info` | describe the tool as JSON (for a GUI) |
 
 Common options: `--session DIR`, `--only ID`, `--out DIR` (single session only), `--config FILE`,
-`--workers N`, `--json`, `--overwrite`, `--gear-setup SETUP` / `--gear-confirmed` (see "Your gear"), and `--set SECTION.KEY=VALUE` to change
+`--workers N`, `--json`, `--overwrite`, `--gear-setup SETUP` / `--gear-confirmed` (see "Your gear"),
+`--site-name NAME` (a site saved in AstroProc's Site tab, used for this run over the locked one), and `--set SECTION.KEY=VALUE` to change
 any one setting without a config file (e.g. `--set hdr.looks=["natural"]`). Folder rules (`object_name`, `session_match`,
 `session_exclude`) are in the `general` section of a config file.
 Inventory only: `--no-folder-hints`, `--no-sheets`.
