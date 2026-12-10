@@ -10,7 +10,8 @@ is MIT licensed (see [`LICENSE`](LICENSE)); the items below keep their own terms
 |---|---|---|
 | **OpenNGC**, the NGC and IC catalogue (with its addendum), compacted | `_tools/astrocore/astrocore/data/openngc.csv.gz` | Mattia Verga, <https://github.com/mattiaverga/OpenNGC>, DOI 10.21938/y.1ejWUD_MQ6b_eDFoVbbw. Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). The licence text and credit travel with the file in `_tools/astrocore/astrocore/data/OPENNGC-LICENSE.txt`. The ShareAlike condition applies to the catalogue data, not to the suite's code. |
 | **Gear database**: cameras, lenses, telescopes, filters and accessories with their published specifications | `_tools/astrocore/astrocore/data/gear_db.json` | Compiled from manufacturers' published specifications; each entry names its source and whether it was verified. Corrections are welcome. |
-| **Planetary colour and blur curves** (planetproc) | built into planetproc | Measured from Hubble's OPAL maps and the MGS TES albedo map (see below). The maps themselves are not included. |
+| **Planetary colours** (planetproc) | built into planetproc (`faithful.py`) | Each planet's geometric albedos in the Johnson-Cousins bands, from Mallama, Krobusek and Pavlov (2017), and the bands' effective wavelengths, from Mallama and Hilton (2018); both under *Methods and published values* below. |
+| **Planetary detail curves** (planetproc's faithful finish) | built into planetproc (`faithful.py`) | Measured from Hubble's OPAL maps (Jupiter, Saturn, Uranus, Neptune) and the MGS TES albedo map (Mars); see *Downloaded while the tools run* below. The maps themselves are not included. |
 | **Maps of the Moon and the planets** for astroplan's framing preview | `_tools/astroplan/astroplan/data/maps` (listed in its `CREDITS.txt`) | The **Moon**: NASA's Scientific Visualization Studio, CGI Moon Kit (<https://svs.gsfc.nasa.gov/4720>), from the LRO LROC WAC colour mosaic (NASA/GSFC/Arizona State University). **Jupiter**: PIA07782, Cassini's best maps of Jupiter (NASA/JPL/Space Science Institute). **Mercury, Venus, Mars, Saturn and its rings, Uranus, Neptune**: Solar System Scope (<https://www.solarsystemscope.com/textures/>), based on NASA imagery and elevation data, Creative Commons Attribution 4.0 International; resized. |
 | **The sample library and the user guide's pictures** | `_tools/sample_data/library`, `_tools/docs/images` | Synthetic, made by the suite's own scripts (`make_sample_data.py`, `make_guide_images.py`); MIT, like the code. |
 | **The sample comet's sky** | `_tools/sample_data/comet_neowise_sky.json` | C/2020 F3 (NEOWISE)'s track from NASA/JPL's Horizons system (<https://ssd.jpl.nasa.gov/horizons>), and 131 stars around it from ESA's Gaia DR3 through VizieR (catalogue I/355/gaiadr3; credits below). |
@@ -63,6 +64,16 @@ field or an orbit is downloaded once.
 
 - Jean Meeus, *Astronomical Algorithms*: the Sun and Moon positions, precession, the Sun's rotation
   elements and the Moon's libration are written from it and checked against its worked examples.
+- Anthony Mallama, Bruce Krobusek and Hristo Pavlov (2017), "Comprehensive wide-band magnitudes and
+  albedos for the planets, with applications to exo-planets and Planet Nine", *Icarus* 282, 19-33,
+  doi:10.1016/j.icarus.2016.09.023, arXiv:1609.05048: the planets' geometric albedos (Table 7),
+  which set planetproc's planet colours.
+- Anthony Mallama and James L. Hilton (2018), "Computing apparent planetary magnitudes for The
+  Astronomical Almanac", *Astronomy and Computing* 25, 10, arXiv:1808.01973: the effective
+  wavelengths of the photometric bands (Table 9), used with the albedos above.
+- The meteor-shower calendar in astroplan: the International Meteor Organization's calendar of
+  showers (<https://www.imo.net>), taken from Wikipedia's *List of meteor showers* (2026 values;
+  Wikipedia's text is licensed CC BY-SA 4.0). Only the facts are used: active dates, peak (solar longitude), radiant, speed and rate (ZHR).
 - Fred Espenak's eclipse photography guides (NASA Goddard): the exposure values behind
   `astroplan shoot`.
 - Eclipse contact times are checked against published tables for the 2024-04-08 total eclipse.
