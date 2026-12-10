@@ -32,6 +32,7 @@ nav = [
   ] },
   { "Tools" = [
     { "deepskyproc: deep sky" = "deepskyproc/index.md" },
+    { "deepskyproc: how it works" = "deepskyproc/how-it-works.md" },
     { "planetproc: planets" = "planetproc/index.md" },
     { "planetproc: how it works" = "planetproc/how-it-works.md" },
     { "cometproc: comets" = "cometproc/index.md" },
