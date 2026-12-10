@@ -25,6 +25,9 @@ nav = [
   { "Using AstroProc" = [
     { "Installing AstroProc" = "docs/install.md" },
     { "User guide" = "docs/user-guide.md" },
+    { "Library folders" = "docs/library.md" },
+    { "Troubleshooting" = "docs/troubleshooting.md" },
+    { "Glossary" = "docs/glossary.md" },
     { "The AstroProc window" = "astrogui/index.md" },
   ] },
   { "Tools" = [

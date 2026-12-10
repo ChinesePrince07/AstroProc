@@ -5,4 +5,4 @@ own folder (its .venv Python, else the py launcher) and asks the tool itself wha
 it can do (`info`, `--help`) every time, so updated tools are picked up without
 rebuilding the AstroProc program.
 """
-__version__ = "1.4.4"
+__version__ = "1.4.5"

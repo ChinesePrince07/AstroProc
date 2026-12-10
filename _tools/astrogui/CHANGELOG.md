@@ -2,6 +2,10 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.4.5
+
+- The Help tab lists three new pages after the install guide: **Library folders** (how each tool finds your photos), **Troubleshooting** and the **Glossary**.
+
 ## 1.4.4
 
 - The Help tab lists a new page, **Installing AstroProc**, after the README. The documents for contributors (the roadmap, the tool interface spec and the UI style guide) now come after the ones a user needs.

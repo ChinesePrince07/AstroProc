@@ -70,7 +70,8 @@ problem it finds.
 ## Where to go next
 
 - The [user guide](_tools/docs/USER-GUIDE.md): the sample library, your own library, and reading the
-  results. It and every tool's guide can also be read inside AstroProc, in the **Help** tab (F1).
+  results. [Library folders](_tools/docs/LIBRARY.md) says how to name your folders, and the
+  [glossary](_tools/docs/GLOSSARY.md) explains the words the guides use. It and every tool's guide can also be read inside AstroProc, in the **Help** tab (F1).
 - The guide for each tool, linked in the table above.
 - [The AstroProc window](_tools/astrogui/README.md): every tab and button.
 - Questions and pictures to share: [Discussions](https://github.com/mayersjd/AstroProc/discussions).

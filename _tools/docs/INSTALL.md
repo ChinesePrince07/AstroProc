@@ -179,4 +179,5 @@ Press **Check setup** in AstroProc. Without the window, run `_tools\doctor.bat` 
 plate solver), the free disk space, your gear and site files and the online services, and says how
 to fix each problem it finds.
 
-Then the [user guide](USER-GUIDE.md) shows a first run on the sample library and on your own photos.
+[Troubleshooting](TROUBLESHOOTING.md) explains the most common messages. The [user guide](USER-GUIDE.md)
+shows a first run on the sample library and on your own photos.

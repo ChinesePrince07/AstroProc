@@ -23,6 +23,9 @@ SUITE_DOCS: list[tuple[str, str]] = [
     ("User guide", "docs/USER-GUIDE.md"),
     ("About AstroProc (README)", "README.md"),
     ("Installing AstroProc", "docs/INSTALL.md"),
+    ("Library folders", "docs/LIBRARY.md"),
+    ("Troubleshooting", "docs/TROUBLESHOOTING.md"),
+    ("Glossary", "docs/GLOSSARY.md"),
     ("The AstroProc window", "astrogui/README.md"),
     ("Data credits", "DATA-CREDITS.md"),
     # for contributors, after what a user needs

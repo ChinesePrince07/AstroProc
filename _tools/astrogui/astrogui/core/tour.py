@@ -54,7 +54,7 @@ STEPS: tuple[Step, ...] = (
          "Choose the folder to process, your gear setup and your site, then press **Run now**. **Add to queue** "
          "lines up several runs instead.\n\nThe tool finds its frames by itself, and your photos are never "
          "changed: everything it makes goes into a _processed folder in your photo library.",
-         (GUIDE, "5. Your own library"), "Your own library"),
+         (GUIDE, "4. Run a tool"), "Run a tool"),
     Step("settings", "tab:Settings", "Settings",
          "The selected tool's settings, each with its default. Most nights need no changes. When you do change "
          "something, save it as a profile to use again.",
@@ -66,11 +66,11 @@ STEPS: tuple[Step, ...] = (
     Step("progress", "progress", "Watch a run",
          "A run shows here: its stages light up as it goes, with the log underneath. Some runs stop to let you "
          "check what they found, such as the frames they will use. Look, then press **Continue**.",
-         (GUIDE, "4. Reading a run"), "Reading a run"),
+         (GUIDE, "4. Run a tool"), "Run a tool"),
     Step("results", "tab:Results", "Results",
          "Everything your runs made, by object and date: the finished pictures and each run's report. Every run "
          "gets a folder of its own, so earlier results are never overwritten.",
-         (GUIDE, "3. What a tool writes"), "What a tool writes"),
+         (GUIDE, "6. Find and read the results"), "Find and read the results"),
     Step("planner", "tab:Planner", "Plan a night",
          "What to shoot and when: which targets are up tonight, how they fit your camera's frame, and the "
          "eclipses and comets to come.",
@@ -78,7 +78,7 @@ STEPS: tuple[Step, ...] = (
     Step("gear", "tab:Gear", "Your gear",
          "Add your camera and your telescope or lens once, then put them together as setups. The tools use "
          "them to know the image scale, and check each night's frames against them.",
-         (GUIDE, "5. Your own library"), "Your own library"),
+         (GUIDE, "3. Describe your gear and your site"), "Your gear and site"),
     Step("site", "tab:Site", "Your site",
          "Where you observe from. The tools and the planner use it for where things are in the sky and when. "
          "It is kept on this computer only.",
@@ -87,13 +87,13 @@ STEPS: tuple[Step, ...] = (
          "The user guide and every tool's README, readable here without the internet. The same pages are on the "
          "docs website, with search. If something goes wrong, **Check setup** in the toolbar finds the cause "
          "and says how to fix it.",
-         (GUIDE, "6. If something goes wrong"), "If something goes wrong"),
+         (GUIDE, "7. If something goes wrong"), "If something goes wrong"),
     Step("finish", None, "Try it on the sample library",
          "AstroProc comes with a small synthetic photo library to practise on. **Try the sample** runs "
          "{tool} on it: in a copy kept in AstroProc's own folder, with the sample's own gear and site, so your "
          "photo library, gear and site are not touched. It takes about a minute, and the Results tab opens "
          "when it's done.\n\n**Take the tour** in the **Help** tab shows this tour again.",
-         (GUIDE, "2. Try the sample library"), "Try the sample library"),
+         (GUIDE, "1. Try the sample library"), "Try the sample library"),
 )
 
 WELCOME_UPDATE = Step("welcome", None, "New in AstroProc",
