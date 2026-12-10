@@ -7,7 +7,7 @@ AstroProc processes astrophotography for you. You point it at the folder that ho
 and videos. It finds them, keeps the sharpest frames, corrects for your camera and optics, adds the
 frames together into one cleaner picture, and finishes it. The results go into a `_processed` folder
 beside your photos. It never changes your original files, and
-it never overwrites an earlier result.
+it never overwrites an earlier result [1].
 
 It is for anyone who takes pictures of the night sky with a camera or a telescope and would rather
 not process every night by hand. You don't need to know Python or use a terminal: AstroProc is one
@@ -15,7 +15,7 @@ window, and it sets up everything it needs on its first start.
 
 ![Results from AstroProc's sample library: a star field with a nebula, Jupiter, the Moon and the Sun](_tools/docs/images/sample-results.jpg)
 
-*What AstroProc makes from its own small sample library, which you can try in a few minutes.*
+*What AstroProc makes from its own small sample library [2], which you can try yourself.*
 
 The docs are also a website, with search: [mayersjd.github.io/AstroProc](https://mayersjd.github.io/AstroProc/).
 
@@ -43,8 +43,8 @@ your AstroProc folder:
 | System | File | Start it with |
 |---|---|---|
 | Windows | `AstroProc-<version>-windows.zip` | `AstroProc.exe` |
-| macOS (Apple silicon) | `AstroProc-<version>-macos.zip` | `AstroProc.app`, after one step: see [Install](_tools/docs/INSTALL.md#macos) |
-| Linux (Ubuntu 22.04, Debian 12, Fedora 36 or later) | `AstroProc-<version>-linux.tar.gz` | `./AstroProc` |
+| macOS (Apple silicon) [3] | `AstroProc-<version>-macos.zip` | `AstroProc.app`, after one step: see [Install](_tools/docs/INSTALL.md#macos) |
+| Linux (Ubuntu 22.04, Debian 12, Fedora 36 or later) [4] | `AstroProc-<version>-linux.tar.gz` | `./AstroProc` |
 
 The programs are not signed, so Windows and macOS warn you the first time.
 [Install](_tools/docs/INSTALL.md) says what to click, what Linux needs first, and how to set up
@@ -88,3 +88,10 @@ problem it finds.
 
 AstroProc is MIT licensed (see [`LICENSE`](LICENSE)). It uses other people's data and software, each
 under its own terms: [`DATA-CREDITS.md`](DATA-CREDITS.md) lists them all.
+
+## References
+
+1. The rule: [the pipeline interface, *Rules*](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astro-pipeline-interface.md#L219-L220). New run folders: code, [`astrocore/sessions.py`, `plan_run_folder`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/astrocore/sessions.py#L386-L389); test, [`astrocore/tests/test_run_folders.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/tests/test_run_folders.py#L20). No test yet checks that input files are left unchanged (#161).
+2. The sample library: code, [`sample_data/make_sample_data.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/make_sample_data.py#L8-L20) and [`make_guide_images.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/make_guide_images.py#L2); test, [`sample_data/test_sample_data.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/test_sample_data.py#L40).
+3. The macOS download is built on GitHub's `macos-latest` runner: [`.github/workflows/release.yml`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/.github/workflows/release.yml#L38). That runner is arm64 (Apple M1): GitHub, [*Supported runners and hardware resources*](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+4. The Linux download is built on Ubuntu 22.04 [`.github/workflows/release.yml`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/.github/workflows/release.yml#L42), so it needs that system's glibc, 2.35, or newer: Ubuntu, [libc6 in jammy (22.04)](https://packages.ubuntu.com/jammy/libc6). Debian 12 has glibc 2.36 and Fedora 36 has 2.35: the GNU C Library, [*Release process*, distribution branch mapping](https://sourceware.org/glibc/wiki/Release).

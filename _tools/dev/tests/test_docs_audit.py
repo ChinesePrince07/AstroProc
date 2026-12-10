@@ -97,3 +97,15 @@ def test_link_targets_are_not_parentheses():
     """A Markdown link's (target) is not a parenthesis in the prose: only the one around "see" counts."""
     m = A.measure("See the [guide](docs/GUIDE.md) and ![a picture](img/a.jpg) (see [this](x.md)).\n")
     assert m["parentheses_per_1000_words"] == round(1000 * 1 / m["words"], 1)
+
+
+def test_citations_match_their_references():
+    """A page with a References section: every marker has an entry, every entry is cited, both in order."""
+    good = "A claim [1] and another [2], and the first again [1]. A [link](x.md) and `code [9]`.\n\n" \
+           "## References\n\n1. One.\n2. Two.\n"
+    assert A.citation_problems(good) == []
+    assert A.citation_problems("No references here [4].\n") == []                  # not checked
+    bad = "Late [2] then early [1] and [5].\n\n## References\n\n1. One.\n2. Two.\n3. Three.\n"
+    probs = A.citation_problems(bad)
+    assert "marker [5] has no reference" in probs and "reference 3 is never cited" in probs
+    assert any("order they are first cited" in p for p in probs)

@@ -55,6 +55,15 @@ under *Writing docs*.
 9. **Numbers that help a decision.** Keep defaults and limits the reader can change. Methods and
    measurements go on a methods page, not in the instructions.
 10. **Every setting has help text,** in the tool's `info`. The window's Settings tab shows it.
+11. **Cite each claim of science or number,** as a research paper does. A method, a published value, a
+    measured result, a number or a stated limit carries a numbered marker, `[1]`, and the page ends with a
+    `## References` section that lists the sources in the order they are first cited. Plain how-to steps
+    need none.
+    - **An outside source** gets a full reference: authors, year, title, journal with volume and pages, or
+      publisher, and a DOI, arXiv number or address. Check it against the source itself.
+    - **A claim about AstroProc's own behaviour or results** cites the test that checks it and the code
+      that does it, as GitHub links pinned to a commit (`…/blob/<commit>/<path>#L10-L20`), so that the
+      lines stay the ones you read. A claim with code but no test says so, and gets an issue for the test.
 
 ## How it runs
 
@@ -95,6 +104,7 @@ settings checks; with `--json` it prints everything for the measurements. It rep
 | `info` didn't run | The tool's settings couldn't be checked |
 | Capture history | A line that reads like someone's own nights or gear. Check each by hand: the pattern can be wrong |
 | Missing file | A backticked file name that is neither in the repository nor named in its code |
+| Citation | A page with a `## References` section where a marker such as `[3]` has no entry, or an entry is never cited |
 
 **Measurements.** These are not problems on their own. They are compared with the last audit's figures,
 and a guide whose numbers went up is read again:

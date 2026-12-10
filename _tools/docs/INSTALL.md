@@ -12,7 +12,7 @@ don't need Python: AstroProc downloads its own.
 ## Before you start
 
 - **An internet connection** for the first start. Setup downloads [uv](https://docs.astral.sh/uv), a
-  small program that installs Python, then Python 3.13 and the libraries each tool needs.
+  small program that installs Python, then Python 3.13 [1] and the libraries each tool needs.
 - **A few minutes** for that first setup.
 - **On Linux**, the system libraries AstroProc's window needs. On Debian and Ubuntu:
 
@@ -21,8 +21,8 @@ don't need Python: AstroProc downloads its own.
   ```
 
   To build the program from the source, you also need `binutils` (`sudo apt install binutils`).
-  The download needs glibc 2.35 or newer, the system library that every Linux program uses. Ubuntu
-  22.04, Debian 12, Fedora 36 and later have it; `ldd --version` shows yours.
+  The download needs glibc 2.35 or newer, the system library that every Linux program uses [2]. Ubuntu
+  22.04, Debian 12, Fedora 36 and later have it [3]; `ldd --version` shows yours.
 - **On macOS**, one step uses Terminal. You'll find it in **Applications → Utilities → Terminal**.
 
 ## The download
@@ -64,7 +64,7 @@ start:
    example, `xattr -dr com.apple.quarantine ~/Downloads/AstroProc-1.4.0-macos`.
 3. Press Return, then double-click `AstroProc.app`.
 
-The download is built for Apple silicon (M1 and later). On an Intel Mac, use [the source](#the-source).
+The download is built for Apple silicon (M1 and later) [4]. On an Intel Mac, use [the source](#the-source).
 
 ### Updating the download
 
@@ -100,10 +100,10 @@ also a shortcut: **AstroProc** on the Windows desktop, or an entry in the Linux 
 them to start AstroProc from then on.
 
 The first build of the program takes a few minutes, and downloads [PyInstaller](https://pyinstaller.org).
-Each system builds its own program, because one built on Windows can't run on a Mac. If the build
+Each system builds its own program, because PyInstaller can only build for the system it runs on [5]. If the build
 can't be done (no internet, or `binutils` missing on Linux), setup says why and leaves a small
 launcher script instead (`AstroProc.bat`, `AstroProc.command` or `AstroProc.sh`), so AstroProc still
-starts.
+starts [6].
 
 ### Updating the source
 
@@ -114,12 +114,12 @@ git pull
 ```
 
 Then double-click `setup.bat` or `setup.command`, or run `./setup.sh`. Tools that are already set up
-are skipped. The program is built again only if the AstroProc window itself changed. Run the setup
+are skipped. The program is built again only if the AstroProc window itself changed [7]. Run the setup
 again too if you move the AstroProc folder, so that the shortcut points to the new place.
 
 ### Setup options
 
-The three setup scripts all run `_tools/setup_all.py`, and pass it these options:
+The three setup scripts all run `_tools/setup_all.py`, and pass it these options [8]:
 
 | Option | What it does |
 |---|---|
@@ -143,7 +143,7 @@ For example, to move every tool to Python 3.12:
 ### Setting up one tool by hand
 
 AstroProc can set up one tool: pick it on the left, then press **Set up environment…** on the **Run**
-tab. To do it yourself, you need Python 3.10 or newer. In the tool's folder (for example
+tab. To do it yourself, you need Python 3.10 or newer [9]. In the tool's folder (for example
 `_tools/planetproc`):
 
 | System | Commands |
@@ -167,7 +167,7 @@ AstroProc/                 the folder you unpacked or cloned (any name works)
 Your photos don't go in this folder. You choose your photo library in AstroProc (**AstroProc
 settings…**), and it can be on any drive. The results go into a `_processed` folder inside your photo
 library. The `Results` link opens it from here: AstroProc makes the link after your first run, and
-moves it when you choose another library. It never replaces a real folder that you named `Results`.
+moves it when you choose another library. It never replaces a real folder that you named `Results` [10].
 
 With the source, `git pull` changes only the code: your photos, results and the program are ignored
 by Git.
@@ -181,3 +181,16 @@ to fix each problem it finds.
 
 [Troubleshooting](TROUBLESHOOTING.md) explains the most common messages. The [user guide](USER-GUIDE.md)
 shows a first run on the sample library and on your own photos.
+
+## References
+
+1. Setup's default Python: [`_tools/setup_all.py`, `--python`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/setup_all.py#L365).
+2. The Linux download is built on Ubuntu 22.04: [`.github/workflows/release.yml`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/.github/workflows/release.yml#L42). Ubuntu 22.04's glibc is 2.35: Ubuntu, [libc6 in jammy (22.04)](https://packages.ubuntu.com/jammy/libc6).
+3. Debian 12 has glibc 2.36 and Fedora 36 has 2.35: the GNU C Library, [*Release process*, distribution branch mapping](https://sourceware.org/glibc/wiki/Release).
+4. The macOS download is built on GitHub's `macos-latest` runner: [`.github/workflows/release.yml`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/.github/workflows/release.yml#L38), which is arm64 (Apple M1): GitHub, [*Supported runners and hardware resources*](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+5. PyInstaller is not a cross-compiler: to make a Windows program it must run on Windows, and so on. PyInstaller, [project page](https://pypi.org/project/pyinstaller/).
+6. The launcher script: code, [`_tools/setup_all.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/setup_all.py#L27); test, [`astrogui/tests/launcher_check.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/tests/launcher_check.py#L2).
+7. Ready tools are skipped: [`_tools/setup_all.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/setup_all.py#L30). The program is rebuilt when the window's source hash changes: code, [`astrogui/build_exe.py`, `source_hash`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/build_exe.py#L101); test, [`astrogui/tests/exe_check.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/tests/exe_check.py#L83).
+8. [`_tools/setup_all.py`, the options](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/setup_all.py#L351-L365).
+9. [`astrogui/pyproject.toml`, `requires-python`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/pyproject.toml#L12); each tool's `pyproject.toml` says the same.
+10. Code, [`astrogui/core/resultslink.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/astrogui/core/resultslink.py#L8); test, [`astrogui/tests/results_check.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/tests/results_check.py#L105-L106).

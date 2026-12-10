@@ -40,7 +40,7 @@ Other key files:
    - The maintainer runs `_tools/dev/bump.py` just before merging, which sets the versions and writes the CHANGELOGs; CI (`bump.py --verify`) fails a code change without a fragment.
    - Update the tool's README too, and `_tools/ROADMAP.md` if a planned item is done or changed.
    - The Markdown files are also the docs site: keep links relative, as on GitHub, and give a new page a line in the `nav` of `zensical.toml` (`dev/tests/test_docs_site.py` checks).
-   - Docs follow CONTRIBUTING, *Writing docs*: no version history or capture history in guides, test claims as the test checks them, terms defined, commands for every system, plain sentences. `python _tools/dev/docs_audit.py` checks what a script can; don't add problems to its output.
+   - Docs follow CONTRIBUTING, *Writing docs*: no version history or capture history in guides, test claims as the test checks them, terms defined, commands for every system, plain sentences, and a numbered citation `[1]` for each claim of science or number, listed under `## References` (AstroProc's own claims cite the test and the code, pinned to a commit). `python _tools/dev/docs_audit.py` checks what a script can; don't add problems to its output.
 5. **Say when results change.** A refactor must leave every output identical, and `_tools/dev/compare_runs.py` proves it (see below). A change that alters results is noted in the changelog, with the reason.
 6. **New behaviour needs a test, on synthetic data with a known answer.**
    - For a deep-sky night from gear nobody on the project owns, `_tools/dev/synthetic_night.py` writes one with its answers (`_tools/docs/SYNTHETIC-NIGHT.md`).

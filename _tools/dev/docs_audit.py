@@ -126,6 +126,29 @@ def capture_lines(text: str) -> list[tuple[int, str]]:
             if CAPTURE_HISTORY.search(ln) and "capture history" not in ln.lower()]
 
 
+CITE = re.compile(r"\[(\d{1,3})\](?!\()")              # a citation marker, not a link's text: [3](x.md)
+REF_ENTRY = re.compile(r"^(\d{1,3})\.\s", re.MULTILINE)
+
+
+def citation_problems(text: str) -> list[str]:
+    """For a page with a `## References` section: markers without an entry, entries never cited, entries not
+    numbered 1, 2, 3 ..., and markers whose first uses are out of order. A page without one is not checked."""
+    head, sep, refs = text.partition("\n## References")
+    if not sep:
+        return []
+    body = INLINE_CODE.sub("X", FENCE.sub("", head))
+    cited = [int(n) for n in CITE.findall(body)]
+    listed = [int(n) for n in REF_ENTRY.findall(refs)]
+    out = [f"marker [{n}] has no reference" for n in sorted(set(cited) - set(listed))]
+    out += [f"reference {n} is never cited" for n in sorted(set(listed) - set(cited))]
+    if listed != list(range(1, len(listed) + 1)):
+        out.append(f"references are not numbered 1 to {len(listed)} in order")
+    first = list(dict.fromkeys(cited))
+    if first != sorted(first):
+        out.append(f"markers are not numbered in the order they are first cited ({', '.join(map(str, first))})")
+    return out
+
+
 def missing_files(text: str, known: set[str], code: str = "") -> list[str]:
     """Backticked file names that are neither a file in the repository nor named anywhere in its code (a
     file a run writes is named in the code that writes it). Templates with <...> are skipped."""
@@ -221,6 +244,9 @@ def audit(tools_dir: Path = TOOLS_DIR, repo: Path = REPO, with_info: bool = True
             result["problems"].append(f"{rel}:{i}: reads like capture history: {line[:100]}")
         for name in m["missing_files"]:
             result["problems"].append(f"{rel}: `{name}` is no file in the repository")
+        m["citations"] = citation_problems(text)
+        for what in m["citations"]:
+            result["problems"].append(f"{rel}: {what}")
     return result
 
 

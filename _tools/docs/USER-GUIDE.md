@@ -13,11 +13,11 @@ You can read this guide, and every other, inside AstroProc: press F1 for the **H
 
 AstroProc comes with a small sample library: made-up photos of a nebula, Jupiter, the Moon, the
 Sun, a total solar eclipse and a comet. Every picture in it was made by a script with a known
-answer, so you can see whether a tool did its job. None of it is a real photo.
+answer, so you can see whether a tool did its job. None of it is a real photo [1].
 
 **In the window:** open the **Help** tab and press **Take the tour**. Its last step, **Try it on the
 sample library**, copies the sample library into AstroProc's own folder and runs Deep-sky processing
-on it, with the sample's own gear and site. Your library, gear and site are not touched. When the
+on it, with the sample's own gear and site. Your library, gear and site are not touched [2]. When the
 run ends, the **Results** tab shows what it made.
 
 **Another tool on the sample:** pick the tool on the left. On the **Run** tab, press **Browse…** next to
@@ -25,7 +25,7 @@ run ends, the **Results** tab shows what it made.
 The sample's cameras are not in your gear, so the tool may pause at its gear check and say so.
 Press **Continue** to carry on.
 
-What is in the sample library:
+What is in the sample library [1]:
 
 | Folder in `_tools/sample_data/library` | What is in it | Tool |
 |---|---|---|
@@ -36,8 +36,8 @@ What is in the sample library:
 | `Total Eclipse/2026-08-12` | 54 raw photos from a camera on a small telescope, from the partial phases to the corona, with flats, darks and bias frames | Eclipse processing |
 | `C2020 F3 NEOWISE/2020-07-18` | 23 raw photos of comet NEOWISE through a 200 mm lens, one of them under passing cloud | Comet processing |
 
-The sample's comet moves along the real comet's path among real stars, and the eclipse is the real
-one of 12 August 2026, seen from Reykjavík.
+The sample's comet moves along the real comet's path among real stars [3], and the eclipse is the
+real one of 12 August 2026, seen from Reykjavík [4].
 
 ![The finished pictures of four tools on the sample library](images/sample-results.jpg)
 
@@ -86,7 +86,7 @@ and every tool reads them.
 3. Leave **All stages** and **Pause at the review points** on, and press **Run now**.
 
 A run goes through the tool's **stages** one after another (for deep-sky: inventory, calibrate, stack,
-integrate, finish). The progress bar and the log show each one.
+integrate, finish [5]). The progress bar and the log show each one.
 
 At a **review point** the run pauses, so you can look at what the tool found before it carries on.
 The message says what to check, such as which frames it rejected. Press **Continue** when you're
@@ -107,7 +107,7 @@ anywhere: it doesn't need to be in your photo library.
    `"D:\Astrophotography\Jupiter\2026-01-10\jupiter_0300.ser"`. For a burst, type each photo's path.
 3. Press **Run now**.
 
-The results go into a new folder next to the file, such as `planetproc_jupiter_0300_processed-<date and time>_v<version>`. Since the file may not be in your photo library, they don't go into `_processed`.
+The results go into a new folder next to the file, such as `planetproc_jupiter_0300_processed-<date and time>_v<version>`. Since the file may not be in your photo library, they don't go into `_processed` [6].
 
 ## 6. Find and read the results
 
@@ -128,7 +128,7 @@ _processed/
   C2020 F3 NEOWISE/2020-07-18_processed-20261210-1133_v0.25.11/
 ```
 
-An eclipse's results go under `Solar Eclipse` or `Lunar Eclipse`, whatever its own folder is called.
+An eclipse's results go under `Solar Eclipse` or `Lunar Eclipse`, whatever its own folder is called [7].
 
 The pictures to look at first:
 
@@ -145,7 +145,7 @@ finishing in another program, and `report.json` files with everything the tool m
 ### The reports
 
 Each run also writes short reports in plain words, beside its results and in the log. They only
-report: they never change a picture.
+report: they never change a picture [8].
 
 | Report | What it tells you |
 |---|---|
@@ -163,3 +163,14 @@ Press **Check setup** at the top of the window. It checks the tools, ASTAP (the 
 solver), the free disk space, your gear and site files and the online services, and says how to fix
 each problem. [Troubleshooting](TROUBLESHOOTING.md) explains the messages you are most likely to see,
 and how to send a bug report.
+
+## References
+
+1. The sample library and what is in it: code, [`sample_data/make_sample_data.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/make_sample_data.py#L8-L20) (the deep-sky exposures: [line 235](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/make_sample_data.py#L235)); test, [`sample_data/test_sample_data.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/test_sample_data.py#L40).
+2. The tour's last step: code, [`astrogui/core/tour.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/astrogui/core/tour.py#L91-L96) and [`astrogui/ui/main_window.py`, `run_sample`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/astrogui/ui/main_window.py#L795-L798); test, [`astrogui/tests/tour_check.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrogui/tests/tour_check.py#L1).
+3. The comet's track from JPL Horizons and its stars from Gaia DR3: [`sample_data/sample_comet.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/sample_comet.py#L8-L9); the sources are credited in [`DATA-CREDITS.md`](../../DATA-CREDITS.md).
+4. The sample eclipse: [`sample_data/sample_eclipse.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/sample_data/sample_eclipse.py#L1). The path of totality of 12 August 2026 passes over western Iceland, Reykjavík included: NASA Scientific Visualization Studio, [*Animations of the August 12, 2026, Total Solar Eclipse*](https://svs.gsfc.nasa.gov/5656).
+5. [`deepskyproc/cli.py`, `STAGES`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/deepskyproc/deepskyproc/cli.py#L47).
+6. Code, [`astrocore/lucky/disccli.py`, `cmd_file`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/astrocore/lucky/disccli.py#L325); test of the `file` command, [`planetproc/tests/test_sample_jupiter.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/planetproc/tests/test_sample_jupiter.py#L31).
+7. [`eclipseproc/sessions.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/eclipseproc/eclipseproc/sessions.py#L378).
+8. The reports: [`astrocore/health.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/astrocore/health.py#L1) (tests: [`test_health.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/tests/test_health.py#L56)), [`astrocore/advisor.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/astrocore/advisor.py#L1) ([`test_advisor.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/tests/test_advisor.py#L23)), [`astrocore/history.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/astrocore/history.py#L1) ([`test_history.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/tests/test_history.py)), [`astrocore/trails.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/astrocore/trails.py#L1) ([`test_trails.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/tests/test_trails.py)), and the calibration check's pictures in [`astrocore/stack.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/astrocore/stack.py#L44-L46) ([`test_calcheck.py`](https://github.com/mayersjd/AstroProc/blob/55a3cddb0dbf8c5251c45d24cba51dc7c40853c6/_tools/astrocore/tests/test_calcheck.py)).
