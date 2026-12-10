@@ -20,11 +20,12 @@ def _requirements(tool: str) -> list[str]:
 
 
 def _required_astrocore(tool: str) -> str | None:
-    for f in (TOOLS / tool / tool).glob("*.py"):
-        m = re.search(r'require\("' + tool + r'", "([\d.]+)"\)', f.read_text(encoding="utf-8"))
-        if m:
-            return m.group(1)
-    return None
+    """The highest minimum any require() call in the tool's package asks for (a file may ask for less)."""
+    found = []
+    for f in sorted((TOOLS / tool / tool).glob("*.py")):
+        for m in re.finditer(r'require\("' + tool + r'", "([\d.]+)"\)', f.read_text(encoding="utf-8")):
+            found.append(m.group(1))
+    return max(found, key=lambda v: [int(p) for p in v.split(".")]) if found else None
 
 
 def test_every_tool_has_a_pyproject():
