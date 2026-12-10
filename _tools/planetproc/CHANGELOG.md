@@ -1,5 +1,9 @@
 # planetproc changelog
 
+## 1.2.5
+
+- The setting `stack.sigma_clip` is gone: the stacker keeps each alignment point's best frames and never read it, so changing it did nothing. A settings file or `--set` that still has it loads as before, with a warning that it is no longer used.
+
 ## 1.2.4
 
 - Every setting now has a line of help, so the Settings tab's About column explains them all. Before, 30 had none, including `general.targets`, `burst.*`, `stack.min_frames`, `stack.local_align`, the timelapse settings, and the known cameras and planets. `stack.sigma_clip` is marked as not used (#147).

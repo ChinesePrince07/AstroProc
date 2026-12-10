@@ -67,7 +67,6 @@ DEFAULTS: dict = {
         "drizzle": "auto",             # 1.0, 1.5, 2.0 or 'auto' (1.0: the camera's own resolution)
         "max_rotation_smear_px": 0.8,  # limit capture window so planet rotation blurs < this
         "reference_frames": 25,        # the best frames averaged into the reference the others are aligned to
-        "sigma_clip": 2.8,             # not used: the stacker keeps the best frames rather than clipping (#147)
     },
     # Combined results: a night's captures of one planet at one image scale stacked together.
     "combine": {
@@ -167,6 +166,10 @@ OPEN_SECTIONS = {
 GEAR_KEYS = {"pixel_um", "pixel_size_um", "sensor_mm", "sensor_size_mm", "focal_mm", "focal_length_mm",
              "mirrored", "mirror", "flip"}
 IGNORED: list[str] = []          # "where: key" of gear settings seen (and ignored) while loading
+# settings that no longer do anything, with why: older settings files that have them still load, with a warning
+RETIRED = {"stack.sigma_clip": "the stacker keeps each alignment point's best frames instead of clipping, so it "
+                               "never read this"}
+RETIRED_SEEN: list[str] = []     # the retired settings seen while loading
 _WHERE = ["settings"]
 
 
@@ -238,6 +241,10 @@ def _merge(base: dict, extra: dict, path: str = "") -> dict:
         if k.startswith("_"):
             continue                  # allow "_comment" keys in config files
         if k not in out:
+            if f"{path}{k}" in RETIRED:
+                if f"{path}{k}" not in RETIRED_SEEN:
+                    RETIRED_SEEN.append(f"{path}{k}")
+                continue
             if k in GEAR_KEYS or (not path and k in ("camera", "optics", "gear")):
                 _ignore(f"{path}{k}")
                 continue

@@ -301,3 +301,14 @@ def test_every_setting_has_help():
     """The Settings tab's About column comes from each setting's help: none may be blank (#120)."""
     missing = [s["key"] for s in config.describe_settings() if not s.get("help")]
     assert not missing, missing
+
+
+def test_retired_sigma_clip_still_loads():
+    """stack.sigma_clip never did anything (#147): it is gone from the defaults, and an older settings file or
+    --set that has it still loads, with the setting noted for a warning."""
+    assert "sigma_clip" not in config.DEFAULTS["stack"]
+    assert "stack.sigma_clip" not in {s["key"] for s in config.describe_settings()}
+    config.RETIRED_SEEN.clear()
+    cfg = config.load_config(None, {"stack": {"sigma_clip": 1.0, "min_frames": 30}})
+    assert cfg["stack"]["min_frames"] == 30 and "sigma_clip" not in cfg["stack"]
+    assert config.RETIRED_SEEN == ["stack.sigma_clip"]

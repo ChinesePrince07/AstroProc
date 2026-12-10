@@ -294,8 +294,12 @@ _WARNED: set = set()
 
 def _warn_ignored(rep) -> None:
     """Gear keys found in a settings file (cameras.X.pixel_um ...): say once that they're ignored."""
-    from .config import IGNORED
+    from .config import IGNORED, RETIRED, RETIRED_SEEN
     clitools.warn_ignored(rep, IGNORED, _WARNED, "settings no longer used: the gear comes only from AstroProc's Gear tab")
+    for k in RETIRED_SEEN:
+        if k not in _WARNED:
+            _WARNED.add(k)
+            rep.warning(f"setting {k} is no longer used: {RETIRED[k]}")
 
 
 def _nothing_found(root: Path, cfg) -> str:

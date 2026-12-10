@@ -56,8 +56,7 @@
     "ap_size": "auto",
     "drizzle": "auto",
     "max_rotation_smear_px": 0.8,
-    "reference_frames": 25,
-    "sigma_clip": 2.8
+    "reference_frames": 25
   },
   "post": {
     "rgb_align": true,
