@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.11
+
+- `stack.outputs` and `integrate.outputs` in the shared defaults no longer have a `jpeg` switch, which nothing read: the preview JPEGs are always written.
+
 ## 1.1.10
 
 - `list` on a library with nothing to process now says so, and what it looks for, as `scan` does: "no Sun captures found under ... (folders named Sun, Solar, ...)". It also emits a warning event with `--json`. Before, solarproc and lunarproc printed only `Running: list` and exited 1.

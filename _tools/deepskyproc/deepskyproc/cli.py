@@ -300,8 +300,12 @@ _WARNED: set[str] = set()
 
 def _warn_ignored(rep) -> None:
     """Old gear settings (camera.pixel_um, platesolve.focal_mm ...) in a settings file or --set: say once."""
-    from .config import IGNORED
+    from .config import IGNORED, RETIRED, RETIRED_SEEN
     clitools.warn_ignored(rep, IGNORED, _WARNED, "settings no longer used: the gear comes only from AstroProc's Gear tab")
+    for k in RETIRED_SEEN:
+        if k not in _WARNED:
+            _WARNED.add(k)
+            rep.warning(f"setting {k} is no longer used: {RETIRED[k]}")
 
 
 def _confirm_nights(sessions) -> None:

@@ -150,6 +150,12 @@ def test_astrocore():
     check("every setting has help (the Settings tab's About column, #120)", all(x.get("help") for x in d),
           f"without: {[x['key'] for x in d if not x.get('help')]}")
     check("choices for fixed values", any(x["key"] == "general.target_mode" and x.get("choices") for x in d))
+    config.RETIRED_SEEN.clear()                 # #148: outputs.jpeg was never read; older files still load
+    cfg = config.load_config(None, {"stack": {"outputs": {"jpeg": False, "fits": False}},
+                                    "integrate": {"outputs": {"jpeg": True}}})
+    check("retired outputs.jpeg dropped with a note, the rest kept",
+          "jpeg" not in cfg["stack"]["outputs"] and cfg["stack"]["outputs"]["fits"] is False
+          and sorted(config.RETIRED_SEEN) == ["integrate.outputs.jpeg", "stack.outputs.jpeg"], str(config.RETIRED_SEEN))
     import re
     need = re.search(r'"astrocore>=([\d.]+)"', (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())
     have = tuple(int(x) for x in astrocore.__version__.split("."))

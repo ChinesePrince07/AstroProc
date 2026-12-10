@@ -92,7 +92,7 @@ DEFAULTS: dict = {
                                       # removes them), "off"
         "trail_sigma": 2.5,           # trail pixels: this many x the noise of the slightly smoothed frame
         "trail_min_length": 0.08,     # shortest trail, as a share of the frame's shorter side
-        "outputs": {"tiff16": True, "jpeg": True, "float32": True, "fits": True},
+        "outputs": {"tiff16": True, "float32": True, "fits": True},   # the preview JPEGs are always written
         "jpeg_quality": 95,
         "workers": 0,                 # 0 = from free memory (about 145 bytes per sensor pixel each), at most 3
     },
@@ -106,7 +106,7 @@ DEFAULTS: dict = {
         "saturation_feather_px": 6,   # soft hand-over where a long exposure saturates (HDR)
         "edge_feather_px": None,      # each stack's weight fades in over this distance from the edge of its field
                                       # (None = 8% of the width)
-        "outputs": {"tiff16": True, "jpeg": True, "float32": True, "fits": True},
+        "outputs": {"tiff16": True, "float32": True, "fits": True},   # the preview JPEGs are always written
         "jpeg_quality": 95,
     },
     "finish": {
