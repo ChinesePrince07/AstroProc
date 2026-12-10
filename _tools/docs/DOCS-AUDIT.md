@@ -64,6 +64,13 @@ under *Writing docs*.
     - **A claim about AstroProc's own behaviour or results** cites the test that checks it and the code
       that does it, as GitHub links pinned to a commit (`…/blob/<commit>/<path>#L10-L20`), so that the
       lines stay the ones you read. A claim with code but no test says so, and gets an issue for the test.
+12. **Give the reason for each method,** on a tool's methods page, `<tool>/HOW-IT-WORKS.md`. For each step,
+    say what problem it solves and why this method was chosen. Name the one or two common alternatives,
+    each with a reference, and say why they weren't used. Cite a reason as rule 11 does.
+    - **A reason from AstroProc's own results** cites a test or a synthetic run in the repository that
+      shows it. A result from someone's own captures isn't a reason here: nobody else can check it, and it
+      is capture history. When no test shows it, cite the literature, or say plainly that the choice is a
+      judgement, and file an issue for a test where one could show it.
 
 ## How it runs
 
@@ -78,6 +85,8 @@ the code, a command and its output, or a test. Findings are sorted like any othe
 | A wrong line: a default, a flag, a folder rule, a file name, a test claim | **Quick fix** |
 | A citation that is wrong: a reference that doesn't say what the doc claims, a wrong author, year, volume or DOI, a dead link, or a pinned line that no longer backs the claim | **Quick fix** |
 | A claim of science or number with no citation | **Quick fix** for a few; **Later** for a page with many |
+| A method on a methods page without its problem, its reason or its main alternatives (rule 12) | **Quick fix** for a few; **Later** for a page with many |
+| A reason that rests on someone's captures, or that no test shows | **Quick fix**: cite a test or the literature, or call it a judgement |
 | A claim about AstroProc with code but no test behind it | **Later**, as an issue for the test |
 | A setting without help text | **Quick fix** for a few; **Later** for a tool with many |
 | Structure, a rewrite of a section, a new page, a glossary entry | **Later** |
@@ -193,7 +202,7 @@ The measurements from step 1 point to the worst pages. Read those first.
 
 Every Markdown document in the repository is in scope: the READMEs, the guides in `_tools/docs`, the
 tool guides, CONTRIBUTING, AGENTS.md, DATA-CREDITS and the interface spec. This step repeats, in full, the
-citation work that rule 11 asks of every change, so that nothing has slipped since the last release.
+citation work that rules 11 and 12 ask of every change, so that nothing has slipped since the last release.
 
 **Every claim has its citation.** Go through each document line by line, as in step 5, and list every
 claim of science or number: a method, a published value, a measured result, a number, a stated limit.
@@ -213,8 +222,14 @@ claims that have no marker at all.
 - **A claim with code but no test** says so in its entry. Check that its issue is still open; when the
   test has been written since, cite it.
 
+**Every method has its reason.** On each tool's methods page, `<tool>/HOW-IT-WORKS.md`, check that every step says what
+problem it solves, why this method was chosen, and which common alternatives weren't used and why (rule
+12). Check that each reason is cited, and that a reason from AstroProc's own results cites a test or a
+synthetic run in the repository, not anyone's captures. A step without its reason, or a reason that
+nothing in the repository or the literature backs, is a finding.
+
 Record the counts for the [measurements](RELEASE-AUDIT.md#measurements): claims checked, citations
-checked, claims without a citation, and citations that were wrong.
+checked, claims without a citation, citations that were wrong, and methods without a reason.
 
 ## What the audit leaves behind
 

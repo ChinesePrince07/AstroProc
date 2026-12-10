@@ -128,7 +128,9 @@ across every document in the repository:
 - every claim of science or number in every document has a numbered citation and a reference;
 - every citation is accurate: each outside reference is checked against the source, and each pinned
   link to AstroProc's code or tests still backs its claim on the audited commit (and is re-pinned to it);
-- every claim about AstroProc that has code but no test has an open issue for the test.
+- every claim about AstroProc that has code but no test has an open issue for the test;
+- every method on a tool's methods page, `<tool>/HOW-IT-WORKS.md` gives its reason: the problem it solves, why this method,
+  and the main alternatives, cited, with AstroProc's own results backed by a test or synthetic run.
 
 Also check:
 
@@ -188,7 +190,7 @@ The tracking issue gets one comment with these numbers, so the next audit compar
 | Docs: problems | `python dev/docs_audit.py`: the count of `PROBLEM` lines, by kind |
 | Docs: version history, parentheses, long sentences per guide | the table `dev/docs_audit.py` prints (`--json` for the figures) |
 | Docs: steps that failed when followed literally | the documentation audit's step 2 |
-| Docs: citations | the documentation audit's step 7: claims checked, citations checked, claims without a citation, citations that were wrong |
+| Docs: citations | the documentation audit's step 7: claims checked, citations checked, claims without a citation, citations that were wrong, methods without a reason |
 
 ## The tracking issue
 
@@ -219,5 +221,5 @@ Later:
 A patch release carries fixes only, so it gets areas **1** (what changed, and `compare_runs.py` against
 the last release), **2** (privacy, for the files that changed), **5** (the full suite), the automated part
 of **6** (`python dev/docs_audit.py`: no doc changed since the last release adds a problem; and every
-claim a changed doc adds carries an accurate citation) and the dry run
+claim a changed doc adds carries an accurate citation, and every method a changed methods page adds gives its reason) and the dry run
 from **8**, with no tracking issue needed: note what was run in the pull request or on the release.

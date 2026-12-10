@@ -244,6 +244,9 @@ release. In short:
 - **Cite each claim of science or number** with a numbered marker, `[1]`, and a `## References` section at
   the end of the page. Outside sources get a full, checked reference. A claim about AstroProc itself cites
   the test that checks it and the code that does it, as GitHub links pinned to a commit.
+- **Give the reason for each method** on a tool's methods page, `<tool>/HOW-IT-WORKS.md`: the problem it solves, why this
+  method, and the main alternatives with why they weren't used, all cited. A reason from AstroProc's own
+  results cites a test or synthetic run in the repository, never someone's captures.
 
 A tool README's settings and options tables are written from the code by
 `python _tools/dev/settings_tables.py`, between markers such as `<!-- settings: start -->` and
