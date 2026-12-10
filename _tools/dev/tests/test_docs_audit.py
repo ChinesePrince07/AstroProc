@@ -91,3 +91,9 @@ def test_list_items_and_table_rows_end_sentences():
     text = f"Intro:\n\n- {item}\n- {item}\n\n| {item} |\n| {item} |\n"
     assert A.measure(text)["long_sentences"] == 0                              # no item is 40 words
     assert A.measure(" ".join(["word"] * 45) + ".")["long_sentences"] == 1
+
+
+def test_link_targets_are_not_parentheses():
+    """A Markdown link's (target) is not a parenthesis in the prose: only the one around "see" counts."""
+    m = A.measure("See the [guide](docs/GUIDE.md) and ![a picture](img/a.jpg) (see [this](x.md)).\n")
+    assert m["parentheses_per_1000_words"] == round(1000 * 1 / m["words"], 1)

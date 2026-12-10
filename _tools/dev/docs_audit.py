@@ -97,9 +97,13 @@ def doc_keys(text: str, sections: set[str]) -> set[str]:
     return {k for k in found if k.split(".")[0] in sections and k.split(".")[-1] not in FILE_SUFFIXES}
 
 
+LINK_TARGET = re.compile(r"(\]|<)\([^()\s]*\)")      # the (target) of a Markdown link or image: not prose
+
+
 def prose(text: str) -> str:
-    """The text without code blocks and inline code (inline code becomes one word)."""
-    return INLINE_CODE.sub("X", FENCE.sub("", text))
+    """The text without code blocks and inline code (inline code becomes one word), and without the
+    targets of links and images, whose parentheses a reader never sees."""
+    return LINK_TARGET.sub(r"\1", INLINE_CODE.sub("X", FENCE.sub("", text)))
 
 
 def measure(text: str) -> dict:
