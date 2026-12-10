@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.9
+
+- Capture advice names a planet the way a sentence does: "but Jupiter turns", not "but the Jupiter turns". The Sun and the Moon keep "the".
+
 ## 1.1.8
 
 - A paused run's resume command now starts with the Python that runs the tool, for example `.venv\Scripts\python.exe -m planetproc run ...`, so it can be pasted as printed. Before, it started with a bare `planetproc`, which the one-click setup doesn't install. This covers planetproc, solarproc and lunarproc. The new `clitools.command()` gives the other tools the same start.

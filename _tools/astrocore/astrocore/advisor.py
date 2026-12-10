@@ -511,6 +511,13 @@ def _disc_fill(fs) -> float | None:
         return None
 
 
+def _the(target: str, default: str) -> str:
+    """A target as a sentence names it: "Jupiter", "the Moon", "the Sun", or "the planet" when it is unknown."""
+    if not target:
+        return f"the {default}"
+    return f"the {target}" if target.lower() in ("sun", "moon", "planet", "target") else target
+
+
 def capture_advice(fs=None, result: dict | None = None, rec: dict | None = None, target: str = "") -> list[dict]:
     """The advice for one capture (planetproc, solarproc, lunarproc). fs: its FrameSet (each
     frame's level, the camera's full scale); result: the capture's report (gear, extract, stack,
@@ -578,7 +585,7 @@ def capture_advice(fs=None, result: dict | None = None, rec: dict | None = None,
     elif math.isfinite(level) and level < DIM_LEVEL and not lossy:
         more = "more gain" + (" or a longer exposure" if not (exp_ms > LONG_EXPOSURE_MS * 0.5) else "")
         out.append(item("dim", CHANGE, "exposure",
-                        f"the {target or 'target'} sat at about {pct(level)} of full scale (its typical brightness): {more} "
+                        f"{_the(target, 'target')} sat at about {pct(level)} of full scale (its typical brightness): {more} "
                         "would use more of the camera's range (aim for the brightest part around 70-80 %)",
                         brightness=level, exposure_ms=exp_ms))
     if exp_ms > LONG_EXPOSURE_MS:
@@ -614,13 +621,13 @@ def capture_advice(fs=None, result: dict | None = None, rec: dict | None = None,
         nums = dict(capture_span_s=span, max_window_s=window, window_used_s=_f(rot.get("window_used_s")))
         if span > ROTATION_OVER * window:
             out.append(item("rotation", CHANGE, "capture length",
-                            f"the capture ran {fmt_s(span)}, but the {target or 'planet'} turns enough to smear detail "
+                            f"the capture ran {fmt_s(span)}, but {_the(target, 'planet')} turns enough to smear detail "
                             f"beyond {fmt_s(window)} at this scale, so only the best {fmt_s(window)} were used: captures "
                             f"of about {fmt_s(nice_seconds(window, up=False))} (several, to combine) use every frame",
                             **nums))
         elif span < ROTATION_SHORT * window and 0 < used < 5 * FEW_FRAMES:
             out.append(item("rotation", INFO, "capture length",
-                            f"the capture ran {fmt_s(span)} of the {fmt_s(window)} the {target or 'planet'}'s rotation "
+                            f"the capture ran {fmt_s(span)} of the {fmt_s(window)} {_the(target, 'planet')}'s rotation "
                             "allows at this scale: a longer capture gives more frames to choose from", **nums))
         else:
             out.append(item("rotation", OK, "capture length",

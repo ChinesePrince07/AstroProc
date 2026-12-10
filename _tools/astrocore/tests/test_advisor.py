@@ -221,6 +221,7 @@ def test_capture_oversampled_dim_rotation():
     assert "seeing" in _kinds(items, A.INFO)                      # blur 9.4 px: the seeing set the detail
     rot = next(a for a in items if a["kind"] == "rotation")
     assert "Jupiter" in rot["message"] and "60 s" in rot["message"]
+    assert "but Jupiter turns" in rot["message"] and "the Jupiter" not in rot["message"]   # #125
     assert "frame_rate" in _kinds(items, A.INFO)                   # 17 fps with 8 ms frames
 
 
@@ -303,3 +304,18 @@ def test_eclipse_clipped_partials_and_files(tmp_path):
     paths = A.eclipse(out)
     assert set(paths) == {"capture_advice", "capture_advice_json"} and (out / A.FILE_MD).is_file()
     assert A.eclipse(tmp_path / "missing") == {}
+
+
+def test_target_names_read_as_a_sentence():
+    """A planet is named bare ("Jupiter turns"), the Sun and the Moon with "the", an unknown target as "the planet"
+    (#125)."""
+    assert A._the("Jupiter", "planet") == "Jupiter"
+    assert A._the("Moon", "target") == "the Moon" and A._the("Sun", "target") == "the Sun"
+    assert A._the("", "planet") == "the planet" and A._the("planet", "planet") == "the planet"
+    rot = {"capture_span_s": 20, "max_window_s": 90, "window_used_s": 20}
+    res = {"gear": {"pixel_um": 3.75, "focal_mm": 1250, "aperture_mm": 90}, "extract": {},
+           "stack": {"frames_contributing": 30, "frames_total": 60, "rotation": rot}}
+    items = A.capture_advice(_fs(0.6, n=60), res, {"exposure_ms": 10, "n_frames": 60, "duration_s": 20}, "Saturn")
+    short = next(a for a in items if a["kind"] == "rotation")
+    assert "Saturn's rotation allows" in short["message"], short
+    assert "the Saturn" not in short["message"]
