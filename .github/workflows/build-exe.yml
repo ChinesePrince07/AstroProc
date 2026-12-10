@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.system == 'all' && '[{"os":"linux","runner":"ubuntu-latest"},{"os":"windows","runner":"windows-latest"},{"os":"macos","runner":"macos-latest"}]' || inputs.system == 'windows' && '[{"os":"windows","runner":"windows-latest"}]' || inputs.system == 'macos' && '[{"os":"macos","runner":"macos-latest"}]' || '[{"os":"linux","runner":"ubuntu-latest"}]') }}
+        include: ${{ fromJSON(inputs.system == 'all' && '[{"os":"linux","runner":"ubuntu-22.04"},{"os":"windows","runner":"windows-latest"},{"os":"macos","runner":"macos-latest"}]' || inputs.system == 'windows' && '[{"os":"windows","runner":"windows-latest"}]' || inputs.system == 'macos' && '[{"os":"macos","runner":"macos-latest"}]' || '[{"os":"linux","runner":"ubuntu-22.04"}]') }}
     defaults:
       run:
         shell: bash

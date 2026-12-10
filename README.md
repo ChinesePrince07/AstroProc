@@ -87,7 +87,7 @@ with the same folder, and both need an internet connection the first time.
    |---------|------|-------|
    | Windows | `AstroProc-<version>-windows.zip` | `AstroProc.exe` |
    | macOS (Apple silicon) | `AstroProc-<version>-macos.zip` | `AstroProc.app` (once, first: see below) |
-   | Linux   | `AstroProc-<version>-linux.tar.gz` | `./AstroProc` |
+   | Linux (glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36 or later) | `AstroProc-<version>-linux.tar.gz` | `./AstroProc` |
 
 2. Start AstroProc. On its first start it offers **Set up all tools**: say yes, and it gives every tool its own
    Python environment, downloading [uv](https://docs.astral.sh/uv) and Python 3.13 for them (you don't need
