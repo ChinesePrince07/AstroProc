@@ -202,7 +202,7 @@ INCOMPLETE and doesn't end with ALL PASSED (`--allow-skips` makes it exit 0 anyw
 
 The Markdown files are also a website, [mayersjd.github.io/AstroProc](https://mayersjd.github.io/AstroProc/),
 built by [Zensical](https://zensical.org) and published on GitHub Pages. The site keeps no text of its own:
-`_tools/docs/build_site.py` copies the READMEs, the user guide, the changelogs, this file and the rest into
+`_tools/docs/build_site.py` copies the READMEs, the tools' HOW-IT-WORKS pages, the user guide, the changelogs, this file and the rest into
 `_site_src/` (ignored by git), with their links pointed at the pages' new places, and Zensical builds `_site/`
 from there with [`zensical.toml`](zensical.toml). So:
 

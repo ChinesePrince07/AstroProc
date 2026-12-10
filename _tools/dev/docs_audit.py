@@ -7,9 +7,9 @@
 It checks what a script can check, and measures what the audit compares from one release to the next:
 
 problems (exit 1 when there are any)
-  unknown flag      a `--flag` in a tool's README that no `add_argument` in the tool (or astrocore's shared
+  unknown flag      a `--flag` in a tool's README or HOW-IT-WORKS page that no `add_argument` in the tool (or astrocore's shared
                     options, or the tool's own scripts) defines
-  unknown key       a `section.key` in a tool's README whose section is one of the tool's settings sections
+  unknown key       a `section.key` in a tool's README or HOW-IT-WORKS page whose section is one of the tool's settings sections
                     but whose key isn't a setting (often a report.json field written like a setting)
   no help           a setting whose `info` entry has no help text (the Settings tab's About column is blank)
   capture history   a line that reads like someone's own nights or gear ("on a real night", "my telescope",
@@ -208,7 +208,8 @@ def audit(tools_dir: Path = TOOLS_DIR, repo: Path = REPO, with_info: bool = True
         readme = tools_dir / tool / "README.md"
         if not readme.is_file():
             continue
-        text = readme.read_text(encoding="utf-8")
+        pages = [readme, *(tools_dir / tool).glob("HOW-IT-WORKS.md")]    # the guide and its methods page
+        text = "\n".join(p.read_text(encoding="utf-8") for p in pages)
         rel = readme.relative_to(repo).as_posix()
         defined = shared | code_flags(tools_dir / tool, *tools_dir.glob("*.py")) | {"--help"}
         entry: dict = {"unknown_flags": sorted(doc_flags(text) - defined)}
@@ -230,7 +231,7 @@ def audit(tools_dir: Path = TOOLS_DIR, repo: Path = REPO, with_info: bool = True
             result["problems"].append(f"{tool}: {len(entry['no_help'])} settings without help: "
                                       + ", ".join(entry["no_help"][:8]) + (" ..." if len(entry["no_help"]) > 8 else ""))
     docs = sorted({*repo.glob("*.md"), *tools_dir.glob("*.md"), *tools_dir.glob("*/README.md"),
-                   *(tools_dir / "docs").glob("*.md")})
+                   *tools_dir.glob("*/HOW-IT-WORKS.md"), *(tools_dir / "docs").glob("*.md")})
     for doc in docs:
         if doc.name == "CLAUDE.md" or any(part.startswith(".") for part in doc.relative_to(repo).parts):
             continue                                        # CLAUDE.md points at AGENTS.md; .pytest_cache ...

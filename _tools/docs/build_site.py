@@ -1,6 +1,6 @@
 """Build the docs site from the repository's own Markdown files, with Zensical.
 
-The site keeps no text of its own. Its pages are the READMEs, the user guide, the changelogs,
+The site keeps no text of its own. Its pages are the READMEs, the HOW-IT-WORKS pages, the user guide, the changelogs,
 CONTRIBUTING and the rest, read where they are. This script copies them into ``_site_src/`` (at the top of
 the repository, ignored by git), then Zensical builds ``_site/`` from there with ``zensical.toml``:
 
@@ -42,6 +42,7 @@ PAGES = [
     "_tools/*.md",
     "_tools/*/README.md",
     "_tools/*/CHANGELOG.md",
+    "_tools/*/HOW-IT-WORKS.md",
     "_tools/docs/*.md",
     "_tools/astrogui/icons/README.md",
     "_tools/astrogui/astrogui/ui/art/README.md",
