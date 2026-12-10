@@ -374,8 +374,12 @@ in it when:
 - **Settings.** `help` and `choices` in `info.settings` show as the *About*
   column and as drop-down lists in the Settings tab.
 - **Resume command.** The `review_needed` message ends with the exact resume
-  command (`... --from X` [`--review`]). The GUI's Continue button reads `--from X`
-  from it; without it, it takes the stage after the paused one.
+  command (`... --from X` [`--review`]). The command starts with the Python
+  that is running the tool, then `-m <tool>` (`astrocore.clitools.command`),
+  because a tool's `.venv` has no command named after the tool. The path is
+  relative to the current folder when it is inside it, and quoted when it has a
+  space. The GUI's Continue button reads `--from X` from it; without it, it
+  takes the stage after the paused one.
 - **Outputs.** `stage_done.outputs.images` lists the finished pictures, and
   `session_start.out` is the folder written (used by the GUI's "Show results").
 - **Live view.** `info.interactive` (`command`, `protocol`, `title`) names a long-running command

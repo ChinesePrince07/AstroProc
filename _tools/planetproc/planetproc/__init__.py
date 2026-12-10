@@ -2,11 +2,11 @@
 
 Stages: scan (catalogue every capture) -> process (calibrate, detect/crop, grade, align, stack,
 post-process, per capture). Follows the shared astro-pipeline interface (info, --json events,
-review/resume, archival run folders). Needs numpy and opencv, plus astrocore 1.1.5 or newer for the stacker and
+review/resume, archival run folders). Needs numpy and opencv, plus astrocore 1.1.8 or newer for the stacker and
 sharpening (astrocore.lucky), the shared gear file (astrocore.gear) and JPL Horizons (astrocore.horizons);
 planetproc can still be frozen into a single executable with astrocore inside.
 """
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 
 import sys as _sys
 from pathlib import Path as _Path
@@ -37,7 +37,7 @@ def _find_astrocore() -> bool:
 
 _find_astrocore()
 import astrocore as _astrocore  # noqa: E402  (found just above; light, no numpy)
-_astrocore.require("planetproc", "1.1.5")
+_astrocore.require("planetproc", "1.1.8")
 
 if getattr(_sys, "frozen", False):
     # a frozen planetproc.exe carries astrocore inside it, so astrocore can't find the gear file next

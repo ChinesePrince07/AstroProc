@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.11
+
+- A paused run's resume command (after a review or a gear check) now starts with the Python that runs cometproc, for example `.venv\Scripts\python.exe -m cometproc run ...`, so it can be pasted as printed. Before, it started with a bare `cometproc`, which the one-click setup does not install. Needs astrocore 1.1.8.
+
 ## 0.25.10
 
 - **Fix** ([#91](https://github.com/mayersjd/AstroProc/issues/91)): on Windows, FITS and JPEG/TIFF/PNG frames

@@ -1,5 +1,6 @@
 """astrocore.clitools: the command-line pieces the frame tools share."""
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -74,3 +75,51 @@ def test_settings_root_warn_pause_fail(tmp_path):
     rep.events.clear()
     assert clitools.failed(rep, KeyError("k"), {}) == clitools.EXIT_FAILED
     assert rep.events == [("error", "KeyError: 'k'"), ("done", "error", {})]
+
+
+# --------------------------------------------------------------------------- the resume command (#122)
+def test_command_runs_the_python_running_now(monkeypatch, tmp_path):
+    """A pause message's resume command starts with the Python running now and -m <tool>: the one-click setup
+    doesn't install a bare `planetproc` command, so that wouldn't run."""
+    exe = tmp_path / "planetproc" / ".venv" / "bin" / "python"
+    monkeypatch.setattr(clitools.sys, "executable", str(exe))
+    (tmp_path / "planetproc").mkdir()
+    monkeypatch.chdir(tmp_path / "planetproc")
+    assert clitools.command("planetproc") == os.path.join(".venv", "bin", "python") + " -m planetproc"
+    monkeypatch.chdir(tmp_path)
+    assert clitools.command("planetproc") == os.path.join("planetproc", ".venv", "bin", "python") + " -m planetproc"
+
+
+def test_command_outside_the_current_folder_is_absolute(monkeypatch, tmp_path):
+    exe = tmp_path / "py" / "python"
+    (tmp_path / "work").mkdir()
+    monkeypatch.setattr(clitools.sys, "executable", str(exe))
+    monkeypatch.chdir(tmp_path / "work")
+    assert clitools.command("deepskyproc") == f"{exe} -m deepskyproc"
+
+
+def test_command_quotes_a_path_with_a_space(monkeypatch, tmp_path):
+    exe = tmp_path / "Jane Doe" / "python"
+    (tmp_path / "work").mkdir()
+    monkeypatch.setattr(clitools.sys, "executable", str(exe))
+    monkeypatch.chdir(tmp_path / "work")
+    assert clitools.command("cometproc") == f'"{exe}" -m cometproc'
+
+
+def test_command_names_a_python_in_the_current_folder_as_such(monkeypatch, tmp_path):
+    """`python` alone would run whichever Python is first on PATH, not the one in this folder."""
+    monkeypatch.setattr(clitools.sys, "executable", str(tmp_path / "python"))
+    monkeypatch.chdir(tmp_path)
+    assert clitools.command("x") == os.curdir + os.sep + "python -m x"
+
+
+def test_command_on_another_drive(monkeypatch):
+    """On Windows, relpath across drives raises ValueError: the absolute path is kept."""
+    monkeypatch.setattr(clitools.sys, "executable", "D:\\py\\python.exe")
+    monkeypatch.setattr(clitools.os.path, "relpath", lambda p: (_ for _ in ()).throw(ValueError("other drive")))
+    assert clitools.command("x") == "D:\\py\\python.exe -m x"
+
+
+def test_command_without_sys_executable(monkeypatch):
+    monkeypatch.setattr(clitools.sys, "executable", "")
+    assert clitools.command("x") == "python -m x"

@@ -291,6 +291,16 @@ check("cometproc run" not in gear_msg and "press Continue" in gear_msg and "Or r
       f"a gear-check pause says what Continue does, not the command ({gear_msg!r})")
 check(review_text("check track.jpg; then continue with: cometproc run --root \"X\" --from stack --review")
       == "Check track.jpg.", "cometproc's review pause loses its command line")
+# since #122 the tools write the Python that runs them: "<python> -m <tool> run ...", the path quoted when it has a space
+check(review_text("check inventory, then resume with: .venv\\Scripts\\python.exe -m deepskyproc run --root \"X\" "
+                  "--from calibrate --review Calibration check (summary.json): M42 2 warnings.")
+      == "Check inventory. Calibration check (summary.json): M42 2 warnings.",
+      "a resume command that starts with python -m loses all of its words")
+gear_py = review_text("Gear check: S1: EXIF says 600D. To use this gear anyway, continue with: \"C:\\Users\\Jane Doe\\"
+                      "AstroProc\\_tools\\cometproc\\.venv\\Scripts\\python.exe\" -m cometproc run --root \"X\" "
+                      "--from calibrate --gear-confirmed  -- or run again with another gear setup")
+check("python" not in gear_py and "-m" not in gear_py and "press Continue" in gear_py and "Or run again" in gear_py,
+      f"a quoted Python path with a space goes with the command ({gear_py!r})")
 
 # descriptions end at a sentence or a clause, never mid-phrase
 long = ("Lucky imaging for planets (Jupiter, Saturn, Mars ...): finds every planetary video and image burst in the "

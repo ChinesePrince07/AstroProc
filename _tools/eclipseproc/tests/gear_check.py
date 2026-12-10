@@ -134,8 +134,8 @@ def solar(td: Path) -> None:
     want = f"about {scope:.0f} mm"
     assert want in msg or f"about {scope + 1:.0f} mm" in msg or f"about {scope - 1:.0f} mm" in msg, msg
     cmd = msg.split("continue with: ")[1].split("  -- or")[0]
-    args = shlex.split(cmd)
-    assert args[:2] == ["eclipseproc", "run"] and args[args.index("--from") + 1] == "calibrate", cmd
+    args = [a.strip('"') for a in shlex.split(cmd, posix=False)]   # posix=False keeps a Windows path's backslashes
+    assert args[1:4] == ["-m", "eclipseproc", "run"] and args[args.index("--from") + 1] == "calibrate", cmd
     assert args[args.index("--gear-setup") + 1] == "Scope + reducer" and "--gear-confirmed" in args, cmd
     assert [e for e in ev if e["event"] == "run_done"][0]["status"] == "paused"
     assert [e for e in ev if e["event"] == "session_done"][0]["status"] == "paused"

@@ -276,14 +276,17 @@ SWITCHES = {"--review", "--gear-confirmed", "--overwrite", "--json", "--offline"
 
 
 def _command_end(text: str) -> int:
-    """Where the command line at the start of `text` ends: the tool's name and command, then its flags and their values (a
-    flag's value may be quoted); a bare "--", a word after a value or a switch, or the end stops it."""
+    """Where the command line at the start of `text` ends: the tool's name and command ("deepskyproc run", or
+    "<python> -m deepskyproc run" as the tools write it since #122), then its flags and their values (a flag's value
+    may be quoted); a bare "--", a word after a value or a switch, or the end stops it."""
+    toks = [m.group(0) for m in _TOKEN.finditer(text)]
+    head = 3 if len(toks) > 1 and toks[1] == "-m" else 1     # the index of the command word
     pos, prev = 0, None
     for i, m in enumerate(_TOKEN.finditer(text)):
         tok = m.group(0)
-        if i <= 1 or (tok.startswith("--") and tok != "--") or (
+        if i <= head or (tok.startswith("--") and tok != "--") or (
                 prev is not None and prev.startswith("--") and prev not in SWITCHES and not tok.startswith("--")):
-            pos, prev = m.end(), tok if i > 1 else None
+            pos, prev = m.end(), tok if i > head else None
             continue
         break
     return pos

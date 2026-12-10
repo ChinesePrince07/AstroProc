@@ -211,9 +211,9 @@ def resume_cmd(msg: str) -> list[str]:
     """The arguments of the command a pause message says to continue with."""
     import shlex
     cmd = msg.split("continue with: ", 1)[1].split("  --", 1)[0]
-    parts = shlex.split(cmd, posix=True)
-    assert parts[0] == "planetproc"
-    return parts[1:]
+    parts = shlex.split(cmd, posix=False)                 # posix=False keeps a Windows path's backslashes
+    assert parts[1:3] == ["-m", "planetproc"], parts      # <the Python running now> -m planetproc (#122)
+    return [p.strip('"') for p in parts[3:]]
 
 
 def gear_checks(tmp: Path) -> None:
@@ -289,7 +289,7 @@ def gear_checks(tmp: Path) -> None:
     r, ev = tool("run", "--root", lib, "--from", "process", "--json", gear=gfile)
     rv = [e for e in ev if e["event"] == "review_needed"]
     check(r.returncode == 3 and rv and "--skip-done" not in rv[0]["message"], f"gear: second pause ({r.returncode})")
-    r, ev = tool(*resume_cmd(rv[0]["message"] if rv else "continue with: planetproc x  --"), "--json", gear=gfile)
+    r, ev = tool(*resume_cmd(rv[0]["message"] if rv else "continue with: python -m planetproc x  --"), "--json", gear=gfile)
     ss = [e["session"] for e in ev if e["event"] == "session_start"]
     runs_ok = [p for p in (out / "Jupiter" / "2026-01-10").iterdir() if p.name.startswith("2026-01-10-0300_0_")]
     check(r.returncode == 0 and sorted(ss) == sorted([jup_bare, mars]) and len(runs_ok) == 2,

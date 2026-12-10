@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .. import clitools
 from . import captures, disctool as D, gearcheck, runs
 
 STAGES = ["scan", "process"]
@@ -40,7 +41,7 @@ def resume_command(T: D.DiscTool, args, root: Path, gear_confirmed: bool = False
     """The exact command that continues this run after the review (or the gear check). A tool's own
     options go in too: `lists`, (flag, attribute) of repeatable ones, before --only (planetproc's
     --planet and --kind); `values`, (flag, attribute) of single ones, after --match (its --limit)."""
-    parts = [T.tool, "run", "--root", f'"{root}"']
+    parts = [clitools.command(T.tool), "run", "--root", f'"{root}"']
     for flag, attr in (*lists, ("--only", "only")):
         for v in getattr(args, attr, None) or []:
             parts += [flag, _q(v)]

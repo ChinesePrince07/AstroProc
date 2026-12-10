@@ -2,6 +2,10 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.4.1
+
+- Continue and the review text understand the new resume commands, which start with `python -m <tool>`, so a paused run's message still shows without its command line.
+
 ## 1.4.0
 
 - **A first-run tour** ([#76](https://github.com/mayersjd/AstroProc/issues/76)). The first time AstroProc starts,

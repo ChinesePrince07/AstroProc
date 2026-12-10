@@ -3,6 +3,10 @@
 Results are never overwritten: every run writes its own stamped folder
 (`<night>_processed-YYYYMMDD-HHMM_v<version>`, since 0.12 the first run too).
 
+## 1.0.5
+
+- A paused run's resume command (after a review or a gear check) now starts with the Python that runs deepskyproc, for example `.venv\Scripts\python.exe -m deepskyproc run ...`, so it can be pasted as printed. Before, it started with a bare `deepskyproc`, which the one-click setup does not install. Needs astrocore 1.1.8.
+
 ## 1.0.4
 
 - **Fix** ([#91](https://github.com/mayersjd/AstroProc/issues/91)): on Windows, nights of FITS frames (an

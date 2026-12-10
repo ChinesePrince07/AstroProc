@@ -50,7 +50,7 @@ def tool_info() -> dict:
                        "RegiStax result (a filter fitted to such results, limited by the measured noise). Optional AutoStakkert hand-off. The gear comes from the "
                        "shared gear file (Gear tab) and is checked against each capture: camera model, and the "
                        "planet's measured size against the setup's image scale (pauses when they disagree).",
-        "requires": ["astrocore >= 1.1.5 (next to planetproc in _tools)"],
+        "requires": ["astrocore >= 1.1.8 (next to planetproc in _tools)"],
         "input": {"kind": "folder",
                   "contains": "folders named after a planet (Jupiter, Saturn, Mars ...) holding planetary-camera "
                               "SER/AVI videos, phone or camera videos (MP4, MOV) or image bursts (JPG, PNG, TIF); "

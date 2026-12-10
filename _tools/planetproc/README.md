@@ -16,7 +16,7 @@ Run `setup.bat` (`setup.command` or `./setup.sh` on macOS and Linux) in the Astr
 planetproc's own Python environment (`.venv`) and installs `requirements.txt` (numpy,
 opencv-python-headless, scipy, Pillow). In AstroProc, **Set up environment…** does the same for this tool alone.
 
-planetproc also needs **astrocore 1.1.5 or newer** next to it in `_tools` (`_tools\astrocore`), for the
+planetproc also needs **astrocore 1.1.8 or newer** next to it in `_tools` (`_tools\astrocore`), for the
 stacker and sharpening (`astrocore.lucky`), the shared gear file, JPL Horizons and its worker processes;
 what those need is already in planetproc's `requirements.txt`. (`ASTROCORE_PATH` can point elsewhere.)
 

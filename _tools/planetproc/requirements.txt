@@ -2,5 +2,5 @@ numpy>=1.24
 opencv-python-headless>=4.8
 pillow>=10.0      # the rotation timelapse's animated GIF
 scipy>=1.10
-# astrocore >= 1.1.5 (the stacker, the shared gear file, JPL Horizons, worker processes) is not installed
+# astrocore >= 1.1.8 (the stacker, the shared gear file, JPL Horizons, worker processes) is not installed
 # from here: planetproc finds it next to itself in _tools (..\astrocore), or in ASTROCORE_PATH.

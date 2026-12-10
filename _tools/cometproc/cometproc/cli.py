@@ -75,7 +75,7 @@ def tool_info() -> dict:
                    "review_needed", "session_done", "run_done", "error"],
         "exit_codes": {"0": "ok", "1": "nothing to process", "2": "bad arguments",
                        "3": "paused for review", "4": "stage failed"},
-        "requires": ["astrocore >= 1.1.5 (next to cometproc in _tools)"],
+        "requires": ["astrocore >= 1.1.8 (next to cometproc in _tools)"],
         "settings": describe_settings(),
     }
 
@@ -245,7 +245,7 @@ def _end_of_run(args, rep, root: Path, ctx: dict, gen: dict, settings: dict, bas
     if gear_pauses and worst in (EXIT_OK, EXIT_NOTHING):
         first = min(STAGES.index(st) for _n, st, _m in gear_pauses)
         nxt = STAGES[first + 1]
-        cmd = f'cometproc run --root "{root}" --from {nxt}'
+        cmd = f'{clitools.command(TOOL)} run --root "{root}" --from {nxt}'
         if ctx["gear_setup"] and ctx["gear_setup"] != "auto":
             cmd += f' --gear-setup "{ctx["gear_setup"]}"'
         cmd += " --gear-confirmed" + (" --review" if gen["review"] else "")
@@ -254,7 +254,7 @@ def _end_of_run(args, rep, root: Path, ctx: dict, gen: dict, settings: dict, bas
                                     "again with another gear setup (or fix the setup in AstroProc's Gear tab)", outputs)
     if worst == EXIT_OK and pause_at:
         nxt = stages[stages.index(pause_at) + 1]
-        cmd = f'cometproc run --root "{root}" --from {nxt} --review'
+        cmd = f'{clitools.command(TOOL)} run --root "{root}" --from {nxt} --review'
         what = {"inventory": "check contact_sheets\\, manifest.csv (cls) and calibration_plan.csv",
                 "locate": "check track.jpg (the comet's path against the stars) and track.csv"}[pause_at]
         cc = ctx.get("calcheck", {}) if pause_at == "inventory" else {}

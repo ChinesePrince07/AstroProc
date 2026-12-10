@@ -6,11 +6,31 @@ Standard library only: `info` and `--help` must not load numpy or OpenCV.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import traceback
 from pathlib import Path
 
 EXIT_OK, EXIT_NOTHING, EXIT_ARGS, EXIT_PAUSED, EXIT_FAILED = 0, 1, 2, 3, 4
+
+
+def command(tool: str) -> str:
+    """How to run `tool` again, for a resume command the user can paste: the Python running now, then
+    `-m tool`. The one-click setup doesn't install a `tool` command into a tool's .venv, so the bare name
+    wouldn't run. The path is relative to the current folder when it is inside it (`.venv\\Scripts\\python.exe`
+    from the tool's folder, as the READMEs run the tools), else absolute, and quoted when it has a space."""
+    exe = sys.executable
+    if not exe:                                           # an embedded Python that doesn't know its own path
+        return f"python -m {tool}"
+    try:
+        rel = os.path.relpath(exe)
+        if not rel.startswith(os.pardir):
+            exe = rel if os.sep in rel or (os.altsep and os.altsep in rel) else os.curdir + os.sep + rel
+    except ValueError:                                    # another drive on Windows
+        pass
+    if " " in exe:
+        exe = f'"{exe}"'
+    return f"{exe} -m {tool}"
 
 
 # --------------------------------------------------------------------------- the parser

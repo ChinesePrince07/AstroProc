@@ -7,6 +7,8 @@ from pathlib import Path
 
 STAGES = ["inventory", "calibrate", "stack", "finish"]
 REVIEW = ["inventory", "stack"]
+# how a resume command starts, as the real tools write it (#122); quoted, as a path with a space would be
+PY = '"' + sys.executable + '"'
 
 
 def emit(ev, **kw):
@@ -129,7 +131,8 @@ def main():
         if st == "inventory" and a.gear_setup == "Wrong" and not a.gear_confirmed:
             emit("review_needed", session="Fake 2026-11-01", stage=st,
                  message=f'Gear check: frames from another camera. To use this gear anyway, continue with: '
-                         f'fakeproc run --root "{a.root}" --from calibrate --gear-setup "Wrong" --gear-confirmed',
+                         f'{PY} -m fakeproc run --root "{a.root}" --from calibrate --gear-setup "Wrong" '
+                         '--gear-confirmed',
                  outputs={})
             emit("run_done", status="paused", outputs={})
             return 3
@@ -137,7 +140,7 @@ def main():
             nxt = STAGES[STAGES.index(st) + 1]
             more = " --review" if any(STAGES.index(x) > STAGES.index(st) for x in REVIEW) and nxt != "finish" else ""
             emit("review_needed", session="Fake 2026-11-01", stage=st,
-                 message=f'check {st}, then resume with: fakeproc run --root "{a.root}" --from {nxt}{more}',
+                 message=f'check {st}, then resume with: {PY} -m fakeproc run --root "{a.root}" --from {nxt}{more}',
                  outputs={"sheet": str(out / "sheet.jpg")})
             emit("run_done", status="paused", outputs={})
             return 3

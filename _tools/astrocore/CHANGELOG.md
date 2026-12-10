@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8
+
+- A paused run's resume command now starts with the Python that runs the tool, for example `.venv\Scripts\python.exe -m planetproc run ...`, so it can be pasted as printed. Before, it started with a bare `planetproc`, which the one-click setup doesn't install. This covers planetproc, solarproc and lunarproc. The new `clitools.command()` gives the other tools the same start.
+
 ## 1.1.7
 
 - **Fix** ([#97](https://github.com/mayersjd/AstroProc/issues/97)): a capture program's settings file (SharpCap,
