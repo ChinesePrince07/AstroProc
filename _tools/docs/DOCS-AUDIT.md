@@ -89,7 +89,10 @@ From `_tools`, after setup:
 
 ```
 python dev/docs_audit.py
+python dev/settings_tables.py --check
 ```
+
+The second command checks that each README's generated settings and options tables match the code.
 
 `dev/docs_audit.py` runs each tool's `info` from the tool's own `.venv`. With `--no-info` it skips the
 settings checks; with `--json` it prints everything for the measurements. It reports two kinds of output.

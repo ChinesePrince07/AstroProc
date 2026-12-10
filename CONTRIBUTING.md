@@ -245,6 +245,11 @@ release. In short:
   the end of the page. Outside sources get a full, checked reference. A claim about AstroProc itself cites
   the test that checks it and the code that does it, as GitHub links pinned to a commit.
 
+A tool README's settings and options tables are written from the code by
+`python _tools/dev/settings_tables.py`, between markers such as `<!-- settings: start -->` and
+`<!-- settings: end -->` (or `<!-- options run: start -->` for a command's options). Don't edit between the
+markers by hand: run the script, and the dev tests fail when a table is out of date.
+
 `python _tools/dev/docs_audit.py` checks what a script can: flags and settings keys against the code,
 settings without help, capture history, missing files and citation markers without a reference. It also measures version history, parentheses
 and long sentences. Run it on a doc change, and don't add problems.
