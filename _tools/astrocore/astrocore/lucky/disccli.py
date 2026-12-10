@@ -126,6 +126,11 @@ def library(T: D.DiscTool, cfg, root: Path):
 
 
 # --------------------------------------------------------------------------- commands
+def nothing_found(T: D.DiscTool, root: Path, cfg) -> str:
+    """The warning when the library holds nothing to process: what the tool looks for."""
+    return f"no {T.target} captures found under {root} (folders named {', '.join(cfg['general']['targets'])})"
+
+
 def cmd_list(T: D.DiscTool, args, cfg, rep) -> int:
     root = cfg["general"].get("root")
     if not root or not Path(root).is_dir():
@@ -174,6 +179,8 @@ def cmd_list(T: D.DiscTool, args, cfg, rep) -> int:
         items.append({"id": s["id"], "parent": "/".join(parts[:-1]) or None, "label": parts[-1], "kind": "colour",
                       "detail": f"colour set: {'+'.join(c for c in ('L', 'IR', 'R', 'G', 'B') if c in s['channels'])}",
                       "done": res[-1].name if res else None})
+    if not items:                                         # say why the list is empty, as scan does (#121)
+        rep.warning(nothing_found(T, root, cfg))
     if rep.json_mode:
         rep.emit("items", root=str(root), items=items)
     else:
@@ -218,8 +225,7 @@ def cmd_pipeline(T: D.DiscTool, args, cfg, rep) -> int:
         cat = D.stage_scan(T, cfg, rep, only)
         outputs["scan"] = {"catalog_csv": str(folder / "catalog.csv"), "catalog_json": str(folder / "catalog.json")}
         if not cat["captures"]:
-            rep.warning(f"no {T.target} captures found under {root} (folders named "
-                        f"{', '.join(cfg['general']['targets'])})")
+            rep.warning(nothing_found(T, root, cfg))
             rep.run_done("nothing", outputs)
             return EXIT_NOTHING
         if args.command == "scan":

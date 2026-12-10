@@ -298,6 +298,12 @@ def _warn_ignored(rep) -> None:
     clitools.warn_ignored(rep, IGNORED, _WARNED, "settings no longer used: the gear comes only from AstroProc's Gear tab")
 
 
+def _nothing_found(root: Path, cfg) -> str:
+    """The warning when the library holds nothing to process: what planetproc looks for."""
+    return (f"no planetary captures found under {root} (folders named after a planet: "
+            f"{', '.join(cfg['general']['targets'])})")
+
+
 # --------------------------------------------------------------------------- commands
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
@@ -418,6 +424,8 @@ def _cmd_list(args, cfg, rep: Reporter) -> int:
         items.append({"id": c["id"], "parent": "/".join(parts[:-1]) or None, "label": parts[-1], "kind": "capture",
                       "detail": ", ".join(b for b in bits if b), "done": Path(c["latest"]).name if c.get("latest") else None,
                       "unticked": c.get("process") == "no"})
+    if not items:                                         # say why the list is empty, as scan does (#121)
+        rep.warning(_nothing_found(root, cfg))
     if rep.json_mode:
         rep.emit("items", root=str(root), items=items)
     else:
@@ -479,8 +487,7 @@ def _cmd_pipeline(args, cfg, rep: Reporter) -> int:
         cat = pipeline.stage_scan(cfg, rep, only)
         outputs["scan"] = {"catalog_csv": str(out_root / "catalog.csv"), "catalog_json": str(out_root / "catalog.json")}
         if not cat["captures"]:
-            rep.warning(f"no planetary captures found under {root} (folders named after a planet: "
-                        f"{', '.join(cfg['general']['targets'])})")
+            rep.warning(_nothing_found(root, cfg))
             rep.run_done("nothing", outputs)
             return EXIT_NOTHING
         # gear check against the captures' headers (camera model, EXIF lens), for the captures to do

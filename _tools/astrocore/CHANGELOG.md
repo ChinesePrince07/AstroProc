@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.10
+
+- `list` on a library with nothing to process now says so, and what it looks for, as `scan` does: "no Sun captures found under ... (folders named Sun, Solar, ...)". It also emits a warning event with `--json`. Before, solarproc and lunarproc printed only `Running: list` and exited 1.
+
 ## 1.1.9
 
 - Capture advice names a planet the way a sentence does: "but Jupiter turns", not "but the Jupiter turns". The Sun and the Moon keep "the".

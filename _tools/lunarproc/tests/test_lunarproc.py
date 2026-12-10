@@ -146,3 +146,14 @@ def test_site_from_the_shared_site_file(tmp_path, monkeypatch):
     assert site_of(own) == {"lat": 32.78, "lon": -96.8, "h": 0.0}
     monkeypatch.setenv("ASTRO_SITE", str(tmp_path / "none.json"))
     assert site_of(load_config(None)) is None
+
+
+def test_list_on_an_empty_library_says_what_it_looks_for(tmp_path):
+    """`list` warns, as `scan` does, instead of printing only its first line (#121)."""
+    r = subprocess.run([sys.executable, "-m", "lunarproc", "list", "--root", str(tmp_path), "--json"], cwd=HERE.parent,
+                       capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 1
+    ev = [json.loads(line) for line in r.stdout.splitlines() if line.startswith("{")]
+    warn = [e["message"] for e in ev if e["event"] == "message" and e.get("level") == "warning"]
+    assert warn and "no Moon captures found" in warn[0], ev
+    assert next(e for e in ev if e["event"] == "items")["items"] == []

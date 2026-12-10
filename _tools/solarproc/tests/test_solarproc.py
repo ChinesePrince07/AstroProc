@@ -136,3 +136,14 @@ def test_a_site_picked_for_the_run(tmp_path, monkeypatch):
     assert site_of(s) == {"lat": 54.2, "lon": -2.1, "h": 300.0}
     with pytest.raises(ValueError, match="no saved site named 'Nowhere'"):
         load_config(None, {"general": {"site_name": "Nowhere"}})
+
+
+def test_list_on_an_empty_library_says_what_it_looks_for(tmp_path):
+    """`list` warns, as `scan` does, instead of printing only its first line (#121)."""
+    r = subprocess.run([sys.executable, "-m", "solarproc", "list", "--root", str(tmp_path), "--json"], cwd=HERE.parent,
+                       capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 1
+    ev = [json.loads(line) for line in r.stdout.splitlines() if line.startswith("{")]
+    warn = [e["message"] for e in ev if e["event"] == "message" and e.get("level") == "warning"]
+    assert warn and "no Sun captures found" in warn[0], ev
+    assert next(e for e in ev if e["event"] == "items")["items"] == []
