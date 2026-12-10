@@ -40,6 +40,7 @@ Other key files:
    - The maintainer runs `_tools/dev/bump.py` just before merging, which sets the versions and writes the CHANGELOGs; CI (`bump.py --verify`) fails a code change without a fragment.
    - Update the tool's README too, and `_tools/ROADMAP.md` if a planned item is done or changed.
    - The Markdown files are also the docs site: keep links relative, as on GitHub, and give a new page a line in the `nav` of `zensical.toml` (`dev/tests/test_docs_site.py` checks).
+   - Docs follow CONTRIBUTING, *Writing docs*: no version history or capture history in guides, test claims as the test checks them, terms defined, commands for every system, plain sentences. `python _tools/dev/docs_audit.py` checks what a script can; don't add problems to its output.
 5. **Say when results change.** A refactor must leave every output identical, and `_tools/dev/compare_runs.py` proves it (see below). A change that alters results is noted in the changelog, with the reason.
 6. **New behaviour needs a test, on synthetic data with a known answer.**
    - For a deep-sky night from gear nobody on the project owns, `_tools/dev/synthetic_night.py` writes one with its answers (`_tools/docs/SYNTHETIC-NIGHT.md`).
@@ -121,6 +122,7 @@ only after the audit's blockers and quick fixes have merged (`_tools/docs/RELEAS
 to run one:
 
 - **Follow that page's areas in order** and tick them off in the `Release audit: v<version>` tracking issue.
+- **Area 6 is the documentation audit** (`_tools/docs/DOCS-AUDIT.md`): `dev/docs_audit.py`, then following the docs literally in a fresh clone and the line-by-line term and claim check. Write its issues in neutral terms: no reader quotes, names or libraries.
 - **File one issue per finding,** labelled `audit` plus the tool and `bug` or `enhancement`, and sorted as a
   blocker, a quick fix or later. Fix blockers and quick fixes in pull requests of their own; leave the rest
   as issues.

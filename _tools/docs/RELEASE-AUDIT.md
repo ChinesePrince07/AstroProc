@@ -118,6 +118,10 @@ Most development and CI happens on Linux; most users are on Windows. Check what 
 
 ### 6. Docs
 
+Run the [documentation audit](DOCS-AUDIT.md): its automated part (`python dev/docs_audit.py`), then its five
+steps by hand, from following the docs literally in a fresh clone to the line-by-line term and claim check.
+Its findings are sorted and filed like any other. Also check:
+
 - `python docs/build_site.py` (strict) passes; every page is in the site's `nav`.
 - **READMEs against the program:** each tool's options and commands in its README match `--help`
   (`compare_runs.py cli` prints them).
@@ -171,6 +175,9 @@ The tracking issue gets one comment with these numbers, so the next audit compar
 | vulture findings left on purpose | count |
 | Wider ruff rules | `--statistics` totals |
 | Full suite | steps, passed, time |
+| Docs: problems | `python dev/docs_audit.py`: the count of `PROBLEM` lines, by kind |
+| Docs: version history, parentheses, long sentences per guide | the table `dev/docs_audit.py` prints (`--json` for the figures) |
+| Docs: steps that failed when followed literally | the documentation audit's step 2 |
 
 ## The tracking issue
 
@@ -184,7 +191,7 @@ Audited commit: <sha>   Compared with: v<previous>
 - [ ] 3. Structure and code quality (ruff wide, vulture, size, complexity, duplication, boundary, interface, minimums, errors)
 - [ ] 4. Windows and other systems (spawn, paths, encodings, time zones, 3.10, Windows CI)
 - [ ] 5. Tests (full suite, coverage, new features tested)
-- [ ] 6. Docs (site build, READMEs vs --help, user guide, changelogs, roadmap, CONTRIBUTING vs AGENTS)
+- [ ] 6. Docs: DOCS-AUDIT.md (docs_audit.py, followed literally, structure, clarity, term and claim check, writing); site build, READMEs vs --help, user guide, changelogs, roadmap, CONTRIBUTING vs AGENTS
 - [ ] 7. The AstroProc window (style guide, screenshots, keyboard)
 - [ ] 8. Security, dependencies and the release (pip-audit, licences, workflows, release dry run, fresh setup)
 - [ ] 9. Open issues
@@ -199,5 +206,6 @@ Later:
 ## The short audit for a patch release
 
 A patch release carries fixes only, so it gets areas **1** (what changed, and `compare_runs.py` against
-the last release), **2** (privacy, for the files that changed), **5** (the full suite) and the dry run from
-**8**, with no tracking issue needed: note what was run in the pull request or on the release.
+the last release), **2** (privacy, for the files that changed), **5** (the full suite), the automated part
+of **6** (`python dev/docs_audit.py`: no doc changed since the last release adds a problem) and the dry run
+from **8**, with no tracking issue needed: note what was run in the pull request or on the release.

@@ -224,6 +224,28 @@ Markdown file or the site's own files, and on pull requests from forks: it fails
 (with the file and line) or to a missing heading. A push to `main` publishes the site. Links to other
 websites aren't checked.
 
+### Writing docs
+
+Every doc change follows the rules in the
+[documentation audit](_tools/docs/DOCS-AUDIT.md#rules-for-any-doc-change), which checks them before each
+release. In short:
+
+- **The code is the source of truth.** Read it or run it before you describe it.
+- **No version history in guides.** The CHANGELOGs hold it, through changelog fragments.
+- **No capture history.** Describe behaviour, not anyone's nights, targets, gear or results. A measured
+  result comes from synthetic data in the repository and says how to reproduce it.
+- **Quote what a test checks,** not what one run gave.
+- **Define each term** where it first appears, and use one name for one thing.
+- **Give commands for every system,** with the window's way first for readers who don't use a terminal.
+- **Say what success looks like,** and put prerequisites before the step that needs them.
+- **Plain sentences:** one idea each, capitalised, with a parenthesis only for an aside the reader can skip.
+- **Numbers that help a decision** stay in the guide; methods and measurements go on a methods page.
+- **Every setting has help text** in its tool's `info`.
+
+`python _tools/dev/docs_audit.py` checks what a script can: flags and settings keys against the code,
+settings without help, capture history and missing files. It also measures version history, parentheses
+and long sentences. Run it on a doc change, and don't add problems.
+
 ### Changes that must not change any result
 
 A clean-up, a function moved into astrocore, a long function split: these must leave every output

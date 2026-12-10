@@ -45,6 +45,7 @@ nav = [
     { "Window artwork" = "astrogui/astrogui/ui/art/index.md" },
     { "Synthetic nights" = "docs/synthetic-night.md" },
     { "Release audit" = "docs/release-audit.md" },
+    { "Documentation audit" = "docs/docs-audit.md" },
     { "Notes for AI assistants" = "agents.md" },
   ] },
   { "Changelogs" = [
