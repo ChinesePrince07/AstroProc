@@ -118,9 +118,19 @@ Most development and CI happens on Linux; most users are on Windows. Check what 
 
 ### 6. Docs
 
-Run the [documentation audit](DOCS-AUDIT.md): its automated part (`python dev/docs_audit.py`), then its five
-steps by hand, from following the docs literally in a fresh clone to the line-by-line term and claim check.
-Its findings are sorted and filed like any other. Also check:
+Run the [documentation audit](DOCS-AUDIT.md): its automated part (`python dev/docs_audit.py` and
+`python dev/settings_tables.py --check`), then its six steps by hand, from following the docs literally in
+a fresh clone to the line-by-line term and claim check. Its findings are sorted and filed like any other.
+
+**The citation audit** is part of it (DOCS-AUDIT.md, step 7), and is run in full before every release,
+across every document in the repository:
+
+- every claim of science or number in every document has a numbered citation and a reference;
+- every citation is accurate: each outside reference is checked against the source, and each pinned
+  link to AstroProc's code or tests still backs its claim on the audited commit (and is re-pinned to it);
+- every claim about AstroProc that has code but no test has an open issue for the test.
+
+Also check:
 
 - `python docs/build_site.py` (strict) passes; every page is in the site's `nav`.
 - **READMEs against the program:** each tool's options and commands in its README match `--help`
@@ -178,6 +188,7 @@ The tracking issue gets one comment with these numbers, so the next audit compar
 | Docs: problems | `python dev/docs_audit.py`: the count of `PROBLEM` lines, by kind |
 | Docs: version history, parentheses, long sentences per guide | the table `dev/docs_audit.py` prints (`--json` for the figures) |
 | Docs: steps that failed when followed literally | the documentation audit's step 2 |
+| Docs: citations | the documentation audit's step 7: claims checked, citations checked, claims without a citation, citations that were wrong |
 
 ## The tracking issue
 
@@ -191,7 +202,7 @@ Audited commit: <sha>   Compared with: v<previous>
 - [ ] 3. Structure and code quality (ruff wide, vulture, size, complexity, duplication, boundary, interface, minimums, errors)
 - [ ] 4. Windows and other systems (spawn, paths, encodings, time zones, 3.10, Windows CI)
 - [ ] 5. Tests (full suite, coverage, new features tested)
-- [ ] 6. Docs: DOCS-AUDIT.md (docs_audit.py, followed literally, structure, clarity, term and claim check, writing); site build, READMEs vs --help, user guide, changelogs, roadmap, CONTRIBUTING vs AGENTS
+- [ ] 6. Docs: DOCS-AUDIT.md (docs_audit.py, settings_tables.py --check, followed literally, structure, clarity, term and claim check, writing, citation audit); site build, READMEs vs --help, user guide, changelogs, roadmap, CONTRIBUTING vs AGENTS
 - [ ] 7. The AstroProc window (style guide, screenshots, keyboard)
 - [ ] 8. Security, dependencies and the release (pip-audit, licences, workflows, release dry run, fresh setup)
 - [ ] 9. Open issues
@@ -207,5 +218,6 @@ Later:
 
 A patch release carries fixes only, so it gets areas **1** (what changed, and `compare_runs.py` against
 the last release), **2** (privacy, for the files that changed), **5** (the full suite), the automated part
-of **6** (`python dev/docs_audit.py`: no doc changed since the last release adds a problem) and the dry run
+of **6** (`python dev/docs_audit.py`: no doc changed since the last release adds a problem; and every
+claim a changed doc adds carries an accurate citation) and the dry run
 from **8**, with no tracking issue needed: note what was run in the pull request or on the release.

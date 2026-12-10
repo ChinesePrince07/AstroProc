@@ -67,7 +67,7 @@ under *Writing docs*.
 
 ## How it runs
 
-The audit follows six steps, in order. Each finding gets an ID, a kind, the doc and line, and the evidence:
+The audit follows seven steps, in order. Each finding gets an ID, a kind, the doc and line, and the evidence:
 the code, a command and its output, or a test. Findings are sorted like any other
 [release-audit finding](RELEASE-AUDIT.md#sorting-findings):
 
@@ -76,6 +76,9 @@ the code, a command and its output, or a test. Findings are sorted like any othe
 | A documented step that fails: setup, a download, the first run, a command the docs or a message give | **Blocker** |
 | Capture history, personal paths or places | **Blocker** (privacy) |
 | A wrong line: a default, a flag, a folder rule, a file name, a test claim | **Quick fix** |
+| A citation that is wrong: a reference that doesn't say what the doc claims, a wrong author, year, volume or DOI, a dead link, or a pinned line that no longer backs the claim | **Quick fix** |
+| A claim of science or number with no citation | **Quick fix** for a few; **Later** for a page with many |
+| A claim about AstroProc with code but no test behind it | **Later**, as an issue for the test |
 | A setting without help text | **Quick fix** for a few; **Later** for a tool with many |
 | Structure, a rewrite of a section, a new page, a glossary entry | **Later** |
 
@@ -185,6 +188,33 @@ Read for the patterns that make the docs hard to use:
 - the same idea said twice.
 
 The measurements from step 1 point to the worst pages. Read those first.
+
+### 7. Check every citation
+
+Every Markdown document in the repository is in scope: the READMEs, the guides in `_tools/docs`, the
+tool guides, CONTRIBUTING, AGENTS.md, DATA-CREDITS and the interface spec. This step repeats, in full, the
+citation work that rule 11 asks of every change, so that nothing has slipped since the last release.
+
+**Every claim has its citation.** Go through each document line by line, as in step 5, and list every
+claim of science or number: a method, a published value, a measured result, a number, a stated limit.
+Each one needs a marker, `[n]`, and an entry under `## References`. A claim without one is a finding.
+`dev/docs_audit.py` (step 1) already reports markers and entries that don't match; this step finds the
+claims that have no marker at all.
+
+**Every citation is accurate.** For each entry under `## References`:
+
+- **An outside source:** open it. Check the authors, year, title, journal, volume, pages and DOI or arXiv
+  number against the publisher's page, ADS or arXiv, and check that the source says what the doc claims
+  it says. A dead link, a wrong detail or a source that doesn't support the claim is a finding.
+- **AstroProc's own code and tests:** open each pinned link (`…/blob/<commit>/<path>#Lx-Ly`). Check that
+  the lines still back the claim at that commit, and that the claim still holds on the commit being
+  audited: the code may have changed since. When it still holds, re-pin the link to the audited commit
+  so that the next audit starts from it. When it no longer holds, the doc is wrong: a finding.
+- **A claim with code but no test** says so in its entry. Check that its issue is still open; when the
+  test has been written since, cite it.
+
+Record the counts for the [measurements](RELEASE-AUDIT.md#measurements): claims checked, citations
+checked, claims without a citation, and citations that were wrong.
 
 ## What the audit leaves behind
 

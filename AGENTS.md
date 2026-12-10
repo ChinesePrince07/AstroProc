@@ -122,7 +122,7 @@ only after the audit's blockers and quick fixes have merged (`_tools/docs/RELEAS
 to run one:
 
 - **Follow that page's areas in order** and tick them off in the `Release audit: v<version>` tracking issue.
-- **Area 6 is the documentation audit** (`_tools/docs/DOCS-AUDIT.md`): `dev/docs_audit.py`, then following the docs literally in a fresh clone and the line-by-line term and claim check. Write its issues in neutral terms: no reader quotes, names or libraries.
+- **Area 6 is the documentation audit** (`_tools/docs/DOCS-AUDIT.md`): `dev/docs_audit.py`, then following the docs literally in a fresh clone, the line-by-line term and claim check, and the citation audit (every claim cited, every citation checked, in every document). Write its issues in neutral terms: no reader quotes, names or libraries.
 - **File one issue per finding,** labelled `audit` plus the tool and `bug` or `enhancement`, and sorted as a
   blocker, a quick fix or later. Fix blockers and quick fixes in pull requests of their own; leave the rest
   as issues.
