@@ -71,3 +71,13 @@ def test_dng_reads_as_a_camera_raw(tmp_path):
         assert ex["timestamp"] == "2026-08-12T17:49:30.250" and ex["exposure_s"] == 0.004 and ex["iso"] == 200
         assert ex["camera"] == "Canon EOS Sample" and ex["focal_mm"] == 200
         assert abs(ex["gps"]["lat"] - 64.1417) < 1e-4 and abs(ex["gps"]["lon"] + 21.9266) < 1e-4
+
+
+def test_a_sample_run_on_a_copy_uses_the_sample_gear_and_site():
+    """run_samples.py --library <a copy elsewhere> still gives the tools sample_gear.json and sample_site.json
+    from sample_data: beside the copy there are none, and astroplan stopped with "no gear setups yet"."""
+    import run_samples
+    env = run_samples.sample_env()
+    here = Path(run_samples.__file__).resolve().parent
+    assert Path(env["ASTRO_GEAR"]) == here / "sample_gear.json" and Path(env["ASTRO_GEAR"]).is_file()
+    assert Path(env["ASTRO_SITE"]) == here / "sample_site.json" and Path(env["ASTRO_SITE"]).is_file()

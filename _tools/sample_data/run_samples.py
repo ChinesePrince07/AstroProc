@@ -49,6 +49,13 @@ def python_for(tool: str) -> str:
     return sys.executable
 
 
+def sample_env() -> dict:
+    """The tools' environment for a sample run: the sample's own gear and site files, from this folder, wherever
+    the library is (--library may be a copy elsewhere)."""
+    return dict(os.environ, ASTRO_GEAR=str(HERE / "sample_gear.json"), ASTRO_SITE=str(HERE / "sample_site.json"),
+                PYTHONUTF8="1")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--library", default=str(HERE / "library"))
@@ -58,8 +65,7 @@ def main() -> int:
     if not lib.is_dir():
         print(f"No sample library at {lib}: run  python sample_data/make_sample_data.py  first.")
         return 2
-    env = dict(os.environ, ASTRO_GEAR=str(lib.parent / "sample_gear.json"), ASTRO_SITE=str(lib.parent / "sample_site.json"),
-               PYTHONUTF8="1")
+    env = sample_env()
     failed = []
     for tool in [t.strip() for t in a.only.split(",") if t.strip()]:
         if tool not in TOOLS:
