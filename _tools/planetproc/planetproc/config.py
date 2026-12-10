@@ -23,10 +23,10 @@ DEFAULTS: dict = {
     "general": {
         "root": None,                  # photo library; normally given with --root
         "output_dir": "_processed",    # shared output folder (name under the library, or an absolute path)
-        # Planets recognised from folder or file names (case-insensitive).
-        "targets": ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"],
-        # Folder-name globs never scanned for captures (previous tool outputs, etc.).
-        "skip_dirs": ["_processed", "_tools", "pipp_*", "AS_P*", "logs", "Temp", "RS_*", "WJ_*"],
+        "targets": ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"],  # planet names looked for
+                                       # in folder names (case-insensitive): a capture sits under one of these
+        "skip_dirs": ["_processed", "_tools", "pipp_*", "AS_P*", "logs", "Temp", "RS_*", "WJ_*"],  # folders never
+                                       # searched for captures (* matches any letters): other programs' outputs
         "calibration_dirs": ["Cameras"],   # folders holding darks/bias/flats (searched recursively)
         "work_dir": None,              # temp folder for frame crops (default: system temp)
         "workers": 1,                  # captures processed in parallel (each needs ~0.5-1.5 GB RAM)
@@ -35,15 +35,18 @@ DEFAULTS: dict = {
         "use_horizons": True,          # planet sizes from JPL Horizons (cached); False: the built-in ephemeris
     },
     # Grouping of still-image bursts (phone / DSLR JPG sequences) into one capture.
-    "burst": {"max_gap_s": 8.0, "min_frames": 8},
+    "burst": {
+        "max_gap_s": 8.0,              # still files further apart than this start a new capture
+        "min_frames": 8,               # fewer still files than this in a group are not a capture
+    },
     "detect": {
         "min_diameter_px": 12,         # smaller blobs are not treated as a planet
         "dark_capture_snr": 8.0,       # peak/noise below this -> capture is a dark / empty
     },
     "calibration": {
-        "use_darks": True,
+        "use_darks": True,             # subtract a dark (or bias) of the same camera, size, gain and exposure
         "max_exposure_mismatch": 0.15,  # relative
-        "hot_pixel_sigma": 6.0,
+        "hot_pixel_sigma": 6.0,        # hot pixels in the dark (or the frames' median) this far above their neighbours
         "max_dark_frames": 200,         # frames combined into a master dark, bias or flat
         "use_flats": True,              # divide by a flat of the same camera and frame size (raw captures)
         "flat_max_days": 0.0,           # a flat from another session up to this many days away (0: same session only)
@@ -53,17 +56,18 @@ DEFAULTS: dict = {
         "preselect_fraction": 0.6,     # globally best fraction kept for local ranking
         "keep_fraction": "auto",       # share of frames each point keeps: 'auto' (by the frame count, more when
                                        # the seeing was even), or a share (0.5) or percentage (50) to set it
-        "min_frames": 20,
-        "max_frames": 1500,
-        "local_align": True,
+        "min_frames": 20,              # at least this many frames stacked (of a capture that has them)
+        "max_frames": 1500,            # at most this many frames stacked per alignment point
+        "local_align": True,           # alignment points over the disc (true: when the disc is 60 px or more;
+                                       # 'force': always; false: one shift per frame)
         "split_alignment": False,      # alignment points on Bayer frames measured on half the pixels, stacked on
                                        # the other half: no noise aligned onto itself (an honest noise image),
                                        # at a little detail (the truth test: 0.01-0.03 more error)
         "ap_size": "auto",             # alignment-point box size in px, or 'auto'
         "drizzle": "auto",             # 1.0, 1.5, 2.0 or 'auto' (1.0: the camera's own resolution)
         "max_rotation_smear_px": 0.8,  # limit capture window so planet rotation blurs < this
-        "reference_frames": 25,
-        "sigma_clip": 2.8,
+        "reference_frames": 25,        # the best frames averaged into the reference the others are aligned to
+        "sigma_clip": 2.8,             # not used: the stacker keeps the best frames rather than clipping (#147)
     },
     # Combined results: a night's captures of one planet at one image scale stacked together.
     "combine": {
@@ -91,8 +95,8 @@ DEFAULTS: dict = {
                                        # axis), counted as a blur against a stack's fine detail
         "timelapse": True,             # also a rotation timelapse (timelapse.gif, timelapse/frame_NNN.png)
         "timelapse_step_deg": 3.0,     # a frame every this many degrees of the planet's rotation
-        "timelapse_max_frames": 60,
-        "timelapse_fps": 8.0,
+        "timelapse_max_frames": 60,    # at most this many timelapse frames
+        "timelapse_fps": 8.0,          # timelapse.gif's frames per second
     },
     "post": {
         "rgb_align": True,             # line up red and blue on green (atmospheric dispersion)
@@ -308,6 +312,19 @@ def _helps() -> dict:
     return comments(Path(__file__))
 
 
+# Help for each entry of a section whose keys are names (a camera, a planet), which can't carry a comment of their own
+_ENTRY_HELP = {
+    "cameras": "a known camera: 'match' holds words that name it in a capture's header (SER instrument, the capture "
+               "settings' Camera); 'bayer' is the colour pattern of its raw AVIs, which don't say. Its pixel size "
+               "comes from the gear file",
+    "planets": "rotation_period_h, in hours, sets how long a capture can run before the planet's turn smears detail, "
+               "and drives the combined and derotated results; wb_target is the R:G:B ratio for the disc's median "
+               "colour, used when the planet has no published true colour (or with white_balance = reference and "
+               "no reference for this planet); max_black caps the finish's black point as a share of the globe's "
+               "brightness",
+}
+
+
 def describe_settings() -> list[dict]:
     """Flat list of settings with types, defaults, a help line and (for some) the allowed values, for
     a GUI to build a form."""
@@ -317,8 +334,8 @@ def describe_settings() -> list[dict]:
         for key, val in items.items():
             k = f"{section}.{key}"
             d = {"key": k, "default": copy.deepcopy(val), "type": _type_name(k, val)}
-            if helps.get((section, key)):
-                d["help"] = helps[(section, key)]
+            if helps.get((section, key)) or section in _ENTRY_HELP:
+                d["help"] = helps.get((section, key)) or _ENTRY_HELP[section]
             if k in CHOICES:
                 d["choices"] = list(CHOICES[k])
             out.append(d)

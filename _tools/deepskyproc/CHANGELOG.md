@@ -3,6 +3,10 @@
 Results are never overwritten: every run writes its own stamped folder
 (`<night>_processed-YYYYMMDD-HHMM_v<version>`, since 0.12 the first run too).
 
+## 1.0.6
+
+- Every setting now has a line of help, so the Settings tab's About column explains them all. Before, 9 had none: `general.target_match`, `general.target_exclude`, `inventory.contact_sheets`, the `outputs` and `jpeg_quality` of stack and integrate, and `finish.tiff16` and `finish.jpeg_quality`. `outputs.jpeg` is marked as not read (#148).
+
 ## 1.0.5
 
 - A paused run's resume command (after a review or a gear check) now starts with the Python that runs deepskyproc, for example `.venv\Scripts\python.exe -m deepskyproc run ...`, so it can be pasted as printed. Before, it started with a bare `deepskyproc`, which the one-click setup does not install. Needs astrocore 1.1.8.

@@ -295,3 +295,9 @@ if __name__ == "__main__":
             traceback.print_exc()
     print("ALL OK" if not bad else f"{bad} FAILED")
     sys.exit(1 if bad else 0)
+
+
+def test_every_setting_has_help():
+    """The Settings tab's About column comes from each setting's help: none may be blank (#120)."""
+    missing = [s["key"] for s in config.describe_settings() if not s.get("help")]
+    assert not missing, missing

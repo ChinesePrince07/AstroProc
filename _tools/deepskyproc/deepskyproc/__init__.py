@@ -5,7 +5,7 @@ are in astrocore (_tools\\astrocore); deepskyproc keeps its command line, settin
 and multi-night integration. The old module names (deepskyproc.frames, deepskyproc.stack ...)
 still work: they are the astrocore modules.
 """
-__version__ = "1.0.5"
+__version__ = "1.0.6"
 
 
 def _find_astrocore() -> bool:

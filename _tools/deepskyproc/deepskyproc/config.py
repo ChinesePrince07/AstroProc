@@ -48,6 +48,23 @@ EXTRA_HELP = {
                                "image scale against the gear setup's (pauses when more than 10 % off)",
     "general.target_mode": '"catalogue": target folders are named by a catalogue designation (target_match); '
                            '"any": every top-level library folder with raw files is a target',
+    "general.target_match": "folder names that are targets (regular expressions, case-insensitive): a catalogue "
+                            "designation at the start, e.g. M42, NGC 7000, IC 434, Sh2-155",
+    "general.target_exclude": "folder names that are never targets, even when they match (regular expressions, "
+                              "case-insensitive): comets, eclipses, the Moon, the planets and the Sun, which have "
+                              "tools of their own",
+    "inventory.contact_sheets": "write contact sheets (a thumbnail of every frame with its class) for the review "
+                                "after the inventory",
+    "stack.outputs": "files written for each stack: float32 (stack_float32.tif, for other programs), fits "
+                     "(stack.fits with its header), tiff16 (preview.tif beside the preview JPEG); jpeg is not read: "
+                     "the preview JPEGs are always written (#148)",
+    "stack.jpeg_quality": "JPEG quality of the stack's preview pictures (1-100)",
+    "integrate.outputs": "files written for each integration: float32 (combined_float32.tif), fits (combined.fits), "
+                         "tiff16 (preview.tif beside the preview JPEG); jpeg is not read: the preview JPEGs are "
+                         "always written (#148)",
+    "integrate.jpeg_quality": "JPEG quality of the integration's preview pictures (1-100)",
+    "finish.tiff16": "also write each finished picture as a 16-bit TIFF beside its JPEG",
+    "finish.jpeg_quality": "JPEG quality of the finished pictures (1-100)",
 }
 
 

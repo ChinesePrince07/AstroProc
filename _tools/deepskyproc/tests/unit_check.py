@@ -147,8 +147,8 @@ def test_astrocore():
     check("settings unchanged", config.DEFAULTS == astrocore.defaults.DEFAULTS
           and config.DEFAULTS is not astrocore.defaults.DEFAULTS)
     d = config.describe_settings()
-    check("settings described with help", sum(1 for x in d if x.get("help")) > 0.8 * len(d),
-          f"{sum(1 for x in d if x.get('help'))} of {len(d)}")
+    check("every setting has help (the Settings tab's About column, #120)", all(x.get("help") for x in d),
+          f"without: {[x['key'] for x in d if not x.get('help')]}")
     check("choices for fixed values", any(x["key"] == "general.target_mode" and x.get("choices") for x in d))
     import re
     need = re.search(r'"astrocore>=([\d.]+)"', (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())
