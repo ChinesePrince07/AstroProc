@@ -18,6 +18,22 @@ def _crash_log(text: str) -> str:
     return str(p)
 
 
+def pyside_missing(error: object, frozen: bool | None = None, platform: str | None = None) -> str:
+    """What to say when PySide6 won't load, for the system AstroProc runs on (#124). From source, the one-click
+    setup builds astrogui's .venv again: setup.bat on Windows, setup.command on macOS, setup.sh on Linux. A
+    downloaded program has no .venv and no pip to repair, so it says to download it again."""
+    frozen = is_frozen() if frozen is None else frozen
+    platform = sys.platform if platform is None else platform
+    head = f"AstroProc needs PySide6: {error}\n\n"
+    if frozen:
+        need = " On Linux it needs glibc 2.35 or newer (Ubuntu 22.04 or later)." if platform.startswith("linux") else ""
+        return head + ("This download of AstroProc couldn't load its window library. Download it again from the "
+                       f"Releases page on GitHub.{need}")
+    setup = ("setup.bat" if platform.startswith("win") else "setup.command" if platform == "darwin"
+             else "./setup.sh")
+    return head + f"Run the one-click setup again: {setup}, at the top of the AstroProc folder."
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv if argv is None else argv)
     if IS_WINDOWS:
@@ -30,8 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         from PySide6.QtCore import QTimer
         from PySide6.QtWidgets import QApplication, QMessageBox
     except ImportError as e:
-        msg = (f"AstroProc needs PySide6: {e}\n\nRun the one-click setup again (or: py -3.13 -m pip install -r "
-               f"requirements.txt) in the astrogui folder.")
+        msg = pyside_missing(e)
         _crash_log(msg)
         print(msg, file=sys.stderr)
         return 2

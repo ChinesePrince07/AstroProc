@@ -263,5 +263,18 @@ if real:
                 if s.flag == "--from":
                     check(bool(s.choices), f"{name} {cmd} --from has choices")
 
+# ---------------------------------------------------------------- PySide6 missing (#124)
+from astrogui.ui.app import pyside_missing  # noqa: E402
+
+for plat, frozen, want, never in (("win32", False, "setup.bat", "setup.sh"),
+                                  ("darwin", False, "setup.command", "setup.bat"),
+                                  ("linux", False, "./setup.sh", "setup.bat"),
+                                  ("linux", True, "glibc 2.35", "setup"),
+                                  ("win32", True, "Download it again", "glibc")):
+    m = pyside_missing("No module named 'PySide6'", frozen=frozen, platform=plat)
+    check(m.startswith("AstroProc needs PySide6: No module named 'PySide6'") and want in m and never not in m
+          and "py -3" not in m and "pip" not in m,
+          f"the PySide6 message fits {plat}{' (download)' if frozen else ''}: {want!r}")
+
 print("\n" + ("ALL OK" if not fails else f"{len(fails)} FAILED: {fails}"))
 sys.exit(1 if fails else 0)

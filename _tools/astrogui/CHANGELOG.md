@@ -2,6 +2,10 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.4.2
+
+- When AstroProc can't load PySide6, its message now fits the system: it names setup.bat on Windows, setup.command on macOS and ./setup.sh on Linux. A downloaded program is told to download AstroProc again, and on Linux that it needs glibc 2.35 or newer. Before, every system was told to run `py -3.13 -m pip ...`, which exists only on Windows.
+
 ## 1.4.1
 
 - Continue and the review text understand the new resume commands, which start with `python -m <tool>`, so a paused run's message still shows without its command line.
