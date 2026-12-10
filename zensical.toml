@@ -23,6 +23,7 @@ extra_css = ["docs/site.css"]           # _tools/docs/site.css
 nav = [
   { "Home" = "index.md" },
   { "Using AstroProc" = [
+    { "Installing AstroProc" = "docs/install.md" },
     { "User guide" = "docs/user-guide.md" },
     { "The AstroProc window" = "astrogui/index.md" },
   ] },

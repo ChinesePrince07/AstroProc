@@ -2,6 +2,10 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.4.4
+
+- The Help tab lists a new page, **Installing AstroProc**, after the README. The documents for contributors (the roadmap, the tool interface spec and the UI style guide) now come after the ones a user needs.
+
 ## 1.4.3
 
 - The Run tab's **Workers** box now explains workers for the selected tool, using that tool's own `--workers` help. For planetproc, for example, a worker is one capture processed in parallel. Before, every tool showed deep-sky's stacking note. Tools that take no workers (solarproc, lunarproc) still grey it out and say why.

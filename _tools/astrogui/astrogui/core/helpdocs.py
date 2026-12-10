@@ -21,13 +21,15 @@ from .paths import is_frozen
 # (title, path relative to the suite root). Order is the order in the Help tab.
 SUITE_DOCS: list[tuple[str, str]] = [
     ("User guide", "docs/USER-GUIDE.md"),
-    ("Getting started (README)", "README.md"),
+    ("About AstroProc (README)", "README.md"),
+    ("Installing AstroProc", "docs/INSTALL.md"),
     ("The AstroProc window", "astrogui/README.md"),
-    ("Tool interface spec", "astro-pipeline-interface.md"),
-    ("Roadmap", "ROADMAP.md"),
-    ("Contributing", "CONTRIBUTING.md"),
-    ("UI style guide", "docs/UI-STYLE-GUIDE.md"),
     ("Data credits", "DATA-CREDITS.md"),
+    # for contributors, after what a user needs
+    ("Contributing", "CONTRIBUTING.md"),
+    ("Roadmap", "ROADMAP.md"),
+    ("Tool interface spec", "astro-pipeline-interface.md"),
+    ("UI style guide", "docs/UI-STYLE-GUIDE.md"),
 ]
 # Suite documents kept at the top of the AstroProc folder (the repository's root, one level above
 # _tools) rather than in _tools itself.

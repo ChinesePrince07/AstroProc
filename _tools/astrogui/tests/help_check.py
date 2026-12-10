@@ -46,7 +46,9 @@ check(helpdocs.find_doc("ROADMAP.md", tools) == bundled / "ROADMAP.md",
       "only the top-level documents are looked for above _tools")
 
 titles = [d.title for d in helpdocs.suite_docs(tools)]
-check(titles[0] == "User guide" and "Getting started (README)" in titles, f"suite documents listed in order ({titles})")
+check(titles[:3] == ["User guide", "About AstroProc (README)", "Installing AstroProc"]
+      and titles.index("Tool interface spec") > titles.index("Contributing"),
+      f"suite documents listed in order, the user's first and the interface spec with the contributors' ({titles})")
 check(all(d.path.is_file() for d in helpdocs.suite_docs(tools)), "every listed suite document exists")
 
 td = helpdocs.tool_docs("cometproc", tools / "cometproc")
