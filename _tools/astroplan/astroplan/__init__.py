@@ -1,6 +1,6 @@
 """astroplan: when and how to photograph a target (comets, asteroids, planets, the Moon, deep-sky
 objects) from your site with your gear. Built on astrocore; the planner began as cometproc's."""
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 
 def _find_astrocore() -> bool:

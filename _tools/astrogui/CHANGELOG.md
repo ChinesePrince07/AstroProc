@@ -2,6 +2,10 @@
 
 AstroProc (the window, `_tools/astrogui`). Newest first.
 
+## 1.4.6
+
+- The window's guide is split in two. [The AstroProc window](README.md) is about using it, one section for each part of the window. [Developing the AstroProc window](DEVELOPING.md) says how tools are found and run, how the program is built, and what the tests check. The Help tab lists the new page, and each tool's "how it works" page beside its README. The tour's links open the section about the part of the window they show.
+
 ## 1.4.5
 
 - The Help tab lists three new pages after the install guide: **Library folders** (how each tool finds your photos), **Troubleshooting** and the **Glossary**.

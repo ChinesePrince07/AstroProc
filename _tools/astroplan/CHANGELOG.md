@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- **Fix** ([#177](https://github.com/mayersjd/AstroProc/issues/177)): identify the lunar eclipse shadow enlargement as Chauvenet's convention and document the 1.7-degree candidate limit. Predictions are unchanged.
+
 ## 1.1.0
 
 - **New** ([#84](https://github.com/mayersjd/AstroProc/issues/84)): `astroplan untracked` works out how
