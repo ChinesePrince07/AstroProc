@@ -33,12 +33,13 @@ SUITE_DOCS: list[tuple[str, str]] = [
     ("Roadmap", "ROADMAP.md"),
     ("Tool interface spec", "astro-pipeline-interface.md"),
     ("UI style guide", "docs/UI-STYLE-GUIDE.md"),
+    ("Developing the AstroProc window", "astrogui/DEVELOPING.md"),
 ]
 # Suite documents kept at the top of the AstroProc folder (the repository's root, one level above
 # _tools) rather than in _tools itself.
 ROOT_DOCS = {"README.md", "CONTRIBUTING.md", "DATA-CREDITS.md", "CODE_OF_CONDUCT.md", "SECURITY.md"}
 # Documents each tool may have, in its own folder.
-TOOL_DOCS: list[tuple[str, str]] = [("README", "README.md"), ("Changelog", "CHANGELOG.md")]
+TOOL_DOCS: list[tuple[str, str]] = [("README", "README.md"), ("How it works", "HOW-IT-WORKS.md"), ("Changelog", "CHANGELOG.md")]
 
 MARKDOWN_SUFFIXES = (".md", ".markdown")
 

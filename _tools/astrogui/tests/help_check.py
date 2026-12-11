@@ -80,5 +80,19 @@ check(helpdocs.resolve_link(top, None, "_tools/docs/USER-GUIDE.md", tools) == gu
 check(helpdocs.resolve_link(guide, tools, "../../README.md", tools) == top,
       "a link from a guide in _tools up to the top-level README")
 
+# the repository's own suite documents all exist, and each tool's "how it works" page is listed with it
+real = Path(__file__).resolve().parents[2]
+for _t, rel in helpdocs.SUITE_DOCS:
+    check(helpdocs.find_doc(rel, real) is not None, f"the suite document {rel} exists")
+tf = Path(tempfile.mkdtemp()) / "sometool"
+tf.mkdir()
+for n in ("README.md", "HOW-IT-WORKS.md", "CHANGELOG.md"):
+    (tf / n).write_text("# x\n")
+check([d.title for d in helpdocs.tool_docs("sometool", tf)] == ["README", "How it works", "Changelog"],
+      "a tool's README, how-it-works page and changelog are listed, in that order")
+(tf / "HOW-IT-WORKS.md").unlink()
+check([d.title for d in helpdocs.tool_docs("sometool", tf)] == ["README", "Changelog"],
+      "a tool without a how-it-works page lists the other two")
+
 print("\n%s" % ("PASSED" if not fails else "FAILED: %d" % len(fails)))
 sys.exit(1 if fails else 0)

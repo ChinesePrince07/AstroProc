@@ -74,6 +74,7 @@ problem it finds.
   [glossary](_tools/docs/GLOSSARY.md) explains the words the guides use. It and every tool's guide can also be read inside AstroProc, in the **Help** tab (F1).
 - The guide for each tool, linked in the table above.
 - [The AstroProc window](_tools/astrogui/README.md): every tab and button.
+- [Developing the AstroProc window](_tools/astrogui/DEVELOPING.md): how the window finds and runs the tools, the build, and its tests.
 - Questions and pictures to share: [Discussions](https://github.com/mayersjd/AstroProc/discussions).
   Bugs and ideas: [Issues](https://github.com/mayersjd/AstroProc/issues).
 - To help, read [`CONTRIBUTING.md`](CONTRIBUTING.md). The most useful help is real frames from cameras

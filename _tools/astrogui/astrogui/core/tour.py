@@ -49,7 +49,7 @@ STEPS: tuple[Step, ...] = (
          "Each tool processes one kind of target: deep sky, planets, comets, eclipses, the Sun and the Moon, plus "
          "a planner. Pick one here and the tabs follow it. A tool shown in red needs attention: pick it to see "
          "why and what to do.",
-         (WINDOW, "Using it"), "The AstroProc window"),
+         (WINDOW, "The tool list"), "The AstroProc window"),
     Step("run", "tab:Run", "Run a tool",
          "Choose the folder to process, your gear setup and your site, then press **Run now**. **Add to queue** "
          "lines up several runs instead.\n\nThe tool finds its frames by itself, and your photos are never "
@@ -58,11 +58,11 @@ STEPS: tuple[Step, ...] = (
     Step("settings", "tab:Settings", "Settings",
          "The selected tool's settings, each with its default. Most nights need no changes. When you do change "
          "something, save it as a profile to use again.",
-         (WINDOW, "Using it"), "The AstroProc window"),
+         (WINDOW, "The Settings tab"), "The AstroProc window"),
     Step("queue", "tab:Queue", "Queue",
          "Runs waiting, running and finished. Start the queue and leave it: each run starts when the one before "
          "it is done. Click a run to see its log again.",
-         (WINDOW, "Using it"), "The AstroProc window"),
+         (WINDOW, "The Queue tab"), "The AstroProc window"),
     Step("progress", "progress", "Watch a run",
          "A run shows here: its stages light up as it goes, with the log underneath. Some runs stop to let you "
          "check what they found, such as the frames they will use. Look, then press **Continue**.",
@@ -82,7 +82,7 @@ STEPS: tuple[Step, ...] = (
     Step("site", "tab:Site", "Your site",
          "Where you observe from. The tools and the planner use it for where things are in the sky and when. "
          "It is kept on this computer only.",
-         (WINDOW, "Using it"), "The AstroProc window"),
+         (WINDOW, "The Site tab"), "The AstroProc window"),
     Step("help", "tab:Help", "Help (F1)",
          "The user guide and every tool's README, readable here without the internet. The same pages are on the "
          "docs website, with search. If something goes wrong, **Check setup** in the toolbar finds the cause "

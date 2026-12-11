@@ -49,6 +49,7 @@ nav = [
     { "Roadmap" = "roadmap.md" },
     { "The pipeline interface" = "astro-pipeline-interface.md" },
     { "UI style guide" = "docs/ui-style-guide.md" },
+    { "Developing the window" = "astrogui/developing.md" },
     { "Window icons" = "astrogui/icons/index.md" },
     { "Window artwork" = "astrogui/astrogui/ui/art/index.md" },
     { "Synthetic nights" = "docs/synthetic-night.md" },

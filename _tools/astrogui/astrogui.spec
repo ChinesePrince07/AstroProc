@@ -14,7 +14,8 @@ _TOOLS = os.path.abspath(os.path.join(SPECPATH, ".."))
 _ROOT = os.path.dirname(_TOOLS)
 _HELP = [(os.path.join(_TOOLS, f), d) for f, d in [
     ("docs", "help/_tools/docs"), ("astro-pipeline-interface.md", "help/_tools"),
-    ("ROADMAP.md", "help/_tools"), (os.path.join("astrogui", "README.md"), "help/_tools/astrogui")]]
+    ("ROADMAP.md", "help/_tools"), (os.path.join("astrogui", "README.md"), "help/_tools/astrogui"),
+    (os.path.join("astrogui", "DEVELOPING.md"), "help/_tools/astrogui")]]
 _HELP += [(os.path.join(_ROOT, f), "help") for f in ("README.md", "CONTRIBUTING.md", "DATA-CREDITS.md")]
 # the window's pictures: the app icon (every window's) and the tool, button and status icons (ui/look.py)
 _ART = [(os.path.join(SPECPATH, "icons", "AstroProc.ico"), "icons"),
