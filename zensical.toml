@@ -36,6 +36,7 @@ nav = [
     { "planetproc: planets" = "planetproc/index.md" },
     { "planetproc: how it works" = "planetproc/how-it-works.md" },
     { "cometproc: comets" = "cometproc/index.md" },
+    { "cometproc: how it works" = "cometproc/how-it-works.md" },
     { "eclipseproc: eclipses" = "eclipseproc/index.md" },
     { "eclipseproc: how it works" = "eclipseproc/how-it-works.md" },
     { "solarproc: the Sun" = "solarproc/index.md" },
