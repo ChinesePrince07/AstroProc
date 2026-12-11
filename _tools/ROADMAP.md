@@ -525,8 +525,6 @@ a fuller description (and, when it becomes *queued*, its issue). A few may partl
 - **idea (tier 1, effort S): a space check before a run**, from the output size of earlier runs.
 - **idea (tier 2, effort S): an update notice** when `main` has moved on, with a button that pulls and runs
   setup, and a "What's new" page from the changelogs.
-- **an untracked-exposure calculator** (#84) in astroplan (the 500 and NPF rules) for the gear file's lenses
-  and cameras.
 - **idea (tier 2, effort S): a red night mode** for the window, for using the Planner at the telescope.
 - **idea (tier 1, effort S-M): a camera clock check**: the EXIF times against the Sun's, Moon's or a planet's
   measured position, warning when the clock is off and offering the offset (`--clock-offset`).

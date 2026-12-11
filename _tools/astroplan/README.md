@@ -108,6 +108,7 @@ targets are always included and marked `*`.
 | `run --root DIR` | plan every target on the watch list |
 | `eclipses` | lunar and solar eclipses ahead (`--start`, `--months`, default 24), worked out for your site, with a chart of each one you can see |
 | `shoot` | a shooting plan for the eclipse on one date (`--date`): what to photograph when, the solar filter off and on, exposures for your gear (`--gear` or `--f-ratio`, `--iso`), times also on your camera's clock (`--clock-offset`); offline |
+| `untracked` | how long an untracked (fixed-tripod) exposure can be before the stars trail, by the 500 rule and the NPF rule, for a gear setup (`--setup NAME`) or for numbers you give (`--focal`, `--fnumber`, `--pixel-um`); `--dec DEG` for another part of the sky |
 | `update` | download the comet and asteroid orbit lists from JPL now (`sky` does it when they are a day old) |
 | `serve` | the live planner behind AstroProc's Planner tab (JSON requests on stdin, answers on stdout) |
 | `init-config FILE` | write every setting with its default (edit it, then pass it with `--config`) |
@@ -132,6 +133,39 @@ did in `cometproc plan`. `sky` adds:
 
 Exit codes: 0 ok · 1 nothing to plan (empty watch list) · 2 bad arguments (unknown target, no
 site) · 4 a target failed, or `update` couldn't reach JPL.
+
+## Untracked exposures
+
+Without a tracking mount a star trails once the exposure is long enough. `untracked` gives the two
+usual limits, for a setup from the gear file or for numbers you give:
+
+```powershell
+.venv\Scripts\python.exe -m astroplan untracked --setup "200 mm lens"
+.venv\Scripts\python.exe -m astroplan untracked --focal 24 --fnumber 2.8 --pixel-um 4.3 --dec 40
+```
+
+```
+200 mm lens: 200 mm, f/2.8, 4.3 um pixels, the celestial equator (the worst case)
+  500 rule: 2.5 s
+  NPF rule: 1.1 s
+```
+
+- The **500 rule** is the old rough one: 500 / focal length, in seconds. That is the full-frame form;
+  with a crop sensor the usual variant is 500 / (crop factor x focal length), which is shorter by the
+  crop factor.
+- The **NPF rule** also uses the aperture and the pixel pitch, (35 x N + 30 x p) / f, so a fine-pitch
+  camera behind a fast lens gets a shorter exposure.
+- `--dec DEG` is the declination of that part of the sky: a star there moves cos(declination) times
+  as fast, so its NPF exposure is that much longer. Without `--dec` the celestial equator is used,
+  which is the worst case. The 500 rule does not use the declination.
+
+Both rules are about a star staying on one pixel. For one particular target, and how much trailing
+you will accept, the plan already works out `max_exp_fixed_s`. `untracked` writes no files: it
+prints the two numbers.
+
+`--json` puts the two exposures in `run_start` and `run_done` events on stdout (as `five_hundred_s`
+and `npf_s`), for AstroProc; the human lines above then go to stderr. `untracked` reads no settings
+file, so it takes no `--config`.
 
 ## Framing preview
 
@@ -413,6 +447,10 @@ comments.
   - a framing over a stand-in sky image (a new angle downloads nothing), offline without one;
   - the camera's view the right way up at 0° and 90° (a stand-in image marked north and east);
   - the command line and the `serve` op.
+
+- **`tests/test_untracked.py`**: the 500 and NPF rules against their formulas by hand (24 mm f/2.8 on
+  4.3 um: 9.5 s at the equator, twice that at declination 60°), the command with a gear setup and
+  with numbers given directly, and the arguments it refuses.
 
 - **`tests/test_shoot.py`** checks eclipse shooting plans and the aperture requirement.
   The Dallas CLI checks use the site's time zone regardless of the host's time zone.
