@@ -1,194 +1,305 @@
-# lunarproc — automated lunar processing
+# Lunar processing (lunarproc)
 
-Hands-off lucky imaging for the Moon. Point it at your photo library and it finds every Moon
-capture, calibrates, stacks, sharpens and finishes it, reports the Moon's phase, libration and
-colongitude, assembles close-ups taken one after another into a full-disc mosaic, and combines a mono
-camera's red, green and blue captures into colour. Originals are never modified and earlier results
-are never overwritten.
+Lunar processing turns videos and bursts of photos of the Moon into one sharp picture each. It finds
+every Moon capture in your photo library, calibrates and stacks it, sharpens and finishes it, and reports
+the Moon's phase, libration and colongitude. It joins close-ups taken one after another into a picture of
+the whole disc, and combines a mono camera's red, green and blue captures into colour. It is for anyone
+who films or photographs the Moon through a telescope or a long lens.
 
-lunarproc follows the shared tool interface (`astro-pipeline-interface.md`), so **AstroProc** runs it
-like the other tools. Your gear (camera, telescope, Barlow or reducer, diagonal, filters) comes from
-the shared gear file that AstroProc's **Gear** tab edits, and lunarproc checks it against every
-capture.
+How each step works, with its sources and the tests that check it, is in
+[How lunar processing works](HOW-IT-WORKS.md). The words used here are in the
+[glossary](../docs/GLOSSARY.md).
 
-## Setup (Windows, once)
+## Before you start
 
-Run `setup.bat` (`setup.command` or `./setup.sh` on macOS and Linux) in the AstroProc folder, or use
-AstroProc's **Set up environment…** for this tool alone. lunarproc also needs
-**astrocore 1.1.1 or newer** next to it in `_tools` (`_tools\astrocore`): the Sun and Moon pipeline
-it shares with solarproc (settings included), the stacker, the frame readers, the gear file, the Moon's ephemeris, disc
-finding, mosaics and colour are astrocore's.
+- **Install AstroProc** and let it set up its tools ([Install](../docs/INSTALL.md)).
+- **Put your captures in a folder whose name says Moon or Lunar**, anywhere in your photo library, such
+  as `Moon/2026-05-26/`. [Library folders](../docs/LIBRARY.md#planets-the-sun-and-the-moon) gives the
+  rules. Darks and flats go in folders named so near the captures.
+- **Describe your gear** in AstroProc's **Gear** tab: the camera, the telescope or lens, any filters, and
+  any Barlow lens, reducer or star diagonal, as a setup. Lunar processing takes the gear only from there,
+  and checks it against every capture [1].
+- **Set your site** in AstroProc's **Site** tab. The Moon's size, libration and drift are then worked out
+  as seen from your site rather than from the Earth's centre, which differ by up to about 2 % and a degree
+  [2].
 
-## Running it
+## Quick start
 
-- **AstroProc**: pick lunarproc, the library folder, and Run.
-- **Command line** (from this folder):
+**In AstroProc:** pick **Lunar processing** on the left, keep **Pause at the review points** on, and press
+**Run now**. The run pauses after the scan so that you can check `catalog.csv`; then press **Continue**.
 
-```bat
-.venv\Scripts\python.exe -m lunarproc run --root D:\Astrophotography --review
-.venv\Scripts\python.exe -m lunarproc run --root D:\Astrophotography --from process
-.venv\Scripts\python.exe -m lunarproc list --root D:\Astrophotography
-.venv\Scripts\python.exe -m lunarproc file D:\Astrophotography\capture.ser --colour mineral
-```
+**From the command line**, in the `_tools/lunarproc` folder:
 
-### Commands and options
-
-| Command | What it does |
+| System | First the scan, then the rest |
 |---|---|
-| `run` | Both stages, `scan` then `process` |
-| `scan` | Stage 1: catalogue the captures (`catalog.csv`, `catalog.json`) |
-| `process` | Stage 2: stack and finish each capture |
-| `list` | The folders, captures and mosaics a run would process, to pick from with `--only` |
-| `file FILE…` | One capture file, or several images as one burst, outside the library |
-| `info` | The tool described as JSON (what AstroProc reads) |
-| `init-config FILE` | Write every setting with its default to a JSON file |
+| Windows | `.venv\Scripts\python.exe -m lunarproc run --root "D:\Astrophotography" --review`, then the command the pause prints |
+| macOS and Linux | `.venv/bin/python -m lunarproc run --root /data/astro --review`, then the command the pause prints |
 
-Options of `run`, `scan` and `process` (`file` and `list` take the ones that apply to them; `--help` after
-any command lists its own):
+**When it has worked**, each capture has a folder of its own, such as
+`_processed/Moon/2026-05-26/<capture>_processed-<date and time>_v<version>/`, with `final.png` in it.
 
-| Option | What it does |
+## What it reads
+
+In folders whose name says Moon, Lunar, Luna, Mond or Lune (`general.targets`) [3]:
+
+- **Videos:** SER, AVI, and MP4 or MOV from a camera or a phone.
+- **Bursts of stills:** JPEG, TIFF, PNG, camera raw (CR2, CR3, NEF, ARW, DNG and others) or FITS files of
+  the same size and exposure, taken within `burst.max_gap_s` of each other. A single raw is a capture too.
+- **FITS cubes:** many frames in one file.
+- **Calibration:** darks, bias frames, flats and flat-darks, in folders named so (`darks`, `flats`,
+  `dark flats`), or marked by SharpCap's frame type or a FITS file's `IMAGETYP`.
+
+Each capture is a **whole disc** (all of the Moon in the frame, at any phase) or a **close-up**. Its filter
+comes from a FITS file's `FILTER`, a SharpCap or FireCapture settings file, or a word of its file name
+that names a colour filter, such as `Moon_221015_R.ser` or `moon_IR685.ser` [4].
+
+## What it does
+
+For each capture [5]:
+
+| Step | What happens |
 |---|---|
-| `--root DIR` | The photo library (Moon folders are found by name) or one folder in it; only ever read |
-| `--out DIR` | The results folder for a single capture (choose it with `--only`) |
-| `--output-dir DIR` | The shared output folder, a name inside the library or an absolute path (default `_processed`) |
-| `--config FILE` | A JSON settings file (see `init-config`) |
-| `--set SECTION.KEY=VALUE` | Change one setting, e.g. `--set finish.terminator_lift=0.3` (repeatable) |
-| `--json` | Events as JSON lines on stdout (for AstroProc) |
-| `--skip-done` | Leave out captures that already have a result (by default each run makes a new stamped folder) |
-| `--overwrite` | Write into a capture's newest result folder instead of a new one |
-| `--only ID` | Process exactly this folder, capture or mosaic (repeatable; ids from `list`), even one `catalog.csv` set to `process = no` |
-| `--match TEXT` | Only captures whose id contains this text, e.g. `2026-05` |
-| `--keep-work` | Keep the temporary frame crops (for debugging) |
-| `--gear-setup SETUP` | The gear setup from the shared gear file; `auto` (default) uses the folder's setup, else the camera's locked one |
-| `--gear-confirmed` | Carry on when a capture's camera or the Moon's measured size disagrees with the gear setup |
-| `--site-name NAME` | Use this saved site (from AstroProc's Site tab) for this run, over the locked one |
-| `--orientation` | `lunar` (the Moon's north up; default), `celestial` (north up, east left) or `as-shot` |
-| `--terminator-lift X` | How far the dim ground near the terminator is brought up: 0 (as it is) to 1 (default 0.5) |
-| `--colour` | A colour camera's capture: `neutral` grey (default), `natural`, `mineral` (raised colour) or `as-shot` |
-| `--saturation X` | How much `mineral` raises the colour (default 3) |
-| `--review` | `run` only: pause after the scan so you can check `catalog.csv` |
-| `--from STAGE` | `run` only: the first stage to run (`scan` or `process`), e.g. to resume after a review |
+| Calibrate | A dark from the same camera, size, gain and exposure, or a bias; hot pixels; a flat from the same session, less its flat-dark, which takes out dust and vignetting. A dusty flat from another session gives a warning. |
+| Stack | A whole disc, a crescent too, is followed frame by frame, and the best frames are kept for each part of the disc. A close-up is aligned on its craters. |
+| Check the gear | The Moon's measured size against the size the setup and the Moon's distance give, crescents too. A mismatch pauses the run. |
+| Sharpen | The blur, measured across the **lit** limb only, is undone as far as the noise allows. The dark limb and the terminator are no edge of the blur. |
+| Lift the terminator | `finish.terminator_lift`, from 0 to 1, lifts the slow fall of the light towards the terminator while each crater keeps its own shading, so that the bright limb and the terminator both read. The night side stays dark. |
+| Contrast | Crater and mare detail are raised by `finish.contrast`. |
+| Colour | For a colour camera: `neutral` grey, `natural` (its faint true colour), `mineral` (that colour raised by `finish.saturation`), or `as-shot`. |
+| Orientation | `lunar` (the Moon's north up), `celestial` (north up, east left) or `as-shot`. |
+| Report | The phase, libration in longitude and latitude, colongitude, the position angles of the axis and the bright limb, the size and the distance, in `report.json`. The lit share is measured too, and a warning asks whether the capture's time is right when it disagrees with the ephemeris. |
 
-## What it finds
+A star diagonal's mirror image is turned back first. The setup's filters decide how a capture is
+processed: IR-pass, red, ND and polarising filters give a grey finish. With no filter in the setup, the
+picture's colour is looked at; deep red alone is a red or IR-pass filter on a colour camera [6].
 
-Folders whose name says **Moon** or **Lunar** (also Luna, Mond, Lune; `general.targets`), and inside
-them:
-
-- videos: SER, AVI (raw or compressed), MP4/MOV from a DSLR or mirrorless camera or a phone;
-- still bursts: JPEG/TIFF/PNG, camera raw (CR2, CR3, NEF, ARW, DNG ...) or FITS files of the same
-  size and exposure, taken within `burst.max_gap_s` of each other; a single raw is a capture too;
-- FITS cubes (many frames in one file);
-- calibration: darks, bias, flats and flat-darks, in folders named so (`darks`, `flats`, `dark
-  flats` ...) or under `Cameras\`, or marked by SharpCap's FrameType or a FITS file's IMAGETYP.
-
-Each capture is looked at once: a **whole disc** (all of the Moon in the frame, at any phase) or a
-**close-up**. Its filter comes from a FITS file's FILTER, a SharpCap or FireCapture settings file
-(`Filter=`), or a word of its file name that names a colour filter (`Moon_221015_R.ser`,
-`moon-blue.ser`, `moon_IR685.ser`).
-
-## What it does with each capture
-
-| step | |
-|---|---|
-| calibrate | a dark (same camera, size, gain, exposure) or bias, hot pixels, and a flat from the same session (less its flat-dark): dust and vignetting taken out; the flat's own dust spots and session checked (`report.json` `flat.check`, a warning for a dusty flat from another session; since 0.2.1) |
-| stack | whole disc: followed frame by frame (a crescent too), the best frames kept per alignment point; close-up: registered on its craters |
-| gear check | the Moon's measured size against the setup's image scale and the ephemeris, crescents too (pauses on a mismatch; `--gear-confirmed` carries on) |
-| sharpen | the blur measured across the **lit** limb (the dark limb and the terminator are no edge of the blur) undone as far as the noise allows |
-| stretch | `finish.terminator_lift` (0 to 1, default 0.5): the light's slow fall-off towards the terminator lifted on a log scale, each crater's own shading kept, so the bright limb and the terminator both read; the night side stays dark |
-| contrast | crater and mare detail (`finish.contrast`) |
-| colour | a colour camera's capture: `neutral` grey (default), `natural` (its faint true colour), `mineral` (that colour raised by `finish.saturation`: the "mineral Moon"), or `as-shot` |
-| orientation | `lunar` (the Moon's north up, from its axis), `celestial` (north up, east left) or `as-shot`; north from `finish.camera_pa_deg`, else from the disc's drift with tracking off (less the Moon's own motion among the stars, about a degree), else from where the lit side lies against the bright limb's position angle (any phase but full) |
-| report | the phase (waxing gibbous, 76 % lit ...), libration in longitude and latitude, colongitude, the axis's and the bright limb's position angles, size and distance, in `report.json`; and the lit share measured against the ephemeris (a warning when they disagree: is the capture's time right?) |
-
-The setup's mirroring (a diagonal) is undone first. The setup's filters decide the processing path:
-IR-pass, red, ND and polariser captures are finished as they are (grey); with no filter in the setup
-the picture's colour is looked at (deep red alone is a red or IR-pass filter on a colour camera).
-
-The **mineral Moon**: the colour channels aligned (the atmosphere's dispersion), balanced so the
-Moon's average is grey, the colour smoothed (colour noise; `finish.colour_smooth_px`, by default
-0.8 px per unit of saturation), then raised by `finish.saturation` (default 3). The brightness isn't
-touched: all of the detail stays.
+**Which way is north:** from `finish.camera_pa_deg` when you give the camera's angle. Otherwise it comes
+from the disc's drift across the frames with the mount's tracking off, less the Moon's own motion among
+the stars. Failing that, it comes from where the lit side lies, at any phase but full [7].
 
 ## Colour from a mono camera
 
-A mono camera's captures through **red, green and blue** filters (and optionally a **luminance** —
-clear, UV/IR-cut — or an **IR-pass** one), taken one after another (each within
-`colour_sets.max_gap_min` of the one before) with the same camera and frame size, are a **colour
-set**. Each channel is processed as a capture of its own (grey), then the channels are registered
-onto the luminance (else green): turned and shifted (field rotation between filters on an alt-az
-mount), then what is left between them taken out by a smoothed optical flow so crater rims don't come
-out coloured. RGB is balanced on the Moon; with L (or IR) the brightness and detail are the
-luminance's and the colour RGB's (`colour_sets.lum_weight`). The set is finished as
-`colour_sets.colour` (`mineral` by default, or `natural`) in `<date>\colour_HHMM-HHMM_processed-...\`.
+A mono camera's captures through red, green and blue filters are a **colour set** when they are taken one
+after another, each within `colour_sets.max_gap_min` of the one before, with the same camera and frame
+size [8]. A luminance (clear, or UV/IR-cut) or an IR-pass capture can be part of the set too.
+
+- Each channel is processed as a capture of its own, in grey.
+- The channels are aligned onto the luminance, else green. They are turned and shifted, which takes out
+  field rotation between filters on an alt-az mount. Then the small warp left between them is taken out,
+  so that crater rims don't come out coloured.
+- The colour is balanced so that the Moon's average is grey. With a luminance (or IR), the brightness and
+  detail are the luminance's and the colour is from red, green and blue (`colour_sets.lum_weight`).
+
+The set is finished as `colour_sets.colour` (`mineral` by default, or `natural`), in
+`<date>/colour_HHMM-HHMM_processed-…/`.
 
 ## Mosaics
 
-Close-ups taken one after another (each within `mosaic.max_gap_min` of the one before) with the
-same camera, frame size and filter are a mosaic. Each panel is processed as a capture, then the
-panels are registered on their overlaps, matched in brightness, blended, checked against the Moon's
-disc from the ephemeris, and finished like a whole disc, in `<date>\mosaic_HHMM-HHMM_processed-...\`.
-A mosaic is turned to north from its lit side (or `finish.camera_pa_deg`).
+Close-ups taken one after another, each within `mosaic.max_gap_min` of the one before, with the same
+camera, frame size and filter, are a **mosaic** [9]. Each panel is processed as a capture. Then the
+panels are aligned on their overlaps, matched in brightness, blended, checked against the Moon's size, and
+finished like a whole disc, in `<date>/mosaic_HHMM-HHMM_processed-…/`. A mosaic is turned to north from
+its lit side, or from `finish.camera_pa_deg`.
 
 ## Lunar eclipses
 
-A capture taken during a lunar eclipse (between its penumbral contacts, the same wherever the Moon is
-up), or in a folder named for an eclipse ("Lunar Eclipse"; not "Solar") within 17 h of one, is **left to
-eclipseproc**,
-which makes the composite of the Earth's shadow and the timelapse: lunarproc says so in a warning
-(log, `report.json`, AstroProc) and the capture's status is `handoff`. Set
+A capture taken during a lunar eclipse, between its first and last penumbral contacts, is **left to eclipse
+processing** (eclipseproc), which makes the composite of the Earth's shadow and the timelapse [10].
+The contacts are the same wherever the Moon is up. A capture in a folder named for a lunar eclipse, within
+17 hours of one, counts too. Such a capture has the status `handoff` in the catalogue, with a warning. Set
 `general.eclipse_frames = process` to stack it here anyway.
 
-## Results
+## What it makes
 
 ```
-_processed\Moon\catalog.csv, catalog.json                      the catalogue (set process = no to leave one out)
-_processed\Moon\<date>\<capture>_processed-<YYYYMMDD-HHMM>_v<version>\
-    final.png, final.tif (16-bit), final.jpg                   the finished picture
-    stack_linear.tif, noise_linear.tif                         the stack and its noise (32-bit float, linear)
-    report.json, session.json                                  what was done, the gear, the limb, the Moon's
-                                                               phase, libration and colongitude
-    session_health.md, .json                                   what happened during the capture (cloud, lost frames, seeing, drift)
-    capture_advice.md, .json                                   what to change next time (f-ratio, exposure, frames)
-_processed\Moon\<date>\mosaic_HHMM-HHMM_processed-...\          a mosaic (also coverage.png)
-_processed\Moon\<date>\colour_HHMM-HHMM_processed-...\          a colour set
+_processed/Moon/catalog.csv, catalog.json            the catalogue (set process = no to leave a capture out)
+_processed/Moon/<date>/<capture>_processed-<date and time>_v<version>/
+    final.png, final.tif, final.jpg                  the finished picture (TIFF: 16-bit)
+    stack_linear.tif, noise_linear.tif               the stack and its noise (32-bit float, linear)
+    report.json, session.json                        what was done, the gear, the limb, the phase,
+                                                     libration and colongitude
+    session_health.md, .json                         what happened during the capture
+    capture_advice.md, .json                         what to change next time
+_processed/Moon/<date>/mosaic_HHMM-HHMM_processed-…/  a mosaic, with coverage.png
+_processed/Moon/<date>/colour_HHMM-HHMM_processed-…/  a colour set
 ```
 
-Set your site in AstroProc's **Site** tab (the shared site file, `astro_site.json`), or
-`general.site_lat` and `site_lon` for lunarproc only (`lunarproc_settings.json` is a profile for that), and the
-Moon's size, libration and drift are worked out as seen from your site rather than from Earth's
-centre (up to about 2 % and a degree apart).
+- **The session health report** follows each capture from its frames: cloud passing, frames where the
+  Moon was lost, the seeing getting worse, and drift across the frame [11]. A close-up has no disc to
+  follow, so it gets no drift. It only reports.
+- **The capture advice** says what to change next time [12]: the focal ratio against the pixel size.
+  A focal ratio 3 to 5 times the pixel size in micrometres samples best; this needs the optic's aperture
+  in the Gear tab. It also covers clipping or a dim Moon, single frames longer than 20 ms, too few frames, and a slow frame rate. It
+  only advises.
 
-## Limitations (0.1)
+## Other commands
 
-- Checked on synthetic data only so far, not yet on real Moon captures. Reports from real data
-  are welcome.
-- No feature labels yet (the roadmap's *report and labels* item), no earthshine HDR, no finish
-  taught from hand-processed pictures (planetproc's `fit`).
-- A colour set must be whole discs or close-ups of the same field; mosaics of colour sets aren't
-  assembled.
-- The Moon's ephemeris is the built-in one (Meeus), offline; Horizons isn't asked.
+- **`list`** shows the folders, captures, mosaics and colour sets a run would process, for picking with
+  `--only`; AstroProc's **Choose…** uses it.
+- **`file FILE…`** processes one capture file, or several images as one burst, from outside the library.
+- **`scan`** and **`process`** run one stage each; **`init-config FILE`** writes every setting with its
+  default.
 
-The **session health report** (since 0.2.2, astrocore 0.44's `health`, shared with planetproc) tells each
-capture as a timeline from its frames' grades, brightness and position: cloud passing, frames where
-the Moon was lost, the seeing worsening or changing steadily, drift across the frame (tracking) and
-jumps; also in `report.json`'s `session_health` and the log. A close-up of the surface has no disc
-to follow, so it gets no drift. It only reports.
+## Options
 
-The **capture advice** (since 0.2.3, astrocore 0.46's `advisor`, shared with planetproc) says what to
-change next time: the f-ratio against the pixel size (3 to 5 times the pixel size in micrometres
-samples best; needs the optic's aperture in the Gear tab; a whole disc that a Barlow would no longer
-fit gets a note that finer sampling needs a mosaic or close-ups) and against the blur the stack
-measured, clipping or a dim Moon (8-bit captures and camera raws), single frames longer than 20 ms,
-few frames and a slow frame rate; in
-`capture_advice.md` / `.json`, `report.json`'s `capture_advice` and the log. Advice only.
+The options of `run`, written from the tool's own help:
+
+<!-- options run: start -->
+| Option | What it does |
+|---|---|
+| `--root DIR` | Photo library (Moon folders are found automatically) or one folder inside it; only ever read (default: general.root in the config) |
+| `--out DIR` | Results folder for a single capture (select it with --only); default <library>/_processed/Moon/<date>/<capture> |
+| `--output-dir DIR` | Shared output folder: a name inside the library or an absolute path (default _processed) |
+| `--config FILE` | JSON settings file (see init-config) |
+| `--json` | JSON-lines events on stdout (for AstroProc) |
+| `--set SECTION.KEY=VALUE` | Change one setting, e.g. --set finish.terminator_lift=0.7 (repeatable; the value is JSON, else text) |
+| `--skip-done` | Leave out captures that already have a result (by default every run processes them again into a new <capture>_processed-<YYYYMMDD-HHMM>_v<version> folder) |
+| `--overwrite` | Write into the newest existing result folder of a capture instead of a new one |
+| `--only ID` | Process exactly this: a folder (Moon/2026-05-01), a capture (Moon/2026-05-01/moon_2130), a mosaic (Moon/2026-05-01/mosaic_2130-2145, with its panels) or a colour set (Moon/2026-05-01/colour_2200-2206, with its channels); a capture named here is processed even if catalog.csv says process = no (repeatable; see the list command) |
+| `--match TEXT` | Only captures whose id contains this text, e.g. 2026-05 |
+| `--keep-work` | Keep the temporary frame crops (for debugging) |
+| `--gear-setup SETUP` | The gear setup from the shared gear file (AstroProc's Gear tab); auto = per capture: the folder's setup, else the camera's locked setup (default auto) |
+| `--site-name NAME` | Use this saved site (a name from AstroProc's Site tab) for this run, over the locked one |
+| `--gear-confirmed` | Carry on when a capture's camera or the Moon's measured size disagrees with the gear setup |
+| `--orientation {lunar,celestial,as-shot}` | Lunar (the Moon's north up; default), celestial (north up, east left) or as-shot |
+| `--terminator-lift X` | How far the dim ground near the terminator is brought up, 0 (as it is) to 1 (default 0.5) |
+| `--colour {neutral,natural,mineral,as-shot}` | A colour camera's capture: neutral grey (default), natural, mineral (raised colour) or as shot |
+| `--saturation X` | How much 'mineral' raises the colour (default 3) |
+| `--review` | Pause after the scan so you can check catalog.csv (set process = no to leave a capture out) |
+| `--from {scan,process}` | First stage to run (e.g. resume after a review) |
+<!-- options run: end -->
+
+## Settings
+
+Every setting, with its default, written from the tool itself. Change one with `--set SECTION.KEY=VALUE`,
+in a settings file (`init-config FILE` writes one with every default), or in AstroProc's **Settings** tab.
+`lunarproc_settings.json` in the tool's folder is a profile that AstroProc lists.
+
+<!-- settings: start -->
+**`general`**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `general.root` | `null` | The photo library; normally given with --root |
+| `general.output_dir` | `"_processed"` | Shared output folder (a name under the library, or an absolute path) |
+| `general.targets` | `["Moon", "Lunar", "Luna", "Mond", "Lune"]` | Folder names (words) that hold Moon captures |
+| `general.skip_dirs` | `["_processed", "_tools", "pipp_*", "AS_P*", "logs", "Temp", "RS_*", "WJ_*"]` | Folders never searched |
+| `general.calibration_dirs` | `["Cameras"]` | Folders of darks, bias and flats (searched as well) |
+| `general.work_dir` | `null` | Folder for the frame crops while a capture is stacked (default: system temp) |
+| `general.review` | `false` | Pause at the review point (same as run --review) |
+| `general.review_points` | `["scan"]` | Where a review pauses: after the catalogue is made |
+| `general.site_lat` | `null` | Observing site, degrees north: gives the Moon's size, libration and drift as seen from there (about 2 % and 1 degree from Earth's centre) |
+| `general.site_name` | `""` | A saved site (AstroProc's Site tab) to use for this run; "" = automatic |
+| `general.site_lon` | `null` | Observing site, degrees east (west negative) |
+| `general.site_h` | `0.0` | Observing site's height, metres |
+| `general.eclipse_frames` | `"handoff"` | A capture taken during a lunar eclipse: 'handoff' (not processed here, a warning points to eclipseproc) \| 'process' (stacked anyway). Choices: `"handoff"`, `"process"`. |
+
+**`burst`**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `burst.max_gap_s` | `8.0` | Still files further apart than this start a new capture |
+| `burst.min_frames` | `1` | Fewer files than this in a group are left out (1: a single raw is a capture) |
+
+**`calibration`**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `calibration.use_darks` | `true` | Subtract a dark (or bias) of the same camera, size, gain and exposure |
+| `calibration.use_flats` | `true` | Divide by a flat of the same camera and frame size from the session |
+| `calibration.max_exposure_mismatch` | `0.15` | A dark's exposure within this share of the capture's |
+| `calibration.flat_max_days` | `0.0` | A flat from another session up to this many days away (0: same session only) |
+| `calibration.hot_pixel_sigma` | `6.0` | Hot pixels in the dark (or the frames' median) this far above their neighbours |
+| `calibration.max_frames` | `200` | Frames combined into a master dark or flat |
+
+**`stack`**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `stack.keep_fraction` | `"auto"` | Share of frames each alignment point keeps: 'auto' (by the frame count, more when the seeing was even), or a share (0.5) or percentage (50) |
+| `stack.preselect_fraction` | `0.6` | The globally best share kept for the ranking per alignment point |
+| `stack.min_frames` | `5` | At least this many frames stacked (of a capture that has them) |
+| `stack.max_frames` | `1500` | At most this many frames stacked per alignment point |
+| `stack.local_align` | `"auto"` | Alignment points over the disc (auto: when the disc is 60 px or more) |
+| `stack.split_alignment` | `false` | Bayer frames: alignment measured on half the pixels, stacked on the other |
+| `stack.ap_size` | `"auto"` | Alignment-point box in px, or 'auto' |
+| `stack.drizzle` | `"auto"` | 1.0, 1.5, 2.0 or 'auto' (1: the camera's own resolution). Choices: `"auto"`, `1.0`, `1.5`, `2.0`. |
+| `stack.reference_frames` | `25` | The best frames averaged into the reference the others are aligned to |
+
+**`finish`**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `finish.sharpen` | `"auto"` | 'auto' (the blur measured at the lit limb undone, as far as the noise allows) \| 'none'. Choices: `"auto"`, `"none"`. |
+| `finish.sharpen_strength` | `1.0` | Multiplier on the sharpening (1 = the measured blur undone) |
+| `finish.sharpen_cut` | `0.5` | How far past the blur the finest detail is kept (higher = crisper, grainier) |
+| `finish.noise_k` | `2.0` | How strictly noisy detail is left unsharpened (higher = smoother) |
+| `finish.terminator_lift` | `0.5` | The stretch: how far the dim ground near the terminator is brought up towards the bright limb (0 = as it is, 1 = all of the disc evenly bright); the craters' own shading is kept |
+| `finish.contrast` | `0.5` | Crater and mare detail (local contrast); 0 = none |
+| `finish.gamma` | `1.0` | 1 = linear; more brightens the mid-tones |
+| `finish.colour` | `"neutral"` | A colour capture: 'neutral' (grey, as the Moon looks) \| 'natural' (its faint true colour, balanced) \| 'mineral' (that colour raised by finish.saturation: the "mineral Moon") \| 'as-shot' (the camera's colour). Choices: `"neutral"`, `"natural"`, `"mineral"`, `"as-shot"`. |
+| `finish.saturation` | `3.0` | How much 'mineral' raises the colour (1 = as natural) |
+| `finish.colour_smooth_px` | `"auto"` | The colour smoothed over this many px (colour noise), or 'auto' (from finish.saturation) |
+| `finish.orientation` | `"lunar"` | 'lunar' (the Moon's north up, from its axis) \| 'celestial' (north up, east left) \| 'as-shot'. North comes from finish.camera_pa_deg, else the disc's drift (tracking off), else where the lit side lies (any phase but full). Choices: `"lunar"`, `"celestial"`, `"as-shot"`. |
+| `finish.camera_pa_deg` | `null` | The position angle of the frame's up direction (deg from north through east), when known; leave empty to measure it |
+| `finish.margin` | `0.08` | Space around a whole disc in the finished picture (share of its diameter) |
+
+**`mosaic`**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mosaic.enabled` | `true` | Close-ups taken one after another assembled into a full-disc mosaic |
+| `mosaic.max_gap_min` | `15.0` | Panels starting more than this after the one before start a new mosaic |
+| `mosaic.min_panels` | `2` | A mosaic needs at least this many close-ups |
+| `mosaic.rotate` | `true` | Panels may be turned against each other (alt-az mounts, field rotation) |
+| `mosaic.brightness` | `"gain_offset"` | 'gain_offset' \| 'gradient' \| 'none': how each panel is matched. Choices: `"gain_offset"`, `"gradient"`, `"none"`. |
+| `mosaic.blend` | `"multiband"` | 'multiband' \| 'feather'. Choices: `"multiband"`, `"feather"`. |
+
+**`colour_sets`**
+
+| Setting | Default | What it does |
+|---|---|---|
+| `colour_sets.enabled` | `true` | A mono camera's captures through red, green and blue (and luminance or IR-pass) filters, one after another, combined into a colour picture |
+| `colour_sets.max_gap_min` | `15.0` | A capture starting more than this after the one before starts a new set |
+| `colour_sets.rotate` | `true` | The channels may be turned against each other (field rotation) |
+| `colour_sets.local_align` | `true` | What is left between the channels after that (each stack's own small warp) taken out too, so crater rims don't come out coloured |
+| `colour_sets.lum_weight` | `1.0` | With a luminance (L or IR): its share of the brightness (1 = all of it, 0 = RGB's own) |
+| `colour_sets.colour` | `"mineral"` | A colour set's colour: 'mineral' \| 'natural' (finish.colour is for colour cameras; a colour set is shot for its colour). Choices: `"mineral"`, `"natural"`. |
+<!-- settings: end -->
+
+## Limits
+
+- **Tested on synthetic captures:** the end-to-end check builds a drifting gibbous Moon with darks and a
+  flat, a colour camera turned 25°, and four mosaic panels. It adds an LRGB set with field rotation, a
+  lunar eclipse capture and a wrong gear setup [13]. Reports from real captures are welcome.
+- **No feature labels, no earthshine HDR,** and no finish fitted to hand-processed pictures, as planetary
+  processing's `fit` does.
+- **A colour set** must be whole discs, or close-ups of one field; mosaics of colour sets aren't assembled.
+- **The Moon's ephemeris** is the built-in one, which works offline; JPL Horizons isn't asked.
 
 ## Tests
 
-```bat
-.venv\Scripts\python.exe -m pytest -q tests
-.venv\Scripts\python.exe tests\synthetic_check.py
-```
+From the `_tools/lunarproc` folder:
 
-`synthetic_check.py` runs the whole tool on a synthetic library (a drifting gibbous Moon with darks
-and a flat, a colour camera turned 25°, four mosaic panels, an LRGB set with field rotation, a lunar
-eclipse capture, a wrong gear setup) and prints ALL OK.
+| System | Commands |
+|---|---|
+| Windows | `.venv\Scripts\python.exe -m pytest -q tests`, then `.venv\Scripts\python.exe tests\synthetic_check.py` |
+| macOS and Linux | `.venv/bin/python -m pytest -q tests`, then `.venv/bin/python tests/synthetic_check.py` |
+
+`synthetic_check.py` prints `ALL OK` when every check passes.
+
+## References
+
+1. Code: [`astrocore/lucky/gearcheck.py, check_capture`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/gearcheck.py#L95) and [`astrocore/lucky/gearcheck.py, disc_check`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/gearcheck.py#L217). Tests: [`lunarproc/tests/synthetic_check.py, the check on a gibbous Moon`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/tests/synthetic_check.py#L187); [`lunarproc/tests/synthetic_check.py, a wrong setup pauses the run, and --gear-confirmed carries on`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/tests/synthetic_check.py#L294).
+2. Code: [`lunarproc/pipeline.py, moon_report`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/lunarproc/pipeline.py#L50) and [`astrocore/sunmoon.py`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/sunmoon.py). J. Meeus (1998), *Astronomical Algorithms*, 2nd edition, Willmann-Bell: chapter 40, parallax.
+3. Code: [`astrocore/lucky/captures.py, detect_target`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/captures.py#L71). Test: [`astrocore/tests/test_lucky_sun.py, test_scan_finds_videos_bursts_and_calibration`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_sun.py#L105).
+4. Code: [`astrocore/lucky/lrgb.py, channel_of`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/lrgb.py#L50). Tests: [`astrocore/tests/test_lucky_moon.py, test_channel_of`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_moon.py#L115); [`astrocore/tests/test_lucky_moon.py, test_filters_from_names_and_settings`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_moon.py#L188).
+5. Code: [`lunarproc/finish.py`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/lunarproc/finish.py) and [`lunarproc/pipeline.py`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/lunarproc/pipeline.py). Tests: [`lunarproc/tests/test_lunarproc.py, test_terminator_lift_brings_up_the_dim_ground`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/tests/test_lunarproc.py#L40); [`lunarproc/tests/test_lunarproc.py, test_moon_report_and_phase_names`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/tests/test_lunarproc.py#L93).
+6. Code: [`astrocore/lucky/lightpath.py, guess`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/lightpath.py#L27). Test: [`astrocore/tests/test_lucky_moon.py, test_lightpath_moon_names`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_moon.py#L85).
+7. Code: [`astrocore/lucky/disctool.py, north`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/disctool.py#L474) and [`astrocore/lucky/orient.py, north_from_bright_limb`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/orient.py#L173). Tests: [`astrocore/tests/test_lucky_moon.py, test_north_from_the_lit_side`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_moon.py#L54); [`astrocore/tests/test_lucky_moon.py, test_drift_offset_moon_and_sun`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_moon.py#L69).
+8. Code: [`astrocore/lucky/lrgb.py`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/lrgb.py). Tests: [`astrocore/tests/test_lucky_moon.py, test_colour_sets_grouped`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_moon.py#L125); [`astrocore/tests/test_lucky_moon.py, test_register_and_combine_lrgb`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_moon.py#L151).
+9. Code: [`astrocore/lucky/disctool.py, process_mosaic`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/disctool.py#L751) and [`astrocore/mosaic.py`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/mosaic.py). Test: [`lunarproc/tests/synthetic_check.py, the mosaic`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/tests/synthetic_check.py#L234).
+10. Code: [`astrocore/sunmoon.py, eclipse_at`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/sunmoon.py#L862) and [`astrocore/lucky/disctool.py, eclipse_of`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/lucky/disctool.py#L184). Tests: [`astrocore/tests/test_lucky_sun.py, test_eclipse_windows`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_lucky_sun.py#L211); [`lunarproc/tests/synthetic_check.py, the hand-off`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/tests/synthetic_check.py#L262).
+11. Code: [`astrocore/health.py, capture_report`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/health.py#L507). Test: [`astrocore/tests/test_health.py, test_capture_cloud_lost_drift_seeing`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_health.py#L156).
+12. Code: [`astrocore/advisor.py, capture_advice`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/astrocore/advisor.py#L521). Test: [`astrocore/tests/test_advisor.py, test_lucky_sampling`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astrocore/tests/test_advisor.py#L37).
+13. Test: [`lunarproc/tests/synthetic_check.py`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/lunarproc/tests/synthetic_check.py).
