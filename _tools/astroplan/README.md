@@ -102,7 +102,8 @@ you set [6]:
 
 `eclipses` lists the lunar and solar eclipses ahead: the type, the contact times, how high the Moon or
 the Sun is at each, and how much of the Sun is covered from your site [7]. Without the internet,
-the possible eclipses are listed without their details.
+the possible eclipses are listed without their details. See [how the eclipse search works](HOW-IT-WORKS.md#eclipses)
+for the shadow model used in lunar predictions.
 
 `shoot` writes a timed plan for one eclipse, worked out offline [8]:
 

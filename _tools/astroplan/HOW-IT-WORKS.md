@@ -147,7 +147,7 @@ minute of two years with a precise ephemeris would be slow.
 **The method.** It goes in two steps [31]:
 
 1. **Candidates:** at every new and full Moon, the low-precision Moon says how far it is from the
-   ecliptic. Only within 1.7° is an eclipse possible. This works offline.
+   ecliptic. The search keeps candidates less than 1.7° from the ecliptic. This works offline.
 2. **Details**, from JPL Horizons' Sun and Moon minute by minute:
    - **lunar:** the Earth's umbra and penumbra, enlarged by 2 %, the Moon's path through them, the contact times, the magnitudes, and the Moon's altitude at your site at each
      contact;
@@ -160,9 +160,9 @@ on synthetic tables with known answers [32].
 **Why.** An eclipse needs the Moon near the ecliptic at new or full Moon [33], so the screen is cheap
 and needs no internet; the test shows it finds every eclipse from 2025 to 2027. The air around the Earth
 makes its shadow larger than geometry says. The 2 % enlargement of the shadow is Chauvenet's conventional
-value; NASA's predictions use Danjon's method instead, which enlarges the Earth's radius and gives a
-slightly smaller umbra [34]. Contacts and magnitudes can therefore differ a little from NASA's
-[35].
+value; NASA's eclipse catalog uses Danjon's method, which enlarges the Earth's radius and gives a
+slightly smaller umbra [34]. A reference test compares the 2025 March 14 lunar eclipse with NASA's
+published contacts and umbral magnitude, allowing for differences in the shadow model and ephemeris [35].
 
 ## The eclipse shooting plan
 
@@ -224,7 +224,7 @@ plain star chart shows positions but not how faint nebulosity fills the frame.
 32. Tests: [`astroplan/tests/test_live.py, test_candidates_find_known_eclipses`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astroplan/tests/test_live.py#L96); [`astroplan/tests/test_live.py, test_lunar_geometry`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astroplan/tests/test_live.py#L49); [`astroplan/tests/test_live.py, test_solar_local_geometry`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astroplan/tests/test_live.py#L76).
 33. J. Meeus (1998), *Astronomical Algorithms*, 2nd edition, Willmann-Bell: chapter 54, eclipses.
 34. F. Espenak and J. Meeus (2009), *Five Millennium Canon of Lunar Eclipses: −1999 to +3000*, NASA/TP-2009-214172: "Enlargement of Earth's shadows", [eclipse.gsfc.nasa.gov/LEcat5/shadow.html](https://eclipse.gsfc.nasa.gov/LEcat5/shadow.html).
-35. Issue [#177](https://github.com/mayersjd/AstroProc/issues/177): the shadow enlargement is Chauvenet's, and whether to change to Danjon's.
+35. F. Espenak, NASA/GSFC, [Total Lunar Eclipse of 2025 Mar 14](https://eclipse.gsfc.nasa.gov/LEplot/LEplot2001/LE2025Mar14T.pdf). The offline comparison uses the published UT contacts and umbral magnitude with bundled [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons) samples.
 36. Test: [`astroplan/tests/test_shoot.py, test_total_2024_dallas`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astroplan/tests/test_shoot.py#L95).
 37. F. Espenak and J. Anderson (2004), *Total Solar Eclipse of 2006 March 29*, NASA/TP-2004-212762: Table 23, solar eclipse exposure guide, [eclipse.gsfc.nasa.gov](https://eclipse.gsfc.nasa.gov/SEmono/TSE2006/TSE2006tab/TSE2006-tab23.html).
 38. Code: [`astroplan/shoot.py, exposure_s`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astroplan/astroplan/shoot.py#L48) and [`astroplan/shoot.py, bracket`](https://github.com/mayersjd/AstroProc/blob/601a016bc7e0d2b69117aef06df535a31534b205/_tools/astroplan/astroplan/shoot.py#L87).

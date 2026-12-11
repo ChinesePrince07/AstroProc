@@ -1,5 +1,6 @@
 """astroplan: eclipses (synthetic Sun/Moon geometry with known answers, and the search with a
 stand-in Horizons), and the live planner's JSON protocol (`serve`)."""
+import csv
 import datetime as dt
 import io
 import json
@@ -63,6 +64,30 @@ def test_lunar_geometry(b, typ):
         half = math.sqrt((ru - s_m) ** 2 - b ** 2) / 0.5 * 60
         assert e["duration_min"] == pytest.approx(2 * half, abs=1.5)
         assert ["U1", "U2", "U3", "U4"] == [k for k in ("U1", "U2", "U3", "U4") if k in e["times"]]
+
+
+def test_lunar_2025_march_against_nasa():
+    # JPL Horizons geocentric observer tables at five-minute steps (Sun 10,
+    # Moon 301, center 500@399, quantities 1,20). See DATA-CREDITS.md.
+    sun, moon = [], []
+    data = Path(__file__).with_name("data") / "lunar-eclipse-2025-03-14.csv"
+    with data.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            time = dt.datetime.fromisoformat(row["time_utc"])
+            for body, ephemeris in (("sun", sun), ("moon", moon)):
+                ephemeris.append({"time": time, "ra": float(row[f"{body}_ra_deg"]),
+                                  "dec": float(row[f"{body}_dec_deg"]), "delta": float(row[f"{body}_delta_au"])})
+
+    # Fred Espenak, NASA/GSFC: https://eclipse.gsfc.nasa.gov/LEplot/LEplot2001/LE2025Mar14T.pdf
+    # Compare with the chart's UT times. Allow for its different shadow convention and ephemeris.
+    eclipse = E.lunar(sun, moon, 0.0, 0.0)
+    assert eclipse is not None and eclipse["type"] == "total"
+    assert eclipse["umbral_mag"] == pytest.approx(1.1784, abs=0.01)
+    contacts = {"P1": "03:57:24", "U1": "05:09:33", "U2": "06:25:59", "greatest": "06:58:41.700",
+                "U3": "07:31:23", "U4": "08:47:48", "P4": "10:00:01"}
+    for name, time in contacts.items():
+        published = dt.datetime.fromisoformat(f"2025-03-14T{time}+00:00")
+        assert abs(eclipse["times"][name] - published) < dt.timedelta(minutes=4), name
 
 
 def _sun_up_time():

@@ -1,10 +1,9 @@
 """Lunar and solar eclipses: when, what kind, and how they look from your site.
 
 1. Candidates come from the Moon's position at each new and full Moon (the low-precision series in
-   sky.py): an eclipse is only possible when the Moon is within about 1.6 degrees of the ecliptic
-   then. This works offline.
+   sky.py). The search keeps candidates less than 1.7 degrees from the ecliptic and works offline.
 2. Each candidate is then worked out from JPL Horizons' Sun and Moon (minute steps; cached):
-   * lunar: the Earth's umbra and penumbra (Danjon's 1.02 enlargement of the shadow), the Moon's
+   * lunar: the Earth's umbra and penumbra (Chauvenet's 2% enlargement of the shadow radii), the Moon's
      path through them, the contact times P1 U1 U2 greatest U3 U4 P4, umbral and penumbral
      magnitudes, and the Moon's altitude at your site at each contact;
    * solar: seen from your site (topocentric), the first and last contact, the greatest eclipse
