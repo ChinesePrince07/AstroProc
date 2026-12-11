@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- **New** ([#84](https://github.com/mayersjd/AstroProc/issues/84)): `astroplan untracked` works out how
+long an untracked (fixed-tripod) exposure can be before the stars trail, by the 500 rule and the NPF
+rule, for a setup from the gear file (`--setup NAME`: its focal length with any reducer or Barlow, its
+f-number, its camera's pixel pitch) or for numbers you give (`--focal`, `--fnumber`, `--pixel-um`).
+`--dec` gives the exposure for another part of the sky; without it the celestial equator, the worst
+case, is used. `--json` puts the two exposures in `run_start` and `run_done` events on stdout, the
+human lines then going to stderr, like the other commands. It writes no files. No other command
+changes, and no result changes.
+
 ## 1.0.2
 
 - **Fix** ([#14](https://github.com/mayersjd/AstroProc/issues/14)): command-line settings such as `--site` and `--site-name` now override a settings file even when it has no `site` section. Defaults fill what the file leaves out, and unknown keys in the file or on the command line are still refused. `--site LAT,LON[,ELEV]` also wins over a `site.name` saved in the settings file ([#61](https://github.com/mayersjd/AstroProc/issues/61)): the run plans for the typed coordinates instead of silently switching to that saved site.

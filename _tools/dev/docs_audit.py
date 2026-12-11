@@ -231,7 +231,8 @@ def audit(tools_dir: Path = TOOLS_DIR, repo: Path = REPO, with_info: bool = True
             result["problems"].append(f"{tool}: {len(entry['no_help'])} settings without help: "
                                       + ", ".join(entry["no_help"][:8]) + (" ..." if len(entry["no_help"]) > 8 else ""))
     docs = sorted({*repo.glob("*.md"), *tools_dir.glob("*.md"), *tools_dir.glob("*/README.md"),
-                   *tools_dir.glob("*/HOW-IT-WORKS.md"), *(tools_dir / "docs").glob("*.md")})
+                   *tools_dir.glob("*/HOW-IT-WORKS.md"), *tools_dir.glob("*/DEVELOPING.md"),
+                   *(tools_dir / "docs").glob("*.md")})
     for doc in docs:
         if doc.name == "CLAUDE.md" or any(part.startswith(".") for part in doc.relative_to(repo).parts):
             continue                                        # CLAUDE.md points at AGENTS.md; .pytest_cache ...

@@ -14,6 +14,9 @@ Commands
                             filter on and off, exposures for your gear, times on your camera's clock
   frame --target NAME       each gear setup's field over a colour sky image of the target: any camera
                             angle (--angle), a mosaic grid (--panels, --overlap), image scale, sampling
+  untracked --setup NAME    how long an untracked (fixed-tripod) exposure can be before the stars trail,
+                            by the 500 rule and the NPF rule, for a gear setup or for --focal, --fnumber
+                            and --pixel-um given directly; --dec for another part of the sky
   serve                     the live planner for AstroProc's Planner tab (JSON lines on stdin/stdout)
 
 Targets: comets ("C/2023 A3", "12P", "C2020 F3 NEOWISE"), planets ("Jupiter"), the Moon, asteroids and
@@ -39,6 +42,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import sys
 import traceback
 from pathlib import Path
 
@@ -65,7 +69,7 @@ def tool_info() -> dict:
         "rerun_out": "every plan gets a new stamped folder (earlier plans are kept; --overwrite reuses the newest)",
         "stages": STAGES,
         "review_points": [],
-        "commands": ["info", "init-config"] + STAGES + ["run", "sky", "frame", "eclipses", "shoot", "update", "serve"],
+        "commands": ["info", "init-config"] + STAGES + ["run", "sky", "frame", "eclipses", "shoot", "untracked", "update", "serve"],
         # a live, interactive view: AstroProc's Planner tab runs `serve` and speaks this protocol to it
         "interactive": {"command": "serve", "protocol": "astroplan/1", "title": "Planner"},
         "extra_commands": [
@@ -221,6 +225,22 @@ def build_parser() -> argparse.ArgumentParser:
     so.add_argument("--set", dest="sets", action="append", default=[], metavar="SECTION.KEY=VALUE",
                     help="change one setting (repeatable; the value is JSON, else text)")
 
+    un = sub.add_parser("untracked",
+                        help="how long an untracked exposure can be before the stars trail "
+                             "(the 500 and NPF rules)")
+    un.add_argument("--setup", default=None, metavar="NAME",
+                    help="a setup from the shared gear file: its focal length, f-number and the camera's pixel pitch")
+    un.add_argument("--focal", type=float, default=None, metavar="MM", help="focal length in mm (instead of --setup)")
+    un.add_argument("--fnumber", type=float, default=None, metavar="N",
+                    help="f-number, f/2.8 is 2.8 (instead of --setup)")
+    un.add_argument("--pixel-um", type=float, default=None, metavar="UM",
+                    help="pixel pitch in um (instead of --setup)")
+    un.add_argument("--dec", type=float, default=0.0, metavar="DEG",
+                    help="declination of that part of the sky, in degrees (default 0, the celestial equator: "
+                         "the worst case)")
+    un.add_argument("--json", action="store_true",
+                    help="JSON-lines events on stdout, the human lines on stderr")
+
     sv = sub.add_parser("serve", help="the live planner (AstroProc's Planner tab): JSON requests on stdin")
     sv.add_argument("--root", type=Path, default=None, metavar="DIR", help="photo library")
     sv.add_argument("--config", type=Path, default=None, metavar="FILE", help="JSON settings file")
@@ -313,6 +333,8 @@ def main(argv: list[str] | None = None) -> int:
         return serve_command(args)
     from astrocore.events import Reporter
     rep = Reporter(TOOL, json_mode=args.json)
+    if args.command == "untracked":
+        return untracked_command(args, rep)
     if args.command == "eclipses":
         return eclipses_command(args, rep)
     if args.command == "shoot":
@@ -390,6 +412,64 @@ def main(argv: list[str] | None = None) -> int:
         worst = EXIT_FAILED
     rep.run_done("ok" if worst == EXIT_OK else "error", {"plans": done, "images": images})
     return worst
+
+
+def untracked_command(args, rep) -> int:
+    """The 500 and NPF rules for one gear setup, or for numbers given on the command line."""
+    from . import untracked as U
+    try:
+        focal, f_number, pixel_um, what = untracked_inputs(args)
+        rule = U.exposures(focal, f_number, pixel_um, args.dec)
+    except ValueError as e:
+        rep.error(str(e))
+        return EXIT_ARGS
+    sky_part = "the celestial equator (the worst case)" if not args.dec else f"declination {args.dec:g} deg"
+    if rep.json_mode:                             # the two events, and the three lines below on stderr
+        rep.run_start(["untracked"], "", "")      # it writes no files: no root and no output folder
+    human = sys.stderr if rep.json_mode else sys.stdout
+    for line in (f"{what}, {sky_part}",
+                 f"  500 rule: {rule['five_hundred_s']:.1f} s",
+                 f"  NPF rule: {rule['npf_s']:.1f} s"):
+        print(line, file=human, flush=True)
+    if rep.json_mode:
+        rep.run_done("ok", {**rule, "source": what})
+    return EXIT_OK
+
+
+def untracked_inputs(args) -> tuple[float, float, float, str]:
+    """(focal length mm, f-number, pixel pitch um, a line naming where they came from)."""
+    given = [args.focal, args.fnumber, args.pixel_um]
+    if args.setup:
+        if any(v is not None for v in given):
+            raise ValueError("--setup takes the numbers from the gear file: drop --focal, --fnumber and --pixel-um")
+        return untracked_from_setup(args.setup)
+    if any(v is None for v in given):
+        raise ValueError("--setup NAME, or all three of --focal, --fnumber and --pixel-um")
+    return (float(args.focal), float(args.fnumber), float(args.pixel_um),
+            f"{args.focal:g} mm, f/{args.fnumber:g}, {args.pixel_um:g} um pixels")
+
+
+def untracked_from_setup(name: str) -> tuple[float, float, float, str]:
+    """A setup from the shared gear file: its effective focal length (a reducer or Barlow included),
+    its f-number, and its camera's pixel pitch."""
+    from astrocore import gear as shared
+    from . import gear as G
+    g, where = G.shared_gear()
+    if g is None:
+        raise ValueError(f"the gear file can't be read: {where}")
+    found = [s for s in shared.setups(g) if s.name.casefold() == str(name).strip().casefold()]
+    if not found:
+        names = ", ".join(f"'{s.name}'" for s in shared.setups(g)) or "none"
+        raise ValueError(f"no setup '{name}' in the gear file ({where}); the setups there: {names}")
+    s = found[0]
+    if not s.aperture_mm:
+        raise ValueError(f"setup '{s.name}' has no aperture in the gear file, so there is no f-number for it: "
+                         f"pass --fnumber, or add the aperture in AstroProc's Gear tab")
+    if not s.pixel_um:
+        raise ValueError(f"the camera of setup '{s.name}' has no pixel pitch in the gear file: pass --pixel-um")
+    focal, pixel = float(s.focal_mm), float(s.pixel_um)
+    f_number = float(s.f_ratio)      # the gear file's own f-number rather than one worked out again here
+    return focal, f_number, pixel, f"{s.name}: {focal:g} mm, f/{f_number:.1f}, {pixel:g} um pixels"
 
 
 def _write_session(out: Path, t, s: dict, settings: dict, start: dt.date) -> None:

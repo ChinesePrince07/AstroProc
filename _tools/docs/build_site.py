@@ -44,6 +44,7 @@ PAGES = [
     "_tools/*/CHANGELOG.md",
     "_tools/*/HOW-IT-WORKS.md",
     "_tools/docs/*.md",
+    "_tools/astrogui/DEVELOPING.md",
     "_tools/astrogui/icons/README.md",
     "_tools/astrogui/astrogui/ui/art/README.md",
 ]
