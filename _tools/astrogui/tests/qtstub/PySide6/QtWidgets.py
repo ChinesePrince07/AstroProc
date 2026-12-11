@@ -284,6 +284,9 @@ class QListWidgetItem(Stub):
     def text(self):
         return self._text
 
+    def setText(self, text):
+        self._text = text
+
     def setData(self, role, value):
         self._data[id(role)] = value
 
@@ -316,6 +319,8 @@ class QListWidget(QWidget):
         self._cur = None
 
     def addItem(self, it):
+        if isinstance(it, str):
+            it = QListWidgetItem(it)
         self._items.append(it)
 
     def clear(self):
